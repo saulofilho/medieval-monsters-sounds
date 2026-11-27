@@ -188,3 +188,5 @@ art do Behance anotadas. Faltam a instalação no FM-1, a medida de CPU e a volt
 **2026-11-27, repositório limpo:** a pedido, o repositório recomeça num commit só, sem o histórico da base e sem o
 nome dela: site, iOS, planos, changelog e ferramentas de release removidos; nomes trocados no código e nos arquivos;
 README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware compilando, título MM SOUNDS.
+
+**2026-11-27, site:** GitHub Pages pelo workflow `.github/workflows/pages.yml`, publicando `docs/moodboard/` em https://saulofilho.github.io/medieval-monsters-sounds/. Falta você pôr Settings > Pages > Source em "GitHub Actions" uma vez.

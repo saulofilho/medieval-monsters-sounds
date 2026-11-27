@@ -24,7 +24,7 @@ moves only when its track sounds.
 - Per-step locks, chance, conditions, ratchets, micro-timing and MIDI effects per track; USB and Bluetooth MIDI, USB
   audio.
 
-**Mood board:** open [`docs/moodboard/index.html`](docs/moodboard/index.html) in a browser and press Play.
+**Site and mood board:** <https://saulofilho.github.io/medieval-monsters-sounds/> (press Play), also in [`docs/moodboard/`](docs/moodboard/index.html).
 
 ## Status
 

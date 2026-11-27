@@ -190,3 +190,5 @@ nome dela: site, iOS, planos, changelog e ferramentas de release removidos; nome
 README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware compilando, título MM SOUNDS.
 
 **2026-11-27, site:** GitHub Pages pelo workflow `.github/workflows/pages.yml`, publicando `docs/moodboard/` em https://saulofilho.github.io/medieval-monsters-sounds/. Falta você pôr Settings > Pages > Source em "GitHub Actions" uma vez.
+
+**2026-11-27, pixel art (1ª rodada):** Wyvern e Snail Knight redesenhados no mood board (silhueta maior, sombra da mesma cor, branco de chumbo, a wyvern virada para a página, flâmula na lança) e um quadro de preparação: a fera abaixa 1 px nos 80 ms antes da nota. Falta, na próxima: Cynocephalus (cabeça de cão mais clara, braço segurando a trompa), Monk-Bird (corpo de ave com asa e penas), Blemmy (braço até o sino, pernas mais firmes), Hare (orelhas e patas no saltério); folha de poses de cada uma (parada, respiração, preparação, golpe, volta) e a faixa de pontilhado xadrez entre margem e página.

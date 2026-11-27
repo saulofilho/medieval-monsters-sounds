@@ -198,22 +198,20 @@ const SPR = {
     "  kk kk"],
     hit: ["", "", "", "", "    k", "   kMk"] },
   wyrm: { rows: [
-    "Y",
-    "YY           kk",
-    "YOY         kRRk",
-    "YOOY       kRkRR",
-    "YOOOY     kRRRRk",
-    "YOOOOY   kRRRk",
-    " YOOOOY kRRk",
-    "  YYOOYkRRk",
-    "    YYkRRRk",
-    "     kRRRRRk",
-    "    kRRMRRRRk",
-    "   kRRk kRRRRk  kk",
-    "   kk   kRkkRRkkRk",
-    "        kk  kkRRRk",
+    "        YY",
+    "       YOOY       kk",
+    "      YOOOY      kRRk",
+    "     YOOOOY     kRkRRk",
+    "    YOOOWY     kRRRRRRk",
+    "   YOOYY     kkRRMk",
+    "  YYY   kkkkRRRMk",
+    "       kRRRRRRMk",
+    "      kRWRRRRMMk",
+    "     kRRRRMMMk    kk",
+    "    kRk kRk kRRkkRRk",
+    "    kk  kk   kRRRRk",
     "              kkk"],
-    hit: ["W", "WW", "W", "", "", "", "", "", "", "", "", "", "", "", ""] },
+    hit: ["", "", "", "", "                       R", "                      Y"] },
   blem: { rows: [
     "   bbbbb",
     "  bBBBBBb",
@@ -229,18 +227,19 @@ const SPR = {
     " kk     kk"],
     hit: ["", "", "", "", "     kkk", "", "", "              WWW", "               k"] },
   snail: { rows: [
-    "         www",
-    "        wWWWw",
-    "        wkwkw",
-    "         www",
-    "   sss  BBBBB",
-    "  sOOOs BBBBBYYYYYYY",
-    " sOuuOOsBBBB",
-    " sOuOuOsBBB",
-    " sOuuuOsBB",
-    "  sOOOsgggggggg",
-    "   sssgggggggggg"],
-    hit: ["", "", "", "", "", "                    YYW"] },
+    "           wWw",
+    "          wWWWw",
+    "          wkkkw",
+    "           www         R",
+    "    sss   BBBBB        RR",
+    "   sOOOs BBbBBBYYYYYYYYRR",
+    "  sOuuuOsBBBBBB",
+    " sOuOOOuOsBBB",
+    " sOuOuOuOsB",
+    " sOuOuuOs       k k",
+    "  sOOOOsgggggggggg",
+    " GGGGGGGGGGGGGGGGgg"],
+    hit: ["", "", "", "", "", "                         YW"] },
   hare: { rows: [
     "  ww ww",
     "  wW wW",
@@ -523,7 +522,7 @@ function setDrone(on) {
 const scr = document.getElementById("screen"), sx = scr.getContext("2d");
 const hitUntil = {}, parts = [];
 let curStep = -1, curSyl = "", sylAt = 0;
-const POS = { cyno:[1,17], monk:[4,47], wyrm:[101,15], blem:[100,48], snail:[1,98], hare:[100,98] };
+const POS = { cyno:[1,17], monk:[4,47], wyrm:[97,15], blem:[100,48], snail:[0,96], hare:[100,98] };
 
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
@@ -597,10 +596,12 @@ function drawFrame() {
   }
   drawPage(sx, now);
   const frame = Math.floor(performance.now() / 83); // 12 frames a second, like hand-drawn loops
+  const soon = {}; // anticipation: a beast crouches a pixel in the last 80 ms before its note
+  for (const e of visQ) if (!e.tick && e.t - now < 0.08) soon[e.track] = true;
   TRACKS.forEach((t, i) => {
     const [x, y] = POS[t], hit = hitUntil[t] > now;
     const bob = playing && !hit && ((frame + i * 3) % 12 < 6) ? 1 : 0;
-    drawSprite(sx, t, x, y + bob - (hit ? 1 : 0), hit);
+    drawSprite(sx, t, x, y + bob + (soon[t] ? 1 : 0) - (hit ? 1 : 0), hit, t === "wyrm");
     if (muted[t]) { sx.fillStyle = "rgba(233,223,196,.65)"; sx.fillRect(x - 1, y - 1, 24, 17); }
   });
   for (let i = parts.length - 1; i >= 0; i--) {

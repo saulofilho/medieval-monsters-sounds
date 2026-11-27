@@ -1,0 +1,234 @@
+# SPDX-License-Identifier: MPL-2.0
+# T1: TOOLS on the unit's build (T1b: SEQ tapped opens it; HUMANIZE's jitter is seeded from the clock, so its
+# micabs figures follow the script's timing) (docs/TRACK-TOOLS-PLAN.md): SEQ tapped opens it, KNOB 1 rotates the demo's
+# track live while it plays, OCT+ keeps it (one undo level), OCT- reverts and never leaves, HOME does; SHIFT + FX is
+# FILL at once and never TOOLS.
+#   firmware/build.py --host, then firmware/app/build/host/fizz_host firmware/app/tests/tools.txt OUT
+# 2026-10-24, the owner's findings on the unit first: on the demo's A02, track 2 (the bass, 32 steps over two pages),
+# SELECT's page stays while playing (no page follow in TOOLS), EUCLID over the TRACK writes both pages, the selected
+# step rotated moves, RANDOM's knobs name themselves.
+expect fz_up 1
+tap HOME
+wait 300
+expect fz_pattern 1
+press GLO
+turn SELECT 1
+release GLO
+wait 100
+expect fz_sel 1
+expect fz_ons_2_1 23773
+expect fz_ons_2_2 56525
+tap SEQ
+wait 900
+expect fz_tools 1
+expect fz_page 0
+turn SELECT 1
+wait 100
+expect fz_page 1
+shot tools-page.png
+tap PLAY
+wait 4000
+expect fz_playing 1
+expect fz_page 1
+tapkey b3
+wait 900
+expect fz_tl_tool 3
+expect fz_tl_scope 2
+turn K1 1
+wait 100
+expect fz_tools_pend 1
+expect fz_ons_2_1 9361
+expect fz_ons_2_2 9361
+shot tools-euclid-ghosts.png
+leds
+tap OCT-
+wait 100
+expect fz_tools_pend 0
+expect fz_ons_2_1 23773
+expect fz_ons_2_2 56525
+tapkey w0
+wait 100
+expect fz_tl_scope 0
+tapkey b0
+wait 900
+turn K1 1
+wait 100
+expect fz_ons_2_2 56526
+shot tools-sel-rotate.png
+tap OCT+
+wait 100
+expect fz_tools_pend 0
+expect fz_ons_2_2 56526
+tapkey b2
+wait 900
+turn K2 1
+wait 50
+shot tools-random-notes.png
+tap OCT-
+wait 100
+expect fz_ons_2_2 56526
+tap PLAY
+wait 300
+expect fz_playing 0
+tap HOME
+wait 300
+press GLO
+turn SELECT -1
+release GLO
+wait 100
+expect fz_sel 0
+# T1's sequence
+tap HOME
+wait 300
+tap PLAY
+wait 600
+expect fz_playing 1
+tap SEQ
+wait 900
+expect fz_tools 1
+turn K1 2
+wait 50
+expect fz_tools_pend 1
+shot tools-rotate.png
+wait 800
+expect fz_tools_pend 1
+tap OCT+
+expect fz_tools_pend 0
+expect fz_undo 1
+expect fz_tools 1
+turn K1 -1
+wait 50
+expect fz_tools_pend 1
+tap OCT-
+expect fz_tools_pend 0
+expect fz_undo 1
+tap OCT-
+expect fz_tools 1
+tap HOME
+expect fz_tools 0
+press GLO
+press FX
+wait 5
+expect fz_fill 1
+wait 600
+expect fz_tools 0
+expect fz_fill 1
+release FX
+release GLO
+wait 20
+expect fz_fill 0
+expect fz_tools 0
+wait 400
+expect fz_lcd_stale 0
+# QUANTIZE (2026-10-25): HUMANIZE's jitter kept, then pulled back to the grid; B7 (the owner's layout, was PRESETS only),
+# 50 % halves the timing, 100 % puts it on the steps, OCT- gives the jitter back, OCT+ keeps it as one undo level
+expect fz_micabs_1 2
+tap SEQ
+wait 900
+expect fz_tools 1
+turn ALGO -3
+turn ALGO 2
+wait 1200
+expect fz_tl_scope 2
+tapkey b5
+wait 900
+turn K1 6
+wait 100
+tap OCT+
+wait 100
+expect fz_tools_pend 0
+expect fz_micabs_1 57
+tapkey b6
+wait 900
+expect fz_tl_tool 6
+turn K1 10
+wait 100
+expect fz_tools_pend 1
+expect fz_micabs_1 24
+shot tools-quantize-50.png
+turn K1 10
+wait 100
+expect fz_micabs_1 0
+shot tools-quantize-100.png
+tap OCT-
+wait 100
+expect fz_tools_pend 0
+expect fz_micabs_1 57
+turn K1 -1
+wait 100
+turn K1 1
+wait 100
+tap OCT+
+wait 100
+expect fz_micabs_1 0
+press GLO
+tap OCT-
+release GLO
+wait 100
+expect fz_micabs_1 57
+# STRETCH and CLIP (2026-10-25): PRESETS past LENGTH (B8). Track 1's 16 steps x1.25 live (20: one rung), OCT- back; then onto 1 page
+# again from 2 (fit); CLIP on PAGE: COPY page 1, PASTE it on page 2; B9 nothing, B10 PASTE again
+expect fz_tlen_1 16
+turn PRESET 2
+wait 900
+expect fz_tl_tool 8
+turn K1 1
+wait 100
+expect fz_tools_pend 1
+expect fz_tlen_1 20
+shot tools-stretch.png
+tap OCT-
+wait 100
+expect fz_tools_pend 0
+expect fz_tlen_1 16
+expect fz_ons_1_2 0
+expect fz_ons_1_1 65535
+turn PRESET 1
+wait 900
+expect fz_tl_tool 9
+turn ALGO -1
+wait 1200
+expect fz_tl_scope 1
+tap OCT+
+wait 100
+turn SELECT 1
+wait 100
+expect fz_page 1
+turn K1 1
+wait 100
+tap OCT+
+wait 900
+expect fz_ons_1_2 65535
+shot tools-clip-paste.png
+tapkey b8
+tapkey b9
+wait 100
+expect fz_tl_tool 9
+tap HOME
+wait 300
+expect fz_tools 0
+# F1 (OCT- held), 2026-10-25: hold B1 + press B2 loops pages 1..2; then B2 double-tapped at the unit's pace (110 ms
+# presses, 150 ms apart: the releases 260 ms apart) loops page 2 alone and edits it
+press OCT-
+wait 100
+key b0 down
+wait 60
+key b1 down
+wait 60
+key b1 up
+key b0 up
+wait 100
+expect fz_tlen_1 32
+wait 300
+key b1 down
+wait 110
+key b1 up
+wait 150
+key b1 down
+wait 110
+key b1 up
+wait 50
+expect fz_tlen_1 16
+expect fz_page 1
+release OCT-
+wait 100

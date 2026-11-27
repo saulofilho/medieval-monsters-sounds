@@ -1,0 +1,478 @@
+# MM SOUNDS sprites, original pixel art in the spirit of 1980s C64 action-puzzle games.
+# Colours are the C64's 16 (Pepto palette), one character each:
+#   . transparent  k black  W white  R red  C cyan  P purple  G green  B blue  Y yellow
+#   O orange  N brown  r light red  d dark grey  g grey  l light green  b light blue  L light grey
+# "= NAME" starts a sprite; every row of a sprite has the same width.
+
+# the agent: a running secret agent, 4 frames, 9x16, and standing / jumping (somersault)
+= AGENT_STAND
+...kkk...
+..kNNNk..
+..kNrrk..
+..krrrk..
+...krk...
+..kBBBk..
+.kBBBBBk.
+.kBkBkBk.
+.krkBkrk.
+..kBBBk..
+..kgggk..
+..kgkgk..
+..kgkgk..
+..kgkgk..
+.kkgkgkk.
+.kkk.kkk.
+= AGENT_RUN1
+...kkk...
+..kNNNk..
+..kNrrk..
+..krrrk..
+...krk...
+..kBBBk..
+.kBBBBBk.
+krBkBkBk.
+kk.kBBBrk
+...kBBBkk
+..kgggk..
+.kgkkgk..
+kgk..kgk.
+kk....kgk
+kk.....kk
+.........
+= AGENT_RUN2
+...kkk...
+..kNNNk..
+..kNrrk..
+..krrrk..
+...krk...
+..kBBBk..
+..kBBBk..
+..kBBrk..
+..kBkrk..
+..kBBBk..
+..kgggk..
+...kggk..
+...kgkk..
+...kgk...
+..kkgk...
+..kkkk...
+= AGENT_RUN3
+...kkk...
+..kNNNk..
+..kNrrk..
+..krrrk..
+...krk...
+..kBBBk..
+.kBBBBBk.
+.kBkBkBrk
+krBBBk.kk
+kk.kBBBk.
+..kgggk..
+..kgkkgk.
+.kgk..kgk
+kgk....kk
+kk.....kk
+.........
+= AGENT_FLIP
+....kkkk....
+...kNNNNk...
+..kNrrrrrk..
+..krrkrrrk..
+..krrrrrk...
+.kkBBkkkBk..
+kBBBBBBBBBk.
+kBBkgggggkBk
+kBkggkkkggkk
+kBkgk...kgk.
+.kBkgg.ggk..
+..kkkkkkk...
+
+# the patrol robot: a dome on a drum, 11x12, two frames (its zapper's spark)
+= ROBOT1
+...kkkkk...
+..kLLLLLk..
+.kLWLLLLLk.
+.kLLLLLLLk.
+kkkkkkkkkkk
+kgRgRgRgRgk
+kkkkkkkkkkk
+.kdgggggdk.
+.kdgggggdk.
+.kdgggggdk.
+kkkkkkkkkkk
+k.k.k.k.k.k
+= ROBOT2
+...kkkkk...
+..kLLLLLk..
+.kLLLLWLLk.
+.kLLLLLLLk.
+kkkkkkkkkkk
+kgYgYgYgYgk
+kkkkkkkkkkk
+.kdgggggdk.
+.kdgggggdk.
+.kdgggggdk.
+kkkkkkkkkkk
+.k.k.k.k.k.
+
+# the evil villain at his console: a bald head, dark goggles, high collar, 16x16
+= VILLAIN
+..CCCCCCCCCCCC..
+.CkkkkkkkkkWWkC.
+CkkkkkkkkkkkWkkC
+ClGlllGGllllGGlC
+CGGGrrrrrrrrGGGC
+CGGrrRrrrRrrrGGC
+CGrrrrrRrrrrrrGC
+CGrkkrrrrrrkkrGC
+CGrWWkrrrrkWWrGC
+CGrrrrrrrrrrrrGC
+CGGrkWkWWkWkrGGC
+CGGGrrkkkkrrGGGC
+CGlGGrRrrRrGGlGC
+.CGGGrRrrRrGGGC.
+..CCCCCCCCCCCC..
+.gLLggggggggLLg.
+# his grin while a note plays
+= VILLAIN_TALK
+..CCCCCCCCCCCC..
+.CkkkkkkkkkWWkC.
+CkkkkkkkkkkkWkkC
+CGlGGlllGGllllGC
+CGGGrrrrrrrrGGGC
+CGGrrRrrrRrrrGGC
+CGrrrrrRrrrrrrGC
+CGrkkkrrrrkkkrGC
+CGrrWkrrrrkWrrGC
+CGrkWkWWWWkWkrGC
+CGGrkkkkkkkkrGGC
+CGGGrkWWWWkrGGGC
+CGGlGrRrrRrGlGGC
+.CGGGrRrrRrGGGC.
+..CCCCCCCCCCCC..
+.gLLggggggggLLg.
+
+# a lift platform segment (8 wide), and the shaft's rail
+= LIFT
+YYYYYYYY
+OkOkOkOk
+kkkkkkkk
+= RAIL
+.dd.
+.gg.
+.dd.
+.gg.
+
+# a computer terminal to search (the patch browser's "furniture"), 14x12
+= TERMINAL
+.kkkkkkkkkkkk.
+kLLLLLLLLLLLLk
+kLkkkkkkkkkkLk
+kLkGGkGkGGkkLk
+kLkkkkkkkkkkLk
+kLkGkGGGkGkkLk
+kLkkkkkkkkkkLk
+kLLLLLLLLLLLLk
+.kkkkkkkkkkkk.
+..kgggggggggk.
+.kgkgkgkgkgkgk
+kkkkkkkkkkkkkk
+
+# icons, 9x9: the SID chip, a speaking mouth, an effect (a waveform in a box), a disk, a lock
+= ICON_SID
+.k.k.k.k.
+kkkkkkkkk
+kddddddk.
+kdWdddddk
+kddddddk.
+kddCCCddk
+kddddddk.
+kkkkkkkkk
+.k.k.k.k.
+= ICON_VOX
+..kkkkk..
+.krrrrrk.
+krrrrrrrk
+kkkkkkkkk
+kWkWkWkWk
+kkkkkkkkk
+kRRRRRRRk
+.kRRRRRk.
+..kkkkk..
+= ICON_FX
+kkkkkkkkk
+k.......k
+k.Y...Y.k
+kY.Y.Y.Yk
+k...Y...k
+k.......k
+kOOOOOOOk
+k.......k
+kkkkkkkkk
+= ICON_DISK
+kkkkkkkk.
+kBLLLLBkk
+kBLLLLBBk
+kBBBBBBBk
+kBkkkkkBk
+kBkWWWkBk
+kBkkkkkBk
+kBBBBBBBk
+kkkkkkkkk
+= ICON_LOCK
+..kkkkk..
+.kk...kk.
+.kk...kk.
+kkkkkkkkk
+kYYYYYYYk
+kYYYkYYYk
+kYYYkYYYk
+kYYYYYYYk
+kkkkkkkkk
+= ICON_KEY
+.kkk.....
+kYYYk....
+kYkYkkkkk
+kYYYYYYYk
+.kkk.kYkk
+.....kYk.
+......k..
+= ICON_SKULL
+.kkkkkkk.
+kLLLLLLLk
+kLkkLkkLk
+kLkkLkkLk
+kLLLkLLLk
+.kLLLLLk.
+..kLkLk..
+..kkkkk..
+= ICON_NOTE
+....kk...
+....kWk..
+....k.kk.
+....k..k.
+....k....
+.kkkk....
+kWWWk....
+kWWWk....
+.kkk.....
+
+# the floor tile, 8x4 (the rooms' girders)
+= FLOOR
+BBBBBBBB
+bBbBbBbB
+kBkBkBkB
+kkkkkkkk
+= FLOOR_LIT
+CCCCCCCC
+bCbCbCbC
+kCkCkCkC
+kkkkkkkk
+
+# ---- the mission (the ROOM view, the FX lift, the cutscenes)
+# the sentry: a pepper-pot robot on a skirt of studs, one eye on a stalk, 11x14; two frames (the eye and the arm fire)
+= SENTRY1
+....kkk....
+...kLLLk...
+..kLLLLLk..
+kkCkLLLLk..
+..kkkkkkk..
+..kdgdgdk..
+.kkkkkkkkk.
+.kPPPPPPPk.
+kgkPPPPPPk.
+.kkkkkkkkk.
+.kPLPLPLPk.
+kPLPLPLPLPk
+kPPPPPPPPPk
+kkkkkkkkkkk
+= SENTRY2
+....kkk....
+...kLLLk...
+..kLLLLLk..
+kkWkLLLLk..
+..kkkkkkk..
+..kdRdRdk..
+.kkkkkkkkk.
+.kPPPPPPPk.
+kYkPPPPPPk.
+.kkkkkkkkk.
+.kPLPLPLPk.
+kPLPLPLPLPk
+kPPPPPPPPPk
+kkkkkkkkkkk
+# the agent zapped: his bones for a frame, 9x16
+= AGENT_ZAP
+...kkk...
+..kWWWk..
+..kWkWk..
+..kWWWk..
+...kWk...
+.kkkWkkk.
+kWWWWWWWk
+kWkkWkkWk
+kWkWWWkWk
+.kkkWkkk.
+..kWWWk..
+..kWkWk..
+..kWkWk..
+..kWkWk..
+.kWWkWWk.
+.kkk.kkk.
+# a secret document, 7x9; a filing cabinet to search, 10x14
+= DOC
+kkkkkk.
+kWWWWkk
+kWRRWWk
+kWWWWWk
+kWLLLWk
+kWWWWWk
+kWLLLWk
+kWWWWWk
+kkkkkkk
+= CABINET
+kkkkkkkkkk
+kggggggggk
+kgkkkkkkgk
+kgkkYYkkgk
+kgkkkkkkgk
+kggggggggk
+kgkkkkkkgk
+kgkkYYkkgk
+kgkkkkkkgk
+kggggggggk
+kgkkkkkkgk
+kgkkYYkkgk
+kgkkkkkkgk
+kkkkkkkkkk
+# the bouncing orb (ECHO's ball), 7x7
+= ORB
+..kkk..
+.kbbbk.
+kbWbbBk
+kbbbbBk
+kbbbBBk
+.kBBBk.
+..kkk..
+# the villain (tools/mm/gen_villain.py, from the owner's pictures): the machine, 100 x 88; its jar's inside laughing (at 26, 21); the jar alone and its laugh
+= VILLAIN_BIG
+....................................................................................................
+......................................................YY............................................
+........................................YY............YYY.........YY.....rr...........W.............
+.......................W........rrrr....YYY..........YY.Y.........YYY...rrrr........................
+.........WW....................rrWWrr.YY..Y......Y..YY...Y..Y....YY.YY.rrWWrr.......................
+...............................rrrrrrYY....Y.Y...YYYY....YYYY...YY...YYrrrrrr.......................
+...............................rrrrr.......YYYY.Y..Y......YYYY.YY......rrrrr........................
+................................rrr.........Y.YYY.........Y..YYY........rrr.........................
+.................................PP.........Y..Y..............YY.........P..........................
+.................................L.............Y..............Y..........L...................W......
+........................W........PP......................................P..................WWW.....
+..W............................LLLLLL...........LLWWWWWLLLLL...........LLLLL.................W......
+.................................PP..........LLLLLLLLLLLLLLLLL...........P..........................
+...............................LLLLLL........L..b..bLLbbb..b..L........LLLLLL.......................
+.................................LP..........b..b..LLLLbb..b..b..........P..........................
+.................................P.......................................P..............W...........
+................................LLLL....WLLLLLLLLLLLLLLLLLLLLLLLLLLL....LLL.........................
+..............................LLLLLLLL.LLL..LLL..LLLL..LLL..LLLL..LLL.LWLWLLLL......................
+.............................LLLLLLLLL.LbL..LLL..bLLb..LLLb.bLLL..bbL.bWbbLLLL......................
+.....................L.LL.....bbbbbbbb.Lbbbbbbbbbbbbbbbbbbbbbbbbbbbb..bbbbbbbb....LL.LL.............
+...................L.P.PP.L...bb...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC....bb..LLPP.PPL............
+..................LP.P.PP.PL....WWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCW.....LPPPP.PPPP...........
+.................PPP......PPP..WCCC.......C.............................CCCC..PPP......PPPL.........
+................LPP........P..CCC....WWWWWW.......ll......................CCW.PPP........PL.........
+................PP..........WCC...WWWWWWW........l..l.........lll..........CCW.............L........
+...............LPP.........WCC..WWWWWW...........l..l.........l.l............CW..........PPL........
+..WW...........LPP.........CC..WWWWWWC............ll...........ll............CCW.........PPL........
+...W............P.........WC..WWWWWW..................Cllll.........llll......CW.........PPL........
+...............LPP........WC..WWWWW.C...lllll........llllllll.....lllllll.....lCW.........PL........
+...............LPP.......WCl.WWWWWllllllllllllllllllllGGGGGlllllllllGGGGlllllllCW........PPL........
+................LPP......WCllWWWWllllllGGGGGGGll....GGGGG....GlllllGGGGGGllllllCW........PL.........
+..........Y......LPP.....WCGlWWWlGGGGGGGGGGGGGG.rrrr.GGGrrrr..GGGGGGGGllGGGGGGGCW......PPL..........
+...........Y......LPP....WCGGWWGGGGGGllGGGG....rrrrrr..rrrrrrr..GGGGGlGllGGGGGGCW....PPPL......Y....
+...........YY......LP....WCGGGGGGGGGGlGlGG.rrr.rrrrrrr.rrrrrrrrr.GGGGlGGlGGGGGGCW....PPL.....YY.....
+............YY......LPP..WCGGGGGGGGGGGlGG.rrrrr...rrrrr.rrr.rrrrr.GGGGllGGGGGGGCW..PPL......YY......
+...........YYYY.......P..WCGGWGGGGGGGG...rrrrR..rrrrrrr.rrrr.rrr....GGGGGGGGGGGCW..PP.......YYY.....
+...........YYY.......LPP.WCGGWGGGGGGG.rrrrrrr.rrrrrrrR..rrrr..r.rrrr.GGGGGGGGGGCW.PP.........YYY....
+............YY.......LPP.WCGGGGlllGG.rrrrr...rrrrrrr.rrrrrrr..Rrrrrrr.GGGGGGGGGCW.PPL........YY.....
+..W..........Y...........WCGGGGlGlGG.rrrrrrr.rrrRrr.rrrrrrr....rrrrrrr.GGGGGGGGCW...........YY......
+..............Y.......PP.WCGGGGGlGGG.rrrrrrrrrrrrr.rrrrrrr.rrrrrrr.rrr.GGGGllGGCW.PL........Y.......
+......................PP.WCGGGGGGGG...r.r.rrrrrrrr.rrrrrr.rrrrrr....rr.GGGGGlGGCW.PP................
+......................PP.WCGGGGGGGGrrr.rr.....rrrrr.Rrrrrrrrr.....rrr..GGGGGGGGCW.PP................
+......................PP.WCGGGGGGG.rrrrrrr......rrrRrrrr.rr.....W.r..rr.GGGGGGGCW.PP................
+.......LLLLLLLLLLLLLLL...WCGGGGGGG.rrrrrrr.WW.....rrr.rr.....WWWW.Rrrrrr.GGGGGGCW...LLLLLLLLLLLLLL..
+.......LL............L...WCGGlGGGG.rrrrr.r.WWWWW......rr....WWWW..rrrrrr.GGGGGGCW...L............LL.
+.......LL............L...WCGGlGGGGG.rr..rr..WWWWW....rrr..WWWWWW..rrrrrrGGGGGGGCW...L............LL.
+.......LL...l....l...L...WCGGGGGGGGG..rrrrr..WWWWW..rrrrr........rrR.rr.GGGGGGGCW...L...ll....l..LL.
+.......LL.ll.l..l.l..L...WCGGGGGGGGG.rrrrrrr.......rrrrrrrrrrrrrrrrrr.GGGllGGGGCW...L..l..l..l.l.LL.
+.......LL.l..ll.l.l..L...WCGGGGGGGGG.rrrrrrrr.....rrrrrrrrrrrrrrrrrrr.GGlGGlGGGCW...L..l..l.ll.l.LL.
+.......LLl....ll...l.L...WCGGGGGGGGGG..rrrr..rrrrrrrrrrrrr......rrrr.GGGlGGlGGGCW...L.l....ll...lLL.
+.......LL............L...WCGGGGGllllGGG....r.rrrr...........WW......GGGGlGGlGGGCW...L............LL.
+.......LL............L...WCGGGGGlGGlGGGGG.rr.Rrrr..W.WWW.WW.W..r..GGGGGGGllGGGGCW...L............LL.
+.......LLLLLLLLLLLLLLL...WCGGGGGlGGllGGGG.rrG..rrr....W..W.....r.GGGGllGGGGGGGGCW...LLLLLLLLLLLLLLL.
+.........................WCCGGGGllllGGGGG.rr.GG..rr.G........rrr.GGGlGGlGGGGGGCC....................
+..........................WCGGGGGllGGGGlGG.rrrGG.rr.GG.r.G.rrrr.GGGGlGGlGGGGGGCW....................
+.........LLLLLLLLLLL......WCCGGGGGGGGGlGGGG..rrG.rr.GG.r.G.r...GGGGGGllGGGGGGCCW.....LLLLLLLLLLL....
+.........LL.LL.rLL.L.......WCCGGGGGGGGGlGGGG.rrG.rr.GG.r.G.r.GGGGGGGGGGGGGGGCCW......LL.LL.rLL.L....
+.......LLLLLLLLLLLLLLL......WCCCGGGGGGGGGGGG.rrG.rr.GGrr.G.r.GGGGGGGGGGGGGCCC.......LLLLLLLLLLLLLL..
+......LLLbgbbbbbbbbbbbb.......WCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCW.......bLggbbgggbbgbbbb.
+......LLPbPPbbbPPbbbbLL..LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..LbgPPPPPPbPbbbbL.
+.....LLLbbLbbbbbbbbbbLLLLLbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbLLLLLbLLLLLLLLLbbbL.
+....LLLLLLLLLLLLLLLLLLLLLbbbbbbbbbbbbbbbbbbbbbbbbbPbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbLLLLLLLLLLLLLLbbb..
+...LLLLLLWWWbWWWWWWLLLLLbbb.........................bbb..............bbb.......bbbLLLLLLLLLLWLLLL...
+..LLLPPPbbbbbbbbbbbbbbbbbbb.lllll.lllll.llll..llll..bbb..............bbb.rrrr..bbbbbbbbbbbbbbbbbLL..
+..LLbPPbbbb.bb.b..b.bbbbbbb.lllll.lllll.llll..llll..bbbbbbbbbbbbbbbbbbbb.rrrr..bbbbb.b.bb.b.bbbgPLL.
+..LLPPPbbbb.bb.b..b.bbbbbbb.llll..llll..llll..llll..bbb..g..........bbbb.rrrr..bbbbb.b.bb.b.bbbPgbL.
+..bbPPPbbbb.bb.b..b.bbbbbbb.........................bbb..............bbb.......bbbbb.b.bb.b.bbbgPbb.
+..bbPPPbbbb.bb.b..b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......bbbbb.b.bb.b.bbbbPPb.
+..bbPPPPbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbPbb.
+.LLLLLLLLLLLLLLLLLLLLLLLLLLLLWWWWWLLLLLLLLLLLLLLLLLLLLLLLWWWWWWWLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.
+LLbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbLL
+bPPbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bPPbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.bPPb.............................................................................................b.
+..PPP....LLLLLL.....LLLLL.....LLLLL.....LLLLLL.....LLLLL.....LLLLL.....LLLLL.....LLLLL.....LLLLL....
+...PPP...LLLLLL....LLLLLL.....LLLLLL....LLLLLL....LLLLLL.....LLLLL.....LLLLLL....LLLLLL....LLLLL....
+.....P...LLLLLL....LLLLLL.....LLLLLL....LLLLLL....LLLLLL.....LLLLLL....LLLLL.....LLLLLL....LLLLL....
+..........LLL........LLL.......LLL........LL........LLL.......LLL.......LLL.......LLL.......LLL.....
+..........LLL........LLL.......LLL........LLL.......LLL.......LLL.......LLL.......LLL.......LLL.....
+..........LLL........LLL.......LLL........LL........LLL.......LLL.......LLL.......LLL.......LLL.....
+..........LLL........LLL.......LLL........LL........LLL.......LLL.......LLL.......LLL.......LLL.....
+..........LLL..PP....LLL.......LLL........LL........LLL.......LLL.......LLL.......LLL.......LLL.....
+...............PP...........PP................................LLL...P...LLL......PPLL...............
+...............PP...........PP......YY.Y.........Y.......Y..Y.......P............PP.................
+...............PP...........PP.........YY....YY..YY......YY.........P............PP.................
+................PP..........PP...YYYY...YY..YY.YY..YY...Y...YYYYY...PP..........PP..................
+.................PPPPPPPPPPPPP......YY...YYY........YYYY....Y........PPPPPPPPPPP....................
+..................PPPPPPPPPPP.......Y................YY......Y.......PPPPPPPPPPP....................
+= VILLAIN_HA
+...WWW.......kkkk...kkWrrk..............
+.WWWW.......kkWrrrkkrrrrrrkkk...........
+.WWW.....kkkrrrrrrrkrrRkrrrrrkk.........
+.WW.....krrrrrRrrrrkRRWrrrrrrrrk........
+.W.....krrrrkrrrrrRkkrrrrrkrrrrkk.......
+......RrrRRkRrrrrRrrrrrrRrRkRrrrrk......
+......WrrrkkkkkkRrrrrrrRkkkRkkrrrRR.....
+.....WrrrkkRrrrkkRrrrrrkkRrrrkkrrWrN....
+...GrrrrkkrWWrrrkkrrrRkkrrrrrrkkrrrrk...
+..GGrrrrkRrrrrrrrkkrrkkrrrrrrrkkrrrrkG..
+..GkRrrrrrrrrrrrrRkrrrkrrrrrrrrRrrrRkGG.
+..rWrRrrrRRrrrrrRkrrrrrRrrrrRRRrrRkrWRG.
+.krrrrrrrkkkkrrrrrrrrrrrrrkkkkkkrrrrrrk.
+GkrrrWrrrkWGgkkkrrrrrrrRkkkLWLkrrrrrrrk.
+GkrrrrrRrkWWWWWkkkkkkkkkkkWWWkkrrrrrrrGG
+GGrrrrRrrkkWWWWkWWWWkWWWWkWWkkrrrRRrrRGG
+GGGkRRrrrrkkkWWkOWWWkWWWWkWkkkrrrrRkkGGG
+.GGGkrrrrrRkkkkkkdWkkdNdkkkkkrrrrrRGGGGG
+...GGrrrrrrkkkkkkkkkkkkkkkkkkRrrrkGGGGGG
+..GGGGRRRRRkkkkkkkkkkkkkkkkkkRGGGGGGGG..
+..GGGGGGGGGkkkkkkkkkkkkkkkkkkRGGGGGGGG..
+....GGGGGkrkkkkkkkkkkkkkkkkkkrkGGGGGG...
+........GkrkkWWkkkkkkkkkkkWWkrk.........
+.......GGkrrkWWWkkkkkkkkkWWWkrkGG.......
+.......GGkrrkkWWkWWWkWWWkWNkrrkGG.......
+.......GGGrrRRkkkWWWkWWWkkkrrRGGG.......
+...W....GGkrrkrrrkkkkkkkrrrrRGGG........
+..........GGrrkkrrrrrrrrrrrkG...........
+..........GGkrkkrRkkkkkGkrrGG...........
+..........GGkrkkrrkGkrkGkrRGG...........
+........WW...rW.WWW..WW..Wr..WW.W.......

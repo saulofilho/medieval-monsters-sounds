@@ -1,0 +1,27 @@
+core/tests/out/
+tools/build/
+tools/render_frames
+*.dSYM/
+tools/render_audio
+.DS_Store
+
+# iOS: local signing and Xcode's per-user state never go to the repository
+ios/Local.xcconfig
+*.mobileprovision
+*.p12
+*.cer
+ios/FIZZ.xcodeproj/project.xcworkspace/xcuserdata/
+
+# MM SOUNDS: build outputs and renders that never go to the repository
+tools/tour
+tools/fxtest
+tools/presets
+dist/
+firmware/firmware.json
+art-mm/*.wav
+
+# the promo video: its takes and frames (promo/make.py)
+promo/build/
+
+# MEDIEVAL MONSTERS SOUNDS: the build venv
+.venv/

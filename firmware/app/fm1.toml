@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MPL-2.0
+# FIZZ's build settings (fm1-base tools/build.py, through firmware/build.py: run that, not fm1-base's directly)
+name = "MMSOUNDS"             # the build's files: build/mmsounds-ble.fwsc (APP_NAME is in app.h)
+id_prefix = "FM-1_45"          # package identity: dev FM-1_4500, releases FM-1_45XXYYZZ (still the base's numbering: Phase 1 gives MM SOUNDS its own, FM-1_941)
+usb_manufacturer = "MM SOUNDS"
+usb_product = "MM SOUNDS FM-1"      # (FM-1 in the name: fm1-base's installers find the unit by it)
+words = "words.tsv"
+# FIZZ's core and plutovg, each a unit of its own (made by tools/gen_units.py from FIZZ's tools/Makefile lists), and
+# the port's side of the seam. "o2" is fm1-base's name for an app's separate units; -Os again here (the budget's)
+o2 = ["fz_port.c", "fz_libc.c", "build/units/*.c"]
+o2_cflags = ["-Os", "-std=gnu11"]
+o2_include = ["fizz_prefix.h"]
+include = ["../../core/app", "../../core/ui", "../../core/gfx", "../../core/seq", "../../core/voice",
+           "../../core/voice/quad", "../../core/voice/sid", "../../core/voice/sam", "../../core/voice/fx", "../../core/tests", "../../third_party/plutovg/include"]
+vendored = ["build/"]
+gen = ["tools/gen_units.py {gen} --gfx fb"]     # the drawing: plutovg, fast (core/gfx/qd_gfx_fast.c) or fb (P2.12: fast, into the 8-bit frame)
+# USB only (the owner, 2026-10-23): no Bluetooth, no WiFi. USB audio in (2026-10-27): the computer records FIZZ over
+# the cable (its master output, at MASTER); not out (the computer playing through the FM-1: ~9 KB of RAM)
+ble = false
+# the Bluetooth package (firmware/build.py --ble: ble, ble_trim and ble_no_pairing on, usb_audio_in kept): its radio's
+# heap (in RAM) and its three tasks' stacks (in the pool), KB; the unit's log (radio.c "heap", "stacks") tells what
+# they reach. FZ_BLE_HEAP_KB / FZ_BLE_STACK_KB in the environment override these
+fizz_ble_heap_kb = 12
+fizz_ble_stack_kb = 5
+usb_audio_in = true
+usb_audio_out = false
+mirror = false
+# USB HOST (2026-11-14, PLAYING.md "USB host"): SETTINGS' page 3 makes the port the host of a USB-MIDI keyboard or synth
+# (felucca-bsp's chip/usb_host.c, with firmware/build.py's OVERLAY: RemoteFM1's fixes); never saved: every power-on is
+# a device. The USB package's only: build.py turns it off for --ble and --single-core (no room in their flash)
+usb_host = true
+backup = false                 # (fm1-base's backup carries Felucca's storage objects; FIZZ's store is its own: fizz_xdata.py backup)
+# P2.14: the second core (fm1-base's cpu2, felucca-bsp's, Melodee's): the dual build's voices 8..15 (build.py
+# --single-core turns it off); a unit whose second core fails plays on with one, until power-off
+cpu2 = true
+cpu2_fallback = true
+# the site
+tagline = "a SID step sequencer that talks"
+repo = "https://github.com/saulofilho/medieval-monsters-sounds"
+licence = "MPL-2.0"
+credits = "Built on FIZZ, fm1-base and felucca-bsp; the SID model from fm1-sid (Joakim Eriksson, BSD-2); the words spoken by SAM (s-macke/SAM)."

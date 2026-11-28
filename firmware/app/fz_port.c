@@ -1059,12 +1059,12 @@ typedef char fz_nview_ok[QD_NVIEW <= FZ_NVIEW + 1 ? 1 : -1];   /* (2026-11-10: O
 /* (P2.13) the store's region, for its backup and restore over USB (app.c): its flash offset and size */
 void fz_store_region(uint32_t *off, uint32_t *size) { *off = FZ_STORE_LO, *size = FZ_STORE_SECTORS * 4096u; }
 #ifdef PLAT_WEB
-/* 2026-11-15, the browser build (the manager's virtual FM-1, site/manager/egvirtual.js): the store's flash itself, so
+/* 2026-11-15, the browser build (the manager's virtual FM-1, site/manager/mmvirtual.js): the store's flash itself, so
  * the page keeps it (IndexedDB) and gives it back before boot (a write before web_boot, as a backup restored); its
  * flash offset (as FZBI says it), its size and the count of writes (the page saves when it moves) */
 __attribute__((used, visibility("default"))) uint8_t *mm_web_store(void) { return (uint8_t *)plat_data(FZ_STORE_LO); }
 __attribute__((used, visibility("default"))) uint32_t mm_web_store_off(void) { return FZ_STORE_LO; }
-/* 2026-11-16, MIDI FX and TOOLS for the manager's own screens (site/manager/egmfx.js, egtools.js): the browser build
+/* 2026-11-16, MIDI FX and TOOLS for the manager's own screens (site/manager/mmmfx.js, mmtools.js): the browser build
  * alone (no flash of the unit's is spent). Each call does one thing as the unit's own controller does it (ctl_mfx.c's
  * writes, ctl_tools.c's own entry points: the keys, the knobs, OCT+ / OCT-), then answers the state as JSON text, so
  * the manager's screen and the unit's page are one state seen twice. The page calls them through the worklet
@@ -1287,7 +1287,7 @@ __attribute__((used, visibility("default"))) const char *mm_web_tools(int op, in
     return mm_js;
 }
 
-/* THE MIX for the manager's desk (site/manager/egmix.js). op 0: the state; 1: track a's value b set to c (b: 0 LEVEL,
+/* THE MIX for the manager's desk (site/manager/mmmix.js). op 0: the state; 1: track a's value b set to c (b: 0 LEVEL,
  * 1 PAN, 2 the ECHO send, 3 the ROOM send, 4 CHORUS, 5 DRY, 6..10 the five rooms' sends), as the unit's MIX knobs
  * write them (the player's live edit; DRY its own byte); 2: track a muted / heard; 3: soloed / not; 4: no mute, no
  * solo. The answer: each track's values, muted, soloed, heard now, and the voices it sounds (its light on the desk) */
@@ -1398,7 +1398,7 @@ __attribute__((used, visibility("default"))) int mm_web_sysex(uint32_t n)
     return app_sysex(mm_web_sx, n > sizeof mm_web_sx ? (uint32_t)sizeof mm_web_sx : n);
 }
 
-/* 2026-11-17, the rest of the unit's pages as the manager's own screens (site/manager/egfx.js, egmenu.js, egpat.js):
+/* 2026-11-17, the rest of the unit's pages as the manager's own screens (site/manager/mmfx.js, mmmenu.js, mmpat.js):
  * EFFECTS, the settings menus, PATTERNS, and what plays now (every screen's motion). The browser build alone, as
  * mm_web_mfx: each write goes the unit's own way (a knob through qd_app_knob, a key through qd_app_key), so the
  * manager's screen and the unit's page stay one state seen twice. */

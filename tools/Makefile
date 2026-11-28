@@ -99,13 +99,13 @@ render_audio: $(B)/render_audio.o $(CORE_OBJ) $(PVG_OBJ)
 $(B)/tick_bench: $(B)/tick_bench.o $(CORE_OBJ) $(PVG_OBJ)
 	$(CC) -o $@ $^ -lm
 
-# The sound values as JSON for a web editor, from the core (tools/gen_values.c): make values writes build/values.js
+# The sound values as JSON for a web editor, from the core (tools/gen_values.c): make values writes site/manager/mmvalues.js, make seqnames site/manager/mmseqnames.js
 $(B)/gen_values: $(B)/gen_values.o $(CORE_OBJ) $(PVG_OBJ)
 	$(CC) -o $@ $^ -lm
 values: $(B)/gen_values
-	$(B)/gen_values > $(B)/values.js
+	$(B)/gen_values > $(ROOT)/site/manager/mmvalues.js
 seqnames: $(B)/gen_values
-	$(B)/gen_values --seq > $(B)/seqnames.js
+	$(B)/gen_values --seq > $(ROOT)/site/manager/mmseqnames.js
 stats-names:
 	python3 $(ROOT)/tools/gen_stats_names.py
 stats-names-check:

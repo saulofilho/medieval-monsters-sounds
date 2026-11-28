@@ -50,7 +50,7 @@
 #error "qd_config.h: the Bluetooth package (QD_PKG_BLE) is a device build (QD_DEVICE)"
 #endif
 /* THE STORE'S LAYOUT (2026-11-15, 0.1.2): the Bluetooth package's store (persist.h: 4 projects, 128 MY presets, its
- * regions at the FM-1's data region's 0xAF000..0xDFFFF, store.h's magic "EGB2"), byte for byte, apart from the package:
+ * regions at the FM-1's data region's 0xAF000..0xDFFFF, store.h's magic "MMB2"), byte for byte, apart from the package:
  * QD_STORE_BLE 1. The Bluetooth package has it (its default: QD_PKG_BLE); FM1VST's glue (the .rfm1 RemoteFM1 plays:
  * core_mmsounds.cmake's -DQD_STORE_BLE=1) asks for it in the host's profile, so a backup the web manager makes of a
  * unit restores in the player and the other way round (core/glue/qd_bulk.h). 0: the USB package's (QD_DEVICE) or the

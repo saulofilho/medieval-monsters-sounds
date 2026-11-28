@@ -21,7 +21,7 @@ Seis feras para a 1.0:
 Na 1.x podem entrar ORGANETTO (órgão portátil), BAGPIPE, LUTE, além de feras do livro como o ciápode, o grifo e o
 basilisco.
 
-**Mood board:** [`docs/moodboard/index.html`](docs/moodboard/index.html). Abra no navegador e aperte Play. Tem a tela
+**Mood board:** [`site/index.html`](site/index.html) (a página inicial do site). Abra no navegador e aperte Play. Tem a tela
 do FM-1 (120×120 dobrada para 240) com as seis feras tocando uma estampie original em ré dórico, a cena reagindo a
 cada nota, o bestiário (clique para ouvir cada uma), os 16 pigmentos e as regras de desenho.
 
@@ -192,3 +192,5 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 **2026-11-27, site:** GitHub Pages pelo workflow `.github/workflows/pages.yml`, publicando `docs/moodboard/` em https://saulofilho.github.io/medieval-monsters-sounds/. Falta você pôr Settings > Pages > Source em "GitHub Actions" uma vez.
 
 **2026-11-27, pixel art (1ª rodada):** Wyvern e Snail Knight redesenhados no mood board (silhueta maior, sombra da mesma cor, branco de chumbo, a wyvern virada para a página, flâmula na lança) e um quadro de preparação: a fera abaixa 1 px nos 80 ms antes da nota. Falta, na próxima: Cynocephalus (cabeça de cão mais clara, braço segurando a trompa), Monk-Bird (corpo de ave com asa e penas), Blemmy (braço até o sino, pernas mais firmes), Hare (orelhas e patas no saltério); folha de poses de cada uma (parada, respiração, preparação, golpe, volta) e a faixa de pontilhado xadrez entre margem e página.
+
+**2026-11-28, site completo:** o Pages agora tem tudo o que a referência tinha: página inicial com o mood board (som corrigido para celular: sessão "playback" e áudio destravado dentro do toque), TRY (o firmware compilado para WebAssembly), INSTALL (instalador web com o pacote 0.0.1 beta, identidade `FM-1_941000001`), MANAGER (editor com FM-1 virtual), GUIDE (`PLAYING.md`) e links para o código e issues. Páginas recoloridas com os pigmentos, fontes servidas pelo próprio site, ícone e miniatura. Identidade `FM-1_941` e magic do store `MMB2` já trocados (itens da Fase 1). Pixel art: as seis feras redesenhadas, faixa de pontilhado xadrez e folhas de poses. Ainda herdado da base e a trocar nas fases seguintes: os sons e a arte de C64 dentro do firmware (vilão, robôs, padrões de demonstração como "EVIL"), o SAM e a assinatura de SysEx `45 47`.

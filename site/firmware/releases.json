@@ -1,0 +1,43 @@
+{
+  "name": "MEDIEVAL MONSTERS SOUNDS",
+  "latest": "0.0.1",
+  "releases": [
+    {
+      "version": "0.0.1",
+      "date": "2026-11-28",
+      "channel": "beta",
+      "identity": "FM-1_941000001",
+      "source": "2558476289860c5ced191cd6baab471614db80b1",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **The first build.** The sequencer, the controls and the platform, with their own identity (FM-1_941) and store. The medieval engines and art are not in yet: it still sounds like the groovebox it is built on. For trying the install and the manager.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.0.1/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "f232fd82134bff2d6fe93e97acbfe1269be92d1b7876f79dc80854456e6a79b7"
+          },
+          "data": {
+            "path": "0.0.1/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "baea467b60f63ac3a6009eaa26dc6a037c0ca6032bfdb9be509c76b895cb8691",
+            "crc32": 2148836004,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.0.1/mmsounds-xdata2.bin",
+            "bytes": 95072,
+            "sha256": "d47c1f4906e8cea5123ee005771460bf56b424aa0815e2d4c3def536e16130ec",
+            "crc32": 558794812,
+            "at": 618496
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
-# The site on GitHub Pages: docs/moodboard/ (the playable mood board) published as the site's root on every push to
+# The site on GitHub Pages: site/ (the home page with the playable mood board, try, install, manager) published on every push to
 # main. Once, in the repository's Settings > Pages, set Source to "GitHub Actions".
 name: pages
 
 on:
   push:
     branches: [main]
-    paths: ["docs/moodboard/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true          # fm1-base: test_install.mjs checks the installer is its code
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: the site's checks
+        run: |
+          node site/tools/test_site.mjs
+          node site/tools/test_install.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/moodboard
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4

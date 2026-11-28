@@ -20,8 +20,7 @@
 <meta name="twitter:title" content="Medieval Monsters Sounds">
 <meta name="twitter:description" content="A groovebox for the M-VAVE FM-1 where the monsters in the margins of a medieval book play the band.">
 <meta name="twitter:image" content="https://saulofilho.github.io/medieval-monsters-sounds/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --parch:#E9DFC4; --parch2:#CDBE98; --ink:#2B1D14; --sepia:#6B4A2E; --umber:#4A3324;
@@ -38,6 +37,15 @@ h1{font-size:clamp(44px,9vw,92px);line-height:1}
 h1 .cap{color:var(--verm)}
 h2{font-size:34px;margin:56px 0 8px;border-bottom:2px solid var(--verm);padding-bottom:4px}
 h2::before{content:"¶ ";color:var(--azure)}
+.topnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 18px;font-size:17px}
+.topnav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
+.topnav a:hover,.topnav a[aria-current]{border-color:var(--verm)}
+.getit{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:28px 0 8px}
+.getit a{display:block;text-decoration:none;color:var(--ink);background:rgba(247,243,230,.7);border:2px solid var(--ink);
+  border-radius:6px;padding:12px 14px;box-shadow:3px 3px 0 var(--sepia)}
+.getit a:hover{border-color:var(--verm);box-shadow:3px 3px 0 var(--verm)}
+.getit b{display:block;font-family:"UnifrakturCook",serif;font-size:26px;color:var(--verm)}
+.getit span{font-size:15px}
 .lede{font-size:22px;font-style:italic;max-width:760px}
 .rubric{color:var(--verm)}
 .small{font-size:15px;color:var(--sepia)}
@@ -66,6 +74,11 @@ label{font-size:16px}
 .sw{border:1px solid var(--parch2);border-radius:4px;overflow:hidden;background:var(--white);font-size:14px}
 .sw div{height:46px}
 .sw span{display:block;padding:4px 6px}
+.sheets{display:grid;gap:12px}
+.sheet{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
+.sheet canvas{width:100%;height:auto;background:var(--parch);border:1px solid var(--parch2);image-rendering:pixelated}
+.sheet span{font-size:15px}
+@media(max-width:600px){.sheet{grid-template-columns:1fr}}
 .abbey{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .abbey div{border-left:4px solid var(--azure);padding:4px 10px;background:rgba(247,243,230,.5)}
 .abbey b{font-variant:small-caps;letter-spacing:.06em}
@@ -77,10 +90,28 @@ label{font-size:16px}
 </head>
 <body>
 <main>
-  <p class="small">FM-1 firmware · mood board · 2026-11-27</p>
+  <nav class="topnav" aria-label="Pages">
+    <a href="./" aria-current="page">Home</a>
+    <a href="try/">Try</a>
+    <a href="install/">Install</a>
+    <a href="manager/">Manager</a>
+    <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md">Guide</a>
+    <a href="https://github.com/saulofilho/medieval-monsters-sounds">Source</a>
+  </nav>
+  <p class="small">FM-1 firmware · beta 0.0.1</p>
   <h1><span class="cap">M</span>edieval <span class="cap">M</span>onsters <span class="cap">S</span>ounds</h1>
   <p class="lede">A groovebox where the monsters in the margins of a medieval book play the band. Six tracks, six
     beasts. Every note you sequence wakes one of them.</p>
+
+  <div class="getit">
+    <a href="try/"><b>Try it</b><span>The firmware itself, running in this page on a drawn FM-1.</span></a>
+    <a href="install/"><b>Install</b><span>Put it on your FM-1 over USB, from Chrome or Edge. Back up first.</span></a>
+    <a href="manager/"><b>Manager</b><span>Edit sounds, patterns and projects; back up and restore the unit.</span></a>
+    <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md"><b>Guide</b><span>How to play it, button by button.</span></a>
+  </div>
+  <p class="small"><b>Beta 0.0.1:</b> the sequencer, the controls, the manager and the installer work; the medieval
+    engines and art below are being built into the firmware, which still sounds like the groovebox it grew from.
+    Bugs and ideas: <a href="https://github.com/saulofilho/medieval-monsters-sounds/issues">issues</a>.</p>
 
   <h2>The Folio</h2>
   <div class="grid two">
@@ -114,6 +145,11 @@ label{font-size:16px}
   <p>One beast per engine. Click a card to hear it. Names come from the creatures the book gathers: the
     monstrous races, the hybrids of the margins, the dragons of the saints' lives.</p>
   <div class="cards" id="cards"></div>
+
+  <h2>Pose sheets</h2>
+  <p>Every beast is drawn as a sheet before it goes into the firmware: at rest, breathing, the anticipation (a pixel
+    down, the last 80 ms before its note), the hit, and the recovery.</p>
+  <div id="sheets" class="sheets"></div>
 
   <h2>The Abbey</h2>
   <p>Eight effects in the rooms of an abbey, with a send per track into each.</p>
@@ -181,38 +217,40 @@ const col = c => PAL[c][0];
 /* ---------- sprites: one character a pixel ('.' or ' ' = bare parchment) ---------- */
 const SPR = {
   cyno: { rows: [
-    "  ss",
-    " sOOs",
-    " sOOOss            Y",
-    " sOkOOOOs         YY",
-    "  sOOOOOOk       YOY",
-    "  sOOOsYYYYYYYYYYOOY",
-    "   sss RR        YOY",
-    "  sRRRRRRR        YY",
-    " sRRMRRRRRs        Y",
-    " sRRMRRRRs",
-    " sRRMRRRRs",
-    "  sRRRRRs",
-    "  ss  ss",
-    "  kk  kk"],
-    hit: ["", "", "", "", "                 W", "                 WW", "                 W"] },
+    "    ss",
+    "   sOOs",
+    "   sOOOss",
+    "   sOkOOOOss",
+    "    sOOOOOOOk",
+    "    sOOuuuss",
+    "     sOOs",
+    "    sRRRRsOOYYYYYY Y",
+    "   sRWRRRRsYOOOOOYOY",
+    "  sRRWRMRRs     YOWY",
+    "  sRRRRMRRs      YOY",
+    "  sRRRRMRs        Y",
+    "   sRRRRRs",
+    "    sR sR",
+    "    ss ss",
+    "   kk  kk"],
+    hit: ["", "", "", "", "", "", "", "                  W", "                 WW", "                  W"] },
   monk: { rows: [
-    "   GGG",
-    "  GgggG",
-    " GgrrrgG",
-    " GgkrkgG",
-    " GgrrrgG",
-    " GgrMrgG",
-    "  GgggG",
-    "  sOOOs",
-    " sOuOuOs",
-    "sOuOuOuOs",
-    "sOOuOuOOOss",
-    " sOOOOOOOOOss",
-    "  sOOOOs  ss",
-    "   k  k",
-    "  kk kk"],
-    hit: ["", "", "", "", "    k", "   kMk"] },
+    "    GGG",
+    "   GgggG",
+    "  GgrrrgG",
+    "  GgkrkgG",
+    "  GgrrrgG",
+    "  GgrMrgG",
+    "   GgrgG",
+    "   sOOOOs",
+    "  sOuOuOOs",
+    " sOWuOuOuOs",
+    " sOOuuuOOOOss",
+    "  sOOOOOOOuuuss",
+    "   sOOOOOs  sss",
+    "    k  k",
+    "   kk  kk"],
+    hit: ["", "", "", "", "    k", "    kMk"] },
   wyrm: { rows: [
     "        YY",
     "       YOOY       kk",
@@ -229,19 +267,20 @@ const SPR = {
     "              kkk"],
     hit: ["", "", "", "", "                       R", "                      Y"] },
   blem: { rows: [
-    "   bbbbb",
-    "  bBBBBBb",
-    " bBWkBWkBb",
-    " bBBBBBBBb      Y",
-    " bBBrrrBBb     YOY",
-    " bBBMMMBBbss  YOOOY",
-    "  bBBBBBb  ssYOOOOOY",
-    "  bBBBBBb     YYYYY",
-    "   bbbbb       k",
-    "   ss ss",
-    "  ss   ss",
-    " kk     kk"],
-    hit: ["", "", "", "", "     kkk", "", "", "              WWW", "               k"] },
+    "   bbbbbb",
+    "  bBBBBBBb",
+    " bBBBBBBBBb",
+    " bBWkBBWkBb",
+    " bBBBBBBBBb       Y",
+    " bBBBrrBBBb      YOY",
+    " bBBBMMBBBbsssss YOOOY",
+    "  bBBBBBBb     YOOOOOY",
+    "  bBBBBBBb     YYYYYYY",
+    "   bbbbbb        k",
+    "   ss  ss",
+    "   ss  ss",
+    "  kkk  kkk"],
+    hit: ["", "", "", "", "", "     kk", "     kk", "                WWW"] },
   snail: { rows: [
     "           wWw",
     "          wWWWw",
@@ -257,20 +296,21 @@ const SPR = {
     " GGGGGGGGGGGGGGGGgg"],
     hit: ["", "", "", "", "", "                         YW"] },
   hare: { rows: [
-    "  ww ww",
-    "  wW wW",
-    "  ww ww",
-    "  wwwww",
-    " wwWkWw",
-    "  wwwwr      Y",
-    "   wwww     YkY",
-    "  RRRRRR   Y k Y",
-    " RRRRRRRw Y  k  Y",
-    " RMRRRRR YYYYYYYYY",
-    "  RRRRR",
-    "  ww ww",
-    " ww   ww"],
-    hit: ["", "", "", "", "", "", "             W", "        w     W", "              W"] },
+    "   ww  ww",
+    "   wr  wr",
+    "   ww  ww",
+    "   wwwwww",
+    "  wwWkwwW",
+    "   wwwwwr",
+    "    wwww     YYYYY",
+    "   RRRRRR   Y k k Y",
+    "  RRWRRRRw Y k k k Y",
+    "  RRRRRRR wYYYYYYYYY",
+    "  RMRRRRR",
+    "   RRRRR",
+    "   ww ww",
+    "  www www"],
+    hit: ["", "", "", "", "", "", "", "             W W", "            W W W"] },
   demon: { rows: [" k k", " kRk", "kRRRk", " k k"] },
   bird: { rows: [" RR", "RRRk", " kk"] }
 };
@@ -316,6 +356,21 @@ const textW = (str, scale = 1) => str.length * 4 * scale - scale;
 let AC = null, master, dry, nave, naveSend, crypt, cryptSend, moth, noiseBuf;
 const fxOn = { NAVE: true, CRYPT: false, MOTH: false };
 
+/* Phones: iOS mutes Web Audio while the ring switch is on silent unless the page is a "playback" session; an HTML
+   <audio> element playing (silence) inside the tap moves it there, and navigator.audioSession says so where it
+   exists. The context is made and resumed inside the tap itself, which every mobile browser requires. */
+const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA";
+let unlocked = false;
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!AC) initAudio();
+  if (!unlocked) {
+    unlocked = true;
+    try { const a = new Audio(SILENCE); a.loop = true; a.volume = 0; a.setAttribute("playsinline", ""); a.play().catch(() => {}); } catch (e) {}
+    try { const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch (e) {}
+  }
+  return AC.resume();
+}
 function initAudio() {
   AC = new (window.AudioContext || window.webkitAudioContext)();
   master = AC.createDynamicsCompressor();
@@ -538,7 +593,7 @@ function setDrone(on) {
 const scr = document.getElementById("screen"), sx = scr.getContext("2d");
 const hitUntil = {}, parts = [];
 let curStep = -1, curSyl = "", sylAt = 0;
-const POS = { cyno:[1,17], monk:[4,47], wyrm:[97,15], blem:[100,48], snail:[0,96], hare:[100,98] };
+const POS = { cyno:[1,17], monk:[4,47], wyrm:[97,15], blem:[98,48], snail:[0,96], hare:[100,98] };
 
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
@@ -573,6 +628,8 @@ function drawPage(ctx, now) {
     const w = textW(curSyl, 2); ctx.fillStyle = col("p"); ctx.fillRect(60 - w / 2 - 2, 60, w + 4, 12);
     text(ctx, curSyl, 61 - w / 2, 61, "R", 2);
   }
+  // a checker of dither where the margin meets the page
+  for (let x = 0; x < 120; x++) for (let y = 86; y < 88; y++) if ((x + y) % 2) { ctx.fillStyle = col("q"); ctx.fillRect(x, y, 1, 1); }
   // the bas-de-page vine: the 16 steps of this page
   const page = (curStep >= 0 ? (curStep / 16) | 0 : 0) * 16;
   ctx.fillStyle = col("G");
@@ -603,7 +660,7 @@ function drawFrame() {
     if (e.tick) { curStep = e.step; continue; }
     hitUntil[e.track] = now + 0.16;
     const [px, py] = POS[e.track];
-    if (e.track === "cyno") for (let i = 0; i < 2; i++) parts.push({ x: px + 19, y: py + 4, vx: 0.3 + Math.random() * .4, vy: -0.4 - Math.random() * .3, life: 1, c: "k", kind: "note" });
+    if (e.track === "cyno") for (let i = 0; i < 2; i++) parts.push({ x: px + 19, y: py + 7, vx: 0.3 + Math.random() * .4, vy: -0.4 - Math.random() * .3, life: 1, c: "k", kind: "note" });
     if (e.track === "wyrm") for (let i = 0; i < 4; i++) parts.push({ x: px + 1, y: py + 5, vx: -0.6 - Math.random() * .4, vy: (Math.random() - .5) * .4, life: .6, c: i % 2 ? "R" : "Y" });
     if (e.track === "blem") parts.push({ x: px + 16, y: py + 6, r: 3, life: 1.6, c: "Y", kind: "ring" });
     if (e.track === "monk") { curSyl = e.syl; sylAt = now; }
@@ -638,8 +695,7 @@ requestAnimationFrame(drawFrame);
 /* ---------- controls ---------- */
 const playBtn = document.getElementById("play");
 playBtn.onclick = async () => {
-  if (!AC) initAudio();
-  await AC.resume();
+  await unlockAudio();
   playing = !playing;
   playBtn.textContent = playing ? "■ Stop" : "▶ Play"; playBtn.classList.toggle("on", playing);
   if (playing) { step = 0; nextT = AC.currentTime + 0.08; timer = setInterval(scheduler, 25); setDrone(true); }
@@ -678,7 +734,7 @@ BEASTS.forEach(([id, name, inst, txt]) => {
   cards.appendChild(d);
   cardCtx[id] = d.querySelector("canvas").getContext("2d");
   const sound = async () => {
-    if (!AC) initAudio(); await AC.resume();
+    await unlockAudio();
     const t = AC.currentTime + 0.02;
     if (id === "cyno") shawm(t, 69, 0.5, 1);
     if (id === "monk") chant(t, 50, 0.9, "A", 1);
@@ -700,6 +756,23 @@ function drawCards() {
   requestAnimationFrame(drawCards);
 }
 requestAnimationFrame(drawCards);
+
+/* ---------- pose sheets ---------- */
+(function sheets() {
+  const box = document.getElementById("sheets");
+  const POSES = [["rest", 0, false], ["breath", 1, false], ["anticipation", 1, false], ["hit", -1, true], ["recover", 0, false]];
+  BEASTS.forEach(([id, name]) => {
+    const d = document.createElement("div"); d.className = "sheet";
+    d.innerHTML = `<span><b>${name}</b><br>${POSES.map(p => p[0]).join(" · ")}</span><canvas class="px" width="${POSES.length * 28}" height="20"></canvas>`;
+    box.appendChild(d);
+    const c = d.querySelector("canvas").getContext("2d");
+    c.fillStyle = col("p"); c.fillRect(0, 0, POSES.length * 28, 20);
+    POSES.forEach(([, dy, hit], i) => {
+      drawSprite(c, id, i * 28 + 1, 3 + dy, hit);
+      if (i) { c.fillStyle = col("q"); c.fillRect(i * 28 - 1, 2, 1, 16); }
+    });
+  });
+})();
 
 /* ---------- pigments ---------- */
 const sw = document.getElementById("swatches");

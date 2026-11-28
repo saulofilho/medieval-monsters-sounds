@@ -24,7 +24,7 @@ track dela soa.
 - Locks por passo, chance, condições, ratchets, micro-timing e efeitos MIDI por track; MIDI por USB e Bluetooth,
   áudio USB.
 
-**Site e mood board:** <https://saulofilho.github.io/medieval-monsters-sounds/> (aperte Play), também em [`docs/moodboard/`](docs/moodboard/index.html).
+**Site e mood board:** <https://saulofilho.github.io/medieval-monsters-sounds/> (aperte Play), também em [`site/`](site/index.html).
 
 ## Situação
 

@@ -5,7 +5,7 @@
  * written from the core itself (qd_quad_value_name, qd_quad_value_range, qd_quad_value_text, qd_quad_lockable, the
  * modulation destinations' names and their order), so the page's names, ranges and texts are the unit's own:
  *
- *   build/gen_values > ../site/manager/egvalues.js      (make -C tools values; make -C tools values-check compares)
+ *   build/gen_values > ../site/manager/mmvalues.js      (make -C tools values; make -C tools values-check compares)
  *
  * Each value: its name, min, max, default, and its texts as a rule plus the exceptions: "int" (the number), "ofs" (+n
  * above 0), "c64" (stored centred on 64: v - 64, +n above), "fix2" / "fix2s" (hundredths), or "list" (every text, an
@@ -44,7 +44,7 @@ static void js_str(const char *s)
     putchar('"');
 }
 
-/* --seq: the sequencer's names for the manager's piano roll (site/manager/egseqnames.js): a step's lengths, conditions,
+/* --seq: the sequencer's names for the manager's piano roll (site/manager/mmseqnames.js): a step's lengths, conditions,
  * functions, the rates, the lock ids' names and ranges (the sound's values, then the mix and the rooms) */
 static int seq_names(void)
 {

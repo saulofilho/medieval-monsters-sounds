@@ -1,0 +1,8 @@
+/* IM Fell English (Igino Marini) and UnifrakturCook (j. 'mach' wust), both SIL Open Font License 1.1, served from
+   this site (Latin subset) so the pages load nothing from another site. */
+@font-face { font-family: "IM Fell English"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(im-fell-english.woff2) format("woff2"); }
+@font-face { font-family: "IM Fell English"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(im-fell-english-italic.woff2) format("woff2"); }
+@font-face { font-family: "UnifrakturCook"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(unifraktur-cook-bold.woff2) format("woff2"); }

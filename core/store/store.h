@@ -52,7 +52,7 @@ extern "C" {
 #define QDS_RESERVE 6u                     /* blank sectors kept ahead by default (qd_store_set_reserve: the largest
                                             * record's sectors and one more) */
 #if QD_STORE_BLE
-#define QDS_MAGIC 0x32424745u              /* MM SOUNDS "EGB2" (2: SAY and its voice in the patch) (FIZZ was "Z2FB": the Bluetooth package's stores (2026-10-27: a layout of their own,
+#define QDS_MAGIC 0x32424D4Du              /* MM SOUNDS "MMB2" (2: SAY and its voice in the patch) (FIZZ was "Z2FB": the Bluetooth package's stores (2026-10-27: a layout of their own,
                                             * persist.h; each package reads the other's sectors as not its own;
                                             * 2026-11-15: the .rfm1's too, qd_config.h QD_STORE_BLE) */
 #else

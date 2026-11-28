@@ -43,3 +43,25 @@ whole package first, skips equal sectors, verifies each one and resumes after a 
 the Bluetooth bonding store (0xE5000..0xE6FFF), 0xE0000..0xE4FFF or 0xFC000 and up.
 
 **Back up first:** the package writes 0x97000..0xAEFFF, where other firmwares keep their data.
+
+## The site (`site/`, GitHub Pages)
+
+`site/` is static and committed whole; `.github/workflows/pages.yml` checks it (`node site/tools/test_site.mjs`,
+`node site/tools/test_install.mjs`) and publishes it on every push to main that touches it.
+
+- `site/index.html`: the home page and the playable mood board (its own WebAudio sketch and pixel beasts).
+- `site/try/`: the browser emulator. Build it in Emscripten's container, then restyle it:
+  ```sh
+  docker run --rm -v "$PWD":/src -w /src emscripten/emsdk:3.1.74 bash -c \
+    'apt-get -qq update && apt-get -qq install -y libraqm0 && pip3 install -q Pillow==11.1.0 && python3 firmware/build.py --web'
+  python3 tools/mm/make_try.py
+  ```
+- `site/manager/vfm1/`: the manager's virtual FM-1, the same build with `--web --ble` (copy `app.wasm` and
+  `firmware/app/web/emu/worklet.js`, then write its `build.json`).
+- `site/manager/mmvalues.js`, `mmseqnames.js`: from the core, `make -C tools values seqnames`.
+- `site/firmware/`: the packages the install page offers and `releases.json` (`python firmware/build.py --release
+  X.Y.Z`, then the three files and their sha256s).
+- `site/js/pxart.js`: the pixel fonts and sprites; `python3 tools/site/beasts_pxart.py` adds the home page's beasts.
+- `site/og.png`, `icon.png`, `apple-touch-icon.png`: `.venv/bin/python tools/site/gen_share.py site/index.html site`.
+- `tools/site/retheme.py`: maps the pages' old colours to the manuscript's pigments.
+- `site/fonts/`: IM Fell English and UnifrakturCook (SIL OFL 1.1), served from the site.

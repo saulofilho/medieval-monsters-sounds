@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """The site's share thumbnail (og.png, 1200x630) and icons (icon.png, apple-touch-icon.png), drawn from the mood
-board's own sprites, palette and font:  .venv/bin/python tools/site/gen_share.py docs/moodboard/index.html docs/moodboard"""
+board's own sprites, palette and font:  .venv/bin/python tools/site/gen_share.py site/index.html site"""
 import re, sys, json
 from PIL import Image
 src, out = sys.argv[1], sys.argv[2]

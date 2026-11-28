@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # FIZZ's build settings (fm1-base tools/build.py, through firmware/build.py: run that, not fm1-base's directly)
 name = "MMSOUNDS"             # the build's files: build/mmsounds-ble.fwsc (APP_NAME is in app.h)
-id_prefix = "FM-1_45"          # package identity: dev FM-1_4500, releases FM-1_45XXYYZZ (still the base's numbering: Phase 1 gives MM SOUNDS its own, FM-1_941)
+id_prefix = "FM-1_941"         # package identity: dev FM-1_94100, releases FM-1_941XXYYZZ (MM SOUNDS: 941 in the Hub catalog)
 usb_manufacturer = "MM SOUNDS"
 usb_product = "MM SOUNDS FM-1"      # (FM-1 in the name: fm1-base's installers find the unit by it)
 words = "words.tsv"

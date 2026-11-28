@@ -3,7 +3,7 @@
 // MM SOUNDS in an AudioWorklet: app.wasm is the whole firmware (fm1-base web/emu/emu_web.c, the Bluetooth package's
 // layout). Each render quantum asks it for 128 frames, which runs the device's clock forward; between quanta the page's
 // input goes in and, about 30 times a second, the screen, the lights and any saved objects go out.
-// MM SOUNDS's additions, for the manager's virtual FM-1 (site/manager/egvirtual.js):
+// MM SOUNDS's additions, for the manager's virtual FM-1 (site/manager/mmvirtual.js):
 //   - the store: the load message's `mmStore` (the store's bytes, as a backup holds them) is written to the store's
 //     flash before boot (firmware/app/fz_port.c mm_web_store); when its writes stop moving for half a second the
 //     store goes out ({type: "mm-store", bytes}), so the page keeps it; {type: "mm-store-get"} asks for it now;
@@ -26,7 +26,7 @@ class Fm1 extends AudioWorkletProcessor {
     this.lastFrame = 0;
     this.busy = 0;
     this.frames = 0;
-    this.eg = { writes: 0, changedAt: 0, sent: 0 };
+    this.mm = { writes: 0, changedAt: 0, sent: 0 };
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
 
@@ -41,7 +41,7 @@ class Fm1 extends AudioWorkletProcessor {
     const ex = this.ex;
     if (!ex.mm_web_store) return;
     const bytes = new Uint8Array(this.mem.buffer, ex.mm_web_store(), ex.mm_web_store_len()).slice();
-    this.eg.sent = ex.mm_web_store_writes();
+    this.mm.sent = ex.mm_web_store_writes();
     this.port.postMessage({ type: "mm-store", bytes, off: ex.mm_web_store_off() }, [bytes.buffer]);
   }
 
@@ -69,7 +69,7 @@ class Fm1 extends AudioWorkletProcessor {
       if (m.mmStore) this.putStore(m.mmStore);
       this.ex.web_master(m.master ?? 2800);
       this.ex.web_boot();
-      this.eg.writes = this.eg.sent = this.ex.mm_web_store_writes ? this.ex.mm_web_store_writes() : 0;
+      this.mm.writes = this.mm.sent = this.ex.mm_web_store_writes ? this.ex.mm_web_store_writes() : 0;
       this.port.postMessage({ type: "ready", store: !!this.ex.mm_web_store, storeLen: this.ex.mm_web_store ? this.ex.mm_web_store_len() : 0 });
     } else if (!this.ex) {
       return;
@@ -87,7 +87,7 @@ class Fm1 extends AudioWorkletProcessor {
     } else if (m.type === "mm-reboot") {
       if (m.mmStore) this.putStore(m.mmStore);
       this.ex.web_boot();
-      this.eg.writes = this.eg.sent = this.ex.mm_web_store_writes();
+      this.mm.writes = this.mm.sent = this.ex.mm_web_store_writes();
       this.port.postMessage({ type: "mm-rebooted" });
     } else if (m.type === "mm-call") {                // a call of the firmware's own (fz_port.c mm_web_mfx, mm_web_tools): its text back
       const f = this.ex[m.fn];
@@ -152,8 +152,8 @@ class Fm1 extends AudioWorkletProcessor {
     // the store: out once its writes have stopped moving for half a second
     if (ex.mm_web_store_writes) {
       const w = ex.mm_web_store_writes();
-      if (w !== this.eg.writes) { this.eg.writes = w; this.eg.changedAt = currentTime; }
-      else if (w !== this.eg.sent && currentTime - this.eg.changedAt > 0.5) this.sendStore();
+      if (w !== this.mm.writes) { this.mm.writes = w; this.mm.changedAt = currentTime; }
+      else if (w !== this.mm.sent && currentTime - this.mm.changedAt > 0.5) this.sendStore();
     }
   }
 

@@ -3,10 +3,10 @@
  * distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /* 0.1.2: the store's backup and restore away from the unit (core/glue/qd_bulk.h), with the app over a RAM NOR of
  * 1 MiB as FM1VST's glue has it (core_quadrille.c: the store's offsets from QD_FLASH_REGION with QD_STORE_BLE), and a
- * host that answers as the web manager does (site/manager/eglink.js):
+ * host that answers as the web manager does (site/manager/mmlink.js):
  *   - FZBI: the region's offset as the unit's (0xAF000 in the Bluetooth package's layout), its size, its CRC-32, the
  *     writes still waiting written first; FZBR: the region whole, 256 bytes a read, read back byte for byte; outside
- *     it FZER 11; the replies' frames as egwire.js's parseBulk reads them (the checksum, 7 bits a byte);
+ *     it FZER 11; the replies' frames as mmwire.js's parseBulk reads them (the checksum, 7 bits a byte);
  *   - FZSR: refused playing (10), another size (11), a bad image (12: nothing erased); a good one pulled twice, 512
  *     bytes a request, the region the image byte for byte, the app started again on it: the image's MY PRESETS and
  *     projects there; a lossy host (answers lost: each asked again after a second); a host gone mid-write (13 after
@@ -92,7 +92,7 @@ static void run(uint32_t n)
     }
 }
 
-/* the host: every frame the module sends, decoded (pack7 undone, the checksum checked as egwire.js parseBulk) */
+/* the host: every frame the module sends, decoded (pack7 undone, the checksum checked as mmwire.js parseBulk) */
 #define NOUT 16384                     /* (the host layout's region: 1 MiB, 2048 requests a pass) */
 static struct { uint8_t d[600]; uint32_t n; int ok; } out[NOUT];
 static int nout, rd;
@@ -166,12 +166,12 @@ static const uint8_t *reply(char *tag, uint32_t *n)
     }
     memcpy(tag, out[rd].d + 6, 4), tag[4] = 0;
     *n = (out[rd].d[3] | (uint32_t)out[rd].d[4] << 8) - 4u;
-    CHECK(out[rd].ok, "the reply %s reads as egwire.js parseBulk reads it", tag);
+    CHECK(out[rd].ok, "the reply %s reads as mmwire.js parseBulk reads it", tag);
     return out[rd++].d + 10;
 }
 static uint32_t crc(const uint8_t *p, uint32_t n) { return qd_bulk_crc32(0, p, n); }
 
-/* the web manager's restore (eglink.js restore): each read request answered from img, every lose-th lost (0: none),
+/* the web manager's restore (mmlink.js restore): each read request answered from img, every lose-th lost (0: none),
  * none after stop answers (0: never), until FZOK / FZER or 200 s; -> its code (0 FZOK), the requests answered */
 static int restore(const uint8_t *img, uint32_t len, uint32_t c, int lose, int stop, int *served)
 {
@@ -184,7 +184,7 @@ static int restore(const uint8_t *img, uint32_t len, uint32_t c, int lose, int s
     for (t = 0; t < 200000u; t++) {
         while (rd < nout) {
             const uint8_t *d = out[rd].d;
-            if (d[2] == 0x30) {                       /* a read request (eglink.js parseRequest) */
+            if (d[2] == 0x30) {                       /* a read request (mmlink.js parseRequest) */
                 const uint32_t a = rd32(d + 7), q = d[11] | (uint32_t)d[12] << 8;
                 uint8_t r[8 + 512];
                 rd++;
@@ -241,8 +241,8 @@ int main(void)
            REGION / QDS_SECTOR, FL0 + QD_FLASH_LIB);
 #if QD_STORE_BLE
     CHECK(FL0 + QD_FLASH_LIB == 0xAF000u && REGION == 49u * 4096u && QD_NPROJ == 4 && QD_NLIB == 128 &&
-              QDS_MAGIC == 0x32424745u, "the Bluetooth package's store: 0xAF000, 49 sectors, 4 projects, 128 MY "
-          "PRESETS, \"EGB2\" (site/manager/egstore.js LAYOUT)");
+              QDS_MAGIC == 0x32424D4Du, "the Bluetooth package's store: 0xAF000, 49 sectors, 4 projects, 128 MY "
+          "PRESETS, \"MMB2\" (site/manager/mmstore.js LAYOUT)");
 #endif
 
     /* ---- the image to restore: another store, made on the same flash first */

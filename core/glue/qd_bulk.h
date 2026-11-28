@@ -4,7 +4,7 @@
 /* THE STORE'S BACKUP AND RESTORE away from the unit (2026-11-15, 0.1.2): the port's bulk commands (firmware/app/app.c
  * app_usb_cmd: FZBI, FZBR, FZSR, FZXD) for a build with no fm1-base under it, FM1VST's glue first (the .rfm1 RemoteFM1
  * plays: core_quadrille.c), with the same frames, the same error codes and the same meaning, so MM SOUNDS's web manager
- * (site/manager/eglink.js) backs up and restores the player as it does a unit, and the files are the same (the store
+ * (site/manager/mmlink.js) backs up and restores the player as it does a unit, and the files are the same (the store
  * in the Bluetooth package's layout: qd_config.h QD_STORE_BLE). Pure C, no OS: the flash is the store's three hooks
  * (store.h qd_flash_t), the wire and the app are the caller's (qd_bulk_io_t). FIZZ's glue can take it as it is.
  *

@@ -13,7 +13,7 @@
 #include "ui.h"
 #include "../seq/demo.h"
 #include "../voice/fx/qd_fx.h"
-#include "../voice/sam/say.h"            /* (MM SOUNDS: SAM's live words) */
+#include "../voice/say/say.h"            /* (MM SOUNDS: SAM's live words) */
 static void say_sync(qd_app_t *a);         /* (below) */
 #include "midi_map.h"
 

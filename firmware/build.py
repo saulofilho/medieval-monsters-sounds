@@ -286,7 +286,7 @@ SINGLE_OZ = set(OZ_CTL)
 # (MM SOUNDS: the sounds' and the player's few hundred bytes to the pool too, SAM's renderer's and reciter's tables to
 # NOINIT: the RAM region was 224 B over with SAM on board)
 BLE_TO_POOL = ["build_units_c_app.o", "build_units_c_sounds.o", "build_units_c_player.o"]
-BLE_TO_NI = ["build_units_c_ctl_latch.o", "build_units_c_render.o", "build_units_c_reciter.o"]       # (NOINIT's room the 8-bit frame's hashes left: FZ_FB_SEGS 1)
+BLE_TO_NI = ["build_units_c_ctl_latch.o"]       # (NOINIT's room the 8-bit frame's hashes left: FZ_FB_SEGS 1)
 
 
 def ble_ld(ld):

@@ -335,7 +335,7 @@ track's DUMP's extras `browse`. `site/manager/fizzlink.js`: `link.browse(track, 
 
 ### `32` PATTERN INFO, `33` STEPS: the open pattern, read (MM SOUNDS, 2026-11-15)
 
-The manager's piano roll (docs/SEQ-SYSEX-PLAN.md, phase 1). MM SOUNDS's frames are `F0 7D 45 47 01 ..` (this file's
+The manager's piano roll (docs/SEQ-SYSEX-PLAN.md, phase 1). MM SOUNDS's frames are `F0 7D 4D 4D 01 ..` (this file's
 `7D 46 5A` is FIZZ's). Both read the pattern the unit has open (the one its panel edits, STATUS's pattern); nothing
 is written, and both run while playing. An MM SOUNDS without them answers `7F 07 32` / `7F 07 33` (BAD COMMAND).
 Bytes are 7 bits; "packed" is this file's 7-bit packing (groups of 7 bytes, their top bits first).

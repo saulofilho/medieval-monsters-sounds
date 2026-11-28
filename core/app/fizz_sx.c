@@ -33,7 +33,7 @@ FZ_COLD uint32_t qd_sx_unpack7(const uint8_t *in, uint32_t n, uint8_t *out)
     return o;
 }
 
-/* a reply into the queue: F0 7D 45 47 01, the bytes, the checksum, F7 */
+/* a reply into the queue: F0 7D 4D 4D 01, the bytes, the checksum, F7 */
 static void sx_job(qd_app_t *a);                        /* (P1.6m) */
 static int sx_steps_part(qd_app_t *a);                  /* (2026-11-15) */
 static void sx_ack(qd_app_t *a, int cmd, int status, int v1, int v2);

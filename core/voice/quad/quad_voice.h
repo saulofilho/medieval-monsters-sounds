@@ -259,7 +259,6 @@ int qd_quad_mult_step(int mult, int d);
 /* VOX's vocabulary (mm_vox_data.h): the words' count and names */
 int qd_vox_nwords(void);
 const char *qd_vox_word_name(int w);    /* w 1..; 0: "OFF" */
-const char *qd_vox_word_phon(int w);    /* w 1..: the word in SAM's phonetic alphabet (its render with another voice) */
 
 #ifdef __cplusplus
 }

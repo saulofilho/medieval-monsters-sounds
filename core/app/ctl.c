@@ -12,7 +12,7 @@
 
 #include "app.h"
 #include "ui.h"
-#include "../voice/sam/say.h"         /* (MM SOUNDS: THE VOICE) */
+#include "../voice/say/say.h"         /* (MM SOUNDS: THE VOICE) */
 #include "../seq/scale.h"
 #include "../seq/sounds.h"
 

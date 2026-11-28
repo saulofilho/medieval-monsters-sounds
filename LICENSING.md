@@ -37,7 +37,6 @@ Felucca code remains in the firmware.
 | stb_truetype, stb_image, stb_image_write (Sean Barrett), inside plutovg | MIT OR Unlicense | `third_party/plutovg/source/plutovg-stb-*.h` |
 | Inter Tight (The Inter Project Authors), the type | SIL OFL 1.1 (no Reserved Font Name) | `assets/fonts/` (`OFL.txt`); embedded in `core/gfx/fonts_gen.h` |
 | The SID model (`core/voice/sid/sid.c`, `sid.h`, `sidsynth.c`, `sidsynth.h`), from FM-1 SID (Joakim Eriksson, github.com/joakimeriksson/fm1-sid); changes are marked in the files | BSD-2-Clause, Copyright (c) 2026 Joakim Eriksson | `LICENSES/BSD-2-Clause.txt` |
-| SAM, the Software Automatic Mouth (`core/voice/sam/`: `sam.c`, `render.c`, `reciter.c`, their headers and tables), Sebastian Macke's C port (github.com/s-macke/SAM) of Don't Ask Software's 1982 program | **none**: the port has no licence; the original's rights are SoftVoice, Inc.'s. Inherited from the base and **being removed**: the VOX of this project is its own formant chant (`say.c`, `say.h`, `sam_names.h` are MPL-2.0) | `core/voice/sam/README.md` |
 | JieLi AC79 SDK files in the packages (`uboot.boot`, `cfg_tool.bin`, `cfg/eq_cfg_hw.bin`; the Bluetooth package also JieLi's Bluetooth libraries) | Apache-2.0 / JieLi's terms | not in this repository; read from the SDK at build time |
 
 ## Credits (designs and facts, no code)

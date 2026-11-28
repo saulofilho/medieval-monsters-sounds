@@ -11,7 +11,7 @@ o2 = ["fz_port.c", "fz_libc.c", "build/units/*.c"]
 o2_cflags = ["-Os", "-std=gnu11"]
 o2_include = ["fizz_prefix.h"]
 include = ["../../core/app", "../../core/ui", "../../core/gfx", "../../core/seq", "../../core/voice",
-           "../../core/voice/quad", "../../core/voice/sid", "../../core/voice/sam", "../../core/voice/fx", "../../core/tests", "../../third_party/plutovg/include"]
+           "../../core/voice/quad", "../../core/voice/sid", "../../core/voice/say", "../../core/voice/fx", "../../core/tests", "../../third_party/plutovg/include"]
 vendored = ["build/"]
 gen = ["tools/gen_units.py {gen} --gfx fb"]     # the drawing: plutovg, fast (core/gfx/qd_gfx_fast.c) or fb (P2.12: fast, into the 8-bit frame)
 # USB only (the owner, 2026-10-23): no Bluetooth, no WiFi. USB audio in (2026-10-27): the computer records FIZZ over
@@ -35,7 +35,7 @@ backup = false                 # (fm1-base's backup carries Felucca's storage ob
 cpu2 = true
 cpu2_fallback = true
 # the site
-tagline = "a SID step sequencer that talks"
+tagline = "a medieval bestiary groovebox"
 repo = "https://github.com/saulofilho/medieval-monsters-sounds"
 licence = "MPL-2.0"
-credits = "Built on FIZZ, fm1-base and felucca-bsp; the SID model from fm1-sid (Joakim Eriksson, BSD-2); the words spoken by SAM (s-macke/SAM)."
+credits = "Built on FIZZ (Michael P Jones), fm1-base and felucca-bsp; the SID model from fm1-sid (Joakim Eriksson, BSD-2). See LICENSING.md."

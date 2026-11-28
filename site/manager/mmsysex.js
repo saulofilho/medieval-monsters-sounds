@@ -3,7 +3,7 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // MM SOUNDS's own SysEx (core/app/fizz_sx.h, docs/SYSEX.md), the host side: the frames the manager sends the unit and
 // its replies read. Adapted from FIZZ's site/js/fizz_sysex.js (MPL-2.0): the protocol is FIZZ's, byte for byte, under
-// MM SOUNDS's id F0 7D 45 47 01 (FIZZ's 7D 46 5A: neither answers the other's). The sound is SID TONE's 128-byte
+// MM SOUNDS's id F0 7D 4D 4D 01 (FIZZ's 7D 46 5A: neither answers the other's). The sound is SID TONE's 128-byte
 // blob ('S', version 2: mmsound.js), so a STORE is always the STORE6 frame. Pure: no DOM, no Node APIs.
 //
 //   identity()                        IDENTITY (01 -> 41 <protocol> <text>)
@@ -27,7 +27,7 @@
 //   parseReply(bytes)                 any reply -> {kind: identity | store | error | labels | list | dump | ack |
 //                                     status | users | projects, ..} | null (not MM SOUNDS's, a bad checksum)
 //   usbPackets(frame)                 the frame as USB-MIDI packets (the browser build's midi in)
-export const MM_HEADER = [0x7d, 0x45, 0x47];
+export const MM_HEADER = [0x7d, 0x4d, 0x4d];
 export const MM_PROTOCOL = 1;
 export const CMD = { IDENTITY: 0x01, STORE: 0x10, STORE6: 0x11, LABELS: 0x20, LIST: 0x21, DUMP: 0x22, PARAM: 0x30, BROWSE: 0x31 };   // (E1, P1.6l, P1.6m, P2-B, fixes)
 export const REPLY = { IDENTITY: 0x41, STORE: 0x50, LABELS: 0x60, LIST: 0x61, ERROR: 0x7f };
@@ -129,7 +129,7 @@ export const labelsRequest = ({ subscribe = false } = {}) => frame(CMD.LABELS, [
 
 export function parseLabels(bytes) {
   const b = Array.from(bytes);
-  if (b.length < 10 || b[0] !== 0xf0 || b[b.length - 1] !== 0xf7 || b[1] !== 0x7d || b[2] !== 0x45 || b[3] !== 0x47 ||
+  if (b.length < 10 || b[0] !== 0xf0 || b[b.length - 1] !== 0xf7 || b[1] !== 0x7d || b[2] !== 0x4d || b[3] !== 0x4d ||
       b[5] !== REPLY.LABELS) return null;
   if (b.slice(5, -1).reduce((s, x) => s + x, 0) & 0x7f) return null;
   const count = (b[6] << 7) | b[7], n = b[8], list = [];
@@ -157,10 +157,10 @@ export const dumpRequest = ({ source = "mine", slot = 0 } = {}) => {
   return frame(CMD.DUMP, [src, (slot >> 7) & 0x7f, slot & 0x7f]);
 };
 const sumOk = (b) => !(b.slice(5, -1).reduce((s, x) => s + x, 0) & 0x7f);
-const isEg = (b) => b.length >= 8 && b[0] === 0xf0 && b[b.length - 1] === 0xf7 && b[1] === 0x7d && b[2] === 0x45 && b[3] === 0x47;
+const isMm = (b) => b.length >= 8 && b[0] === 0xf0 && b[b.length - 1] === 0xf7 && b[1] === 0x7d && b[2] === 0x4d && b[3] === 0x4d;
 export function parseList(bytes) {
   const b = Array.from(bytes);
-  if (!isEg(b) || b[5] !== REPLY.LIST || !sumOk(b)) return null;
+  if (!isMm(b) || b[5] !== REPLY.LIST || !sumOk(b)) return null;
   const entries = [];
   for (let e = 0, o = 11; e < b[10] && o + 20 <= b.length - 2; e++, o += 20)
     entries.push({ source: SOURCES[b[o]] || String(b[o]), slot: (b[o + 1] << 7) | b[o + 2],
@@ -170,7 +170,7 @@ export function parseList(bytes) {
 }
 export function parseDump(bytes) {
   const b = Array.from(bytes);
-  if (!isEg(b) || (b[5] !== CMD.STORE && b[5] !== CMD.STORE6) || !sumOk(b) || !(b[6] & FLAGS.DUMP)) return null;
+  if (!isMm(b) || (b[5] !== CMD.STORE && b[5] !== CMD.STORE6) || !sumOk(b) || !(b[6] & FLAGS.DUMP)) return null;
   const six = b[5] === CMD.STORE6, n7 = six ? 147 : 110, body = b.slice(6, -2);
   const blob = unpack7(body.slice(22, 22 + n7));
   const x = body.length >= 22 + n7 + 1 + XTRA_LEN ? body.slice(22 + n7 + 1) : null, load = !!(body[0] & FLAGS.LOAD);
@@ -221,7 +221,7 @@ export function projectRequest({ op, p, q = 0 }) {
 }
 const body1 = (bytes, kind) => {
   const b = Array.from(bytes);
-  return isEg(b) && b[5] === kind && sumOk(b) ? b : null;
+  return isMm(b) && b[5] === kind && sumOk(b) ? b : null;
 };
 export function parseAck(bytes) {
   const b = body1(bytes, REPLY1.ACK);
@@ -354,7 +354,7 @@ export const gotoRequest = (pattern) => frame(CMD_SEQ.GOTO, [pattern & 0x7f]);
 
 export function parseReply(bytes) {
   const b = Array.from(bytes);
-  if (b.length < 8 || b[0] !== 0xf0 || b[b.length - 1] !== 0xf7 || b[1] !== 0x7d || b[2] !== 0x45 || b[3] !== 0x47)
+  if (b.length < 8 || b[0] !== 0xf0 || b[b.length - 1] !== 0xf7 || b[1] !== 0x7d || b[2] !== 0x4d || b[3] !== 0x4d)
     return null;
   const body = b.slice(5, -1);
   if (body.reduce((s, x) => s + x, 0) & 0x7f) return null;

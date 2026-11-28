@@ -101,7 +101,7 @@ static int send(const uint8_t *f, uint32_t n)           /* -> the reply's length
     rn = qd_app_sysex_take(&A, R, sizeof R);
     return rn;
 }
-static int reply_ok(void)                               /* F0 7D 45 47 01 .. chk F7, the sum 0 */
+static int reply_ok(void)                               /* F0 7D 4D 4D 01 .. chk F7, the sum 0 */
 {
     int i, sum = 0;
     if (rn < 8 || R[0] != 0xF0 || R[1] != QD_SX_ID0 || R[2] != QD_SX_ID1 || R[3] != QD_SX_ID2 || R[4] != 0x01 || R[rn - 1] != 0xF7)

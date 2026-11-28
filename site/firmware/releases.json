@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.0.1",
+  "latest": "0.1.0",
   "releases": [
+    {
+      "version": "0.1.0",
+      "date": "2026-11-28",
+      "channel": "beta",
+      "identity": "FM-1_941000100",
+      "source": "990e9f9922a01e3f7d03e89feb85f70bcb7ea49f",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **Its own identity.** MEDIEVAL MONSTERS SOUNDS answers as FM-1_941, keeps its projects and presets under its own store magic (MMB2) and speaks its own SysEx (7D 4D 4D): the manager on this site talks to it.\n- **The old speech engine is out** (it had no licence). The VOX words and the spoken messages are silent until the formant chant arrives; everything else plays as before.\n- **Room for the medieval engines**: 19 KB of flash, 17 KB of RAM code and 16 KB of pool now free.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.1.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "02ed61e8dcef7d4acffa9e743af9afb0a69aa6917f0604f225fe849f48ea3a51"
+          },
+          "data": {
+            "path": "0.1.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "182a976e1006676f5498f0a34e571a1d0a4406d850d87ec3ef3871319117f6ef",
+            "crc32": 1279293181,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.1.0/mmsounds-xdata2.bin",
+            "bytes": 95072,
+            "sha256": "c557036929a13db226eb77a95550695365eb67e3c25a90a3d89f48ac1ed1e7ce",
+            "crc32": 2780769876,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.0.1",
       "date": "2026-11-28",

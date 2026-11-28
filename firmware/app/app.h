@@ -25,7 +25,7 @@ extern uint8_t fz_fb_hi[][240];
 #define APP_SYS_TEXT                         /* .. 2026-11-14: fm1-base's own screens (boot, crash, safe mode, update, the
                                               * splash) all in its small face, the one FIZZ's messages use: FONT_B is
                                               * not linked (8.7 KB of the slot, for USB HOST on the Bluetooth package) */
-#define APP_SYSEX                            /* FIZZ's SysEx (7D 45 47: LIST, DUMP, STORE, LABELS ..) */
+#define APP_SYSEX                            /* FIZZ's SysEx (7D 4D 4D: LIST, DUMP, STORE, LABELS ..) */
 #define APP_USB_CMD                          /* the data blob written over USB (firmware/tools/fizz_xdata.py) */
 #define FM1B_UAC_RING_POOL 1                 /* USB audio in's 2 KB ring in the pool (FIZZ's RAM is full: BUDGET.md) */
 #if QD_PKG_BLE

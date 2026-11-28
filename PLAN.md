@@ -194,3 +194,28 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 **2026-11-27, pixel art (1ª rodada):** Wyvern e Snail Knight redesenhados no mood board (silhueta maior, sombra da mesma cor, branco de chumbo, a wyvern virada para a página, flâmula na lança) e um quadro de preparação: a fera abaixa 1 px nos 80 ms antes da nota. Falta, na próxima: Cynocephalus (cabeça de cão mais clara, braço segurando a trompa), Monk-Bird (corpo de ave com asa e penas), Blemmy (braço até o sino, pernas mais firmes), Hare (orelhas e patas no saltério); folha de poses de cada uma (parada, respiração, preparação, golpe, volta) e a faixa de pontilhado xadrez entre margem e página.
 
 **2026-11-28, site completo:** o Pages agora tem tudo o que a referência tinha: página inicial com o mood board (som corrigido para celular: sessão "playback" e áudio destravado dentro do toque), TRY (o firmware compilado para WebAssembly), INSTALL (instalador web com o pacote 0.0.1 beta, identidade `FM-1_941000001`), MANAGER (editor com FM-1 virtual), GUIDE (`PLAYING.md`) e links para o código e issues. Páginas recoloridas com os pigmentos, fontes servidas pelo próprio site, ícone e miniatura. Identidade `FM-1_941` e magic do store `MMB2` já trocados (itens da Fase 1). Pixel art: as seis feras redesenhadas, faixa de pontilhado xadrez e folhas de poses. Ainda herdado da base e a trocar nas fases seguintes: os sons e a arte de C64 dentro do firmware (vilão, robôs, padrões de demonstração como "EVIL"), o SAM e a assinatura de SysEx `45 47`.
+
+**2026-11-28, Fase 1 concluída (versão 0.1.0 beta):**
+- Identidade `FM-1_941` (pacote 0.1.0 = `FM-1_941000100`), nome MEDIEVAL MONSTERS SOUNDS / MM SOUNDS, pacote
+  `mmsounds.fwsc`, magic do store `MMB2`, **assinatura de SysEx própria `7D 4D 4D`** ("MM") no firmware, no manager e
+  nos testes, `fmhub.json`, tagline e créditos no `fm1.toml`.
+- **SAM removido** (código, tabelas e as 54 palavras pré-gravadas). O SAY mantém a interface e os nomes das palavras,
+  mas não renderiza nada: VOX e as falas ficam em silêncio até a Fase 4. `core/voice/say/` no lugar de
+  `core/voice/sam/`.
+- **Espaço liberado:**
+
+  | Região | Antes | Agora livre |
+  | --- | --- | --- |
+  | App (flash) | 1.828 B | **19.476 B** |
+  | RAM (.data + .bss) | 352 B | 704 B |
+  | Pool | 8.996 B | **16.224 B** |
+  | Região de código em RAM | 4.092 B | **16.844 B** |
+  | NOINIT | 740 B | 3.044 B |
+  | Blob 2 | 3.220 B | 3.220 B (o que está nele é da base; ver na Fase 3) |
+
+- Testes: `test_app` 113 checks (os 4 da palavra pelo filtro voltam com o canto), `test_bulk` 20.697, site e
+  instalador ok. O `test_sysex` tem 52 falhas que **já vinham da base** (teste antigo do FIZZ, como o `test_quad`).
+- Site: release 0.1.0 no instalador, emuladores do TRY e do manager recompilados; o manager voltou a ler a biblioteca
+  da unidade virtual com a assinatura nova.
+- Próximo: Fase 2 (a arte no firmware: paleta de pigmentos, sprites das feras, o FÓLIO no lugar da ROOM, a ABADIA no
+  lugar da torre, título).

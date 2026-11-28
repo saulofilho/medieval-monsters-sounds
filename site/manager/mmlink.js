@@ -17,7 +17,7 @@
 //   link.library(onProgress)     -> MY PRESETS' sectors (mmstore.js LIB_BYTES), read while the store did not change
 //   link.restore(image, {onProgress, onPhase}) -> {ok: true} | throws {code: "fzer", fzer, written}
 //   link.close(); link.lost
-// MM SOUNDS's own SysEx (mmsysex.js: FIZZ's protocol under 7D 45 47; the unit answers it since 0.1.0, app.c's gate):
+// MM SOUNDS's own SysEx (mmsysex.js: FIZZ's protocol under 7D 4D 4D; the unit answers it since 0.1.0, app.c's gate):
 //   link.status() -> parseStatus | null          link.list({factory, pool}) -> [entries] (every part; read again if short)
 //   link.dump(source, slot) -> a DUMP frame | null  link.dumpAll(source, total, onProgress) -> [frames]
 //   link.dumpTrack(slot) -> a track's DUMP frame | null (slot 1..6, 0 the selected one)

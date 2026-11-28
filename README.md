@@ -28,9 +28,10 @@ moves only when its track sounds.
 
 ## Status
 
-**Work in progress, not ready to install.** The sequencer, the controls and the platform are in place and tested.
-The medieval engines, the art and the screens are being built (see [PLAN.md](PLAN.md), in Portuguese). Today the
-firmware still sounds and looks like the base it is built on.
+**Beta 0.1.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
+own identity (FM-1_941), store and SysEx. The medieval engines, the art and the screens are being built (see
+[PLAN.md](PLAN.md), in Portuguese): today the firmware still sounds and looks like the groovebox it grew from, and its
+spoken words are silent until the formant chant arrives.
 
 ## Build and test
 

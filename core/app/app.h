@@ -44,7 +44,7 @@
  * fizzing over (ui_idle.c, drawn from the clock and the beats). */
 #pragma once
 #include <stdint.h>
-#include "../voice/sam/say.h"         /* (MM SOUNDS: THE VOICE's voices, QD_ANN_*) */
+#include "../voice/say/say.h"         /* (MM SOUNDS: THE VOICE's voices, QD_ANN_*) */
 
 #include "../seq/model.h"
 #include "../seq/pattern.h"

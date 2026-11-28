@@ -13,8 +13,8 @@
 #define FZ_TABLES_DEFINE                /* (this unit holds the shared DSP tables: the mix and the effects read them) */
 #include "fz_tables.h"
 #include "fz_voice.h"                   /* (clamp, softclip, VOICE_FS, fz_drive) */
-#include "../sid/mm_vox_data.h"         /* (the words: tools/mm/gen_vox.py) */
-#include "../sam/say.h"                 /* (SAY: SAM's live words) */
+#include "../sid/mm_vox_data.h"         /* (the words' names) */
+#include "../say/say.h"                 /* (SAY: SAM's live words) */
 
 #define BLK QD_QUAD_CTL
 #define SR 44100
@@ -162,7 +162,6 @@ const char *qd_quad_value_name(int i) { return val(i).name; }
 
 int qd_vox_nwords(void) { return (int)VOX_NWORDS; }
 const char *qd_vox_word_name(int w) { return w >= 1 && w <= (int)VOX_NWORDS ? VOX_WORD_NAME[w - 1] : "OFF"; }
-const char *qd_vox_word_phon(int w) { return w >= 1 && w <= (int)VOX_NWORDS ? VOX_WORD_PHON[w - 1] : ""; }
 typedef char vox_fs_is_say_fs[VOX_FS == QD_VOX_FS ? 1 : -1];
 
 static char *itoa_(char *b, int n)
@@ -912,7 +911,7 @@ static void vox_start(qd_quad_voice_t *v)
     uint32_t len = 0;
     v->vox.on = 0;
     if (say > 0 || (w >= 1 && w <= (int)VOX_NWORDS))
-        src = qd_say_get(qd_say_key(p), &len);          /* SAM's render (the app made it: qd_say_want) */
+        src = qd_say_get(qd_say_key(p), &len);          /* SAY's render (the app made it: qd_say_want) */
     if (!src || !len)                                   /* not rendered (yet), or no room for it: silence */
         return;
     {

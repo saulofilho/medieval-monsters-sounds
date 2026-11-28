@@ -1,12 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
  * distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-/* MM SOUNDS: SAY, SAM speaking live. A patch's spoken word is its SAY word (1..999: a random word, FIZZ's name
- * generator's, the same for the same value on every build) or, with a voice other than SAM's own, its WORD; SAM
- * renders it in that voice (SPEED, PITCH, THROAT, MOUTH) into a cache of QD_SAY_SLOTS words, 4-bit at QD_VOX_FS like
- * the stored words, so VOX plays it the same way. SAM runs only in the app's free time (qd_say_want, never in the
- * audio); the voices only look the word up (qd_say_get): a word not rendered yet is the stored one (WORD), or silence
- * (a SAY word). */
+/* MM SOUNDS: SAY. A patch's spoken word is its SAY word (1..999: a random word, FIZZ's name generator's, the same for
+ * the same value on every build) or its WORD. A renderer makes it, in the app's free time (qd_say_want, never in the
+ * audio), into a cache 4-bit at QD_VOX_FS; the voices only look the word up (qd_say_get). Today no renderer is built
+ * in (the base's SAM is out, the formant chant comes in phase 4): every word is silence. */
 #pragma once
 #include <stdint.h>
 
@@ -24,9 +22,8 @@ int qd_say_touch(const int16_t *p);     /* the app: p's word is wanted (kept if 
 void qd_say_pass(void);                 /* the app: a look at every word wanted begins (words wanted since stay) */
 void qd_say_reset(void);                /* the cache empty (a new app) */
 
-/* MM SOUNDS: THE VOICE, the villain speaking over the mix (the confirmations' words, his remarks). SAM renders the
- * line into its own 22050 Hz buffer (already 4-bit: its samples are 16 levels) and the audio plays it from there, each
- * sample twice: no memory of its own. A track's word that SAM must render (qd_say_want) cuts the line: the music first. */
+/* MM SOUNDS: THE VOICE, a voice speaking over the mix (the confirmations' words, the remarks). Silent until the
+ * formant chant renders it. */
 enum { QD_ANN_VILLAIN, QD_ANN_ROBOT };  /* the voices: the villain's low one, the sentries' */
 int qd_ann_say(const char *text, int voice, int level);   /* the app (not the audio): speak text (English, upper case)
                                                            * at level (0..100 %); 1: it speaks */

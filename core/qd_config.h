@@ -87,7 +87,7 @@
 #define QD_XDATA(name)
 #endif
 
-/* MM SOUNDS: SAM speaks every word live (core/voice/sam/say.c): no word is stored as samples. The words kept
+/* MM SOUNDS: SAY renders every word live (core/voice/say/say.c; no renderer until the formant chant): no word is stored as samples. The words kept
  * rendered at once: QD_SAY_WORDS of them at most, their samples (4-bit at 6 kHz, two a byte) in one arena of
  * QD_SAY_ARENA bytes, a word as long as it is (a second is 3,000 bytes); SAM's own buffer holds one word of up to
  * QD_SAY_TENTHS tenths of a second. The FM-1: 12 KB (about seven words at once: more in a pattern than fit stay

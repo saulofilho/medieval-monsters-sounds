@@ -28,9 +28,10 @@ track dela soa.
 
 ## Situação
 
-**Em desenvolvimento, ainda não é para instalar.** O sequenciador, os controles e a plataforma estão prontos e
-testados. Os motores medievais, a arte e as telas estão sendo feitos (ver o [PLAN.md](PLAN.md)). Hoje o firmware ainda
-soa e se parece com a base sobre a qual foi construído.
+**Beta 0.1.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
+(FM-1_941), store e SysEx próprios. Os motores medievais, a arte e as telas estão sendo feitos (ver o
+[PLAN.md](PLAN.md)): hoje o firmware ainda soa e se parece com a groovebox de onde veio, e as palavras faladas ficam em
+silêncio até chegar o canto de formantes.
 
 ## Compilar e testar
 

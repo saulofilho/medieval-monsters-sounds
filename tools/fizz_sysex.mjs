@@ -3,7 +3,7 @@
 // Pure: no DOM, no Node APIs. The FIZZ web preview hands the bytes to the engine's midiIn (as USB-MIDI packets:
 // usbPackets below); tools/test_sysex_dnsnd.mjs uses it with ChoralRoot's .dnsnd reader.
 //
-//   identity()                                   -> Uint8Array: F0 7D 45 47 01 01 7F F7
+//   identity()                                   -> Uint8Array: F0 7D 4D 4D 01 01 7F F7
 //   storeSound({name, blob, drive, pool, slot, batch, track, pan, chorus, delay, reverb, tags})
 //                                                -> Uint8Array: one STORE SOUND frame (P1.5x: pan and the sends kept
 //                                                   with the preset, LOAD or not; tags: FIZZ's tags, a mask or names).

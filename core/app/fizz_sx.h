@@ -7,7 +7,7 @@
  * collects between F0 and F7 (FM1VST's core-glue/common sysex.h) goes to qd_app_sysex, and qd_app_sysex_take's replies
  * go out through midi_out_take.
  *
- *   F0 7D 45 47 01 <cmd> <body> <chk> F7         7D: non-commercial; 45 47 (this firmware's signature; FIZZ's is 46 5A "FZ":
+ *   F0 7D 4D 4D 01 <cmd> <body> <chk> F7         7D: non-commercial; 4D 4D "MM" (this firmware's signature; FIZZ's is 46 5A "FZ":
  *                                                its tools never write FM patches here); 01 the protocol's version
  *   chk: (sum of cmd, body, chk) & 0x7F == 0      every byte between F0 and F7 7-bit
  *
@@ -25,8 +25,8 @@ extern "C" {
 #endif
 
 #define QD_SX_ID0 0x7Du
-#define QD_SX_ID1 0x45u
-#define QD_SX_ID2 0x47u
+#define QD_SX_ID1 0x4Du
+#define QD_SX_ID2 0x4Du
 #define QD_SX_PROTO 1u
 
 enum { QD_SX_IDENTITY = 0x01, QD_SX_STORE = 0x10, QD_SX_STORE6 = 0x11, QD_SX_LABELS = 0x20, QD_SX_LIST = 0x21,

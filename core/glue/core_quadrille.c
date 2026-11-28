@@ -18,7 +18,7 @@
  * (P1.5a): the common NOR image (core-glue/common nor.h, the host keeps it: FM1VST's <core-id>/flash.bin) is the app's
  * flash (core/app/persist.h: the library and the projects, written by themselves); flash_sync and shutdown write what
  * is still waiting. SysEx (P1.5r, docs/SYSEX.md): midi_in's CIN 4..7 packets are collected by FM1VST's common
- * sysex.h; a whole frame of FIZZ's (7D 45 47) goes to the app at once (qd_app_sysex), its replies into sysex.h's ring
+ * sysex.h; a whole frame of FIZZ's (7D 4D 4D) goes to the app at once (qd_app_sysex), its replies into sysex.h's ring
  * of CIN 4..7 packets, which midi_out_take serves; FIZZ MIDI (c): with the app's MIDI OUT between two replies.
  * THE STORE'S BACKUP AND RESTORE (2026-11-15, the base 0.1.2): built with QD_STORE_BLE (core_mmsounds.cmake), the
  * store is the Bluetooth package's, at the unit's offsets in the NOR image (persist.h QD_FLASH_REGION: the image's
@@ -55,7 +55,7 @@ static qd_bulk_t fm1core_qd_bulk;                       /* (0.1.2) the backup an
 static int fm1core_qd_held;                             /* .. a restore running: the app held */
 static uint32_t fm1core_qd_ms;                          /* .. the last tick's ms (the app's clock stops while held) */
 
-/* P1.5r: FIZZ's frames only (7D 45 47 ..): the rest (notes, other managers') never held */
+/* P1.5r: FIZZ's frames only (7D 4D 4D ..): the rest (notes, other managers') never held */
 static int fm1core_qd_sx_accept(const uint8_t *f, uint32_t n)
 {
     return n >= 1u && f[0] == QD_SX_ID0 && (n < 2u || f[1] == QD_SX_ID1) && (n < 3u || f[2] == QD_SX_ID2);

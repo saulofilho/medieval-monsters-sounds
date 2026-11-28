@@ -13,7 +13,7 @@
 //         "FZSR" len crc    the restore: the unit pulls the image twice with the update's read requests (cmd 30,
 //                           512 bytes each), then answers "FZOK", or "FZER" and a code
 //     (the tags are FIZZ's: MM SOUNDS kept them)
-//   - MM SOUNDS's own: F0 7D 45 47 01 cmd body chk F7 (core/app/fizz_sx.c; chk: the sum of cmd, body, chk is 0 mod
+//   - MM SOUNDS's own: F0 7D 4D 4D 01 cmd body chk F7 (core/app/fizz_sx.c; chk: the sum of cmd, body, chk is 0 mod
 //     128). Only IDENTITY is here: the page asks it once and shows the answer if one comes.
 
 export const MM_PREFIX = "FM-1_941";              // the USB identity of an FM-1 running MM SOUNDS (FIZZ's is FM-1_46)
@@ -156,8 +156,8 @@ export function firmwareName(id) {
   return id.text;
 }
 
-// ---- MM SOUNDS's own frames (7D 45 47 01)
-export const MM_ID = [0x7D, 0x45, 0x47], MM_PROTO = 1;
+// ---- MM SOUNDS's own frames (7D 4D 4D 01)
+export const MM_ID = [0x7D, 0x4D, 0x4D], MM_PROTO = 1;
 export function mmFrame(cmd, body = []) {
   let s = cmd;
   for (const b of body) s += b;

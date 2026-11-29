@@ -337,6 +337,14 @@ const char *qd_snd_label(const qd_app_t *a, int page, int k)
         return "MODE";
     if (QD_SND_PAGES[page].draw == UI_SD_MOD && k == 4)
         return "SLOT";
+    if (mm_eng_is(snd_now(a, QD_QP_CHIP))) {            /* MM SOUNDS: an instrument's PWs are its TONE, AIR, BODY */
+        if (ids[k] == QD_QP_PW1)
+            return "TONE";
+        if (ids[k] == QD_QP_PW2)
+            return "AIR";
+        if (ids[k] == QD_QP_PW3)
+            return "BODY";
+    }
     return ids[k] == QD_QP_RB1 ? "RATIO B" : qd_quad_value_name(ids[k]);
 }
 static int8_t SND_MOD_IDS[QD_NMOD][5];

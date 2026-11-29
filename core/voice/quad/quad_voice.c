@@ -33,7 +33,7 @@ static const char *const L_WAVE[QD_SW_N] = {"OFF", "TRI", "SAW", "PULSE", "NOISE
 static const char *const L_MOD[4] = {"OFF", "SYNC", "RING", "S+R"};
 static const char *const L_OFFON[2] = {"OFF", "ON"};
 static const char *const L_FTYPE[QD_QF_N] = {"OFF", "LP", "BP", "HP", "NOTCH", "LP+BP", "BP+HP", "ALL"};
-static const char *const L_CHIP[2] = {"6581", "8580"};
+static const char *const L_CHIP[MM_ENG_END] = {"6581", "8580", "SHAWM", "HURDY", "PSALTERY", "BELLS", "TABOR"};
 static const char *const L_PREPOST[2] = {"POST", "PRE"};
 static const char *const L_BEFAFT[2] = {"BEFORE", "AFTER"};
 static const char *const L_PORT[3] = {"OFF", "ON", "LEGATO"};
@@ -110,7 +110,7 @@ static val_t val(int i)
     case QD_QP_FDEC: return (val_t){"F DEC", 0, 127, 40, VK_NUM, 0};
     case QD_QP_FSUS: return (val_t){"F SUS", 0, 127, 0, VK_NUM, 0};
     case QD_QP_FREL: return (val_t){"F REL", 0, 127, 40, VK_NUM, 0};
-    case QD_QP_CHIP: return (val_t){"CHIP", 0, 1, 0, VK_LIST, L_CHIP};
+    case QD_QP_CHIP: return (val_t){"CHIP", 0, MM_ENG_END - 1, 0, VK_LIST, L_CHIP};
     case QD_QP_LEVEL: return (val_t){"LEVEL", 0, 127, 100, VK_NUM, 0};
     case QD_QP_VEL: return (val_t){"VEL", 0, 127, 64, VK_NUM, 0};
     case QD_QP_DRIVE: return (val_t){"DRIVE", 0, 127, 0, VK_NUM, 0};
@@ -275,12 +275,6 @@ static const kv_t P_WOBBLE[] = {{QD_QP_W2, QD_SW_SAW}, {QD_QP_C2, -12}, {QD_QP_F
 static const kv_t P_WIND[] = {{QD_QP_W1, QD_SW_NOI}, {QD_QP_FTYPE, QD_QF_BP}, {QD_QP_FREQ, 600}, {QD_QP_RESO, 14},
                               {QD_QP_EATK, 9}, {QD_QP_ESUS, 14}, {QD_QP_EREL, 11}, {LF(0, DEST), QD_D_CUT},
                               {LF(0, SPEED), 25}, {LF(0, DEPTH), 110}};
-static const kv_t P_INTRUDER[] = {{QD_QP_W1, QD_SW_OFF}, {QD_QP_WORD, 1}, {QD_QP_EREL, 0}};
-static const kv_t P_ALERT[] = {{QD_QP_W1, QD_SW_PUL}, {QD_QP_C1, -24}, {QD_QP_PW1, 20}, {QD_QP_ESUS, 15},
-                               {QD_QP_WORD, 2}, {QD_QP_FTYPE, QD_QF_LP}, {QD_QP_FREQ, 600}, {QD_QP_FROUTE, 1}};
-static const kv_t P_COUNT[] = {{QD_QP_W1, QD_SW_OFF}, {QD_QP_WORD, 27}, {QD_QP_DHOLD, 3}, {QD_QP_EREL, 0}};
-static const kv_t P_LAUGH[] = {{QD_QP_W1, QD_SW_OFF}, {QD_QP_WORD, 44}, {QD_QP_VLOOP, 1}, {QD_QP_DBITS, 3},
-                               {QD_QP_EREL, 0}, {LF(0, DEST), QD_D_VOXP}, {LF(0, SPEED), 60}, {LF(0, DEPTH), 68}};
 /* ---- 0.2: the second set. Written with these (an oscillator's wave and coarse; the three envelopes, 2 and 3 with
  * their LINK off: an oscillator's own level and length; the filter and its envelope; an LFO by SPEED or by MULT; a
  * modulation slot). An ARP wave's SPEED 127 is a note a PAL frame, 119 two, 111 three; its DEPTH 65 the chord up, 63
@@ -432,26 +426,31 @@ static const kv_t N_LIFTUP[] = {OSC(1, PUL, -12), {QD_QP_PW1, 40}, LFO(0, PITCH,
 static const kv_t N_LIFTDN[] = {OSC(1, PUL, -12), {QD_QP_PW1, 40}, LFO(0, PITCH, A5TH, ONE, 111, 14),
                                 AMP(0, 8, 12, 4)};
 /* VOX */
-static const kv_t N_EVIL[] = {WORD(42)};
-static const kv_t N_VILLAIN[] = {WORD(43)};
-static const kv_t N_DESTROY[] = {WORD(21), FLT(LP, 900, 10), {QD_QP_DRIVE, 50}, {QD_QP_DBITS, 3}};
-static const kv_t N_CHANT[] = {WORD(29), {QD_QP_VLOOP, 2}, {QD_QP_DBITS, 2}, {QD_QP_VSTART, 10}, {QD_QP_VEND, 70},
-                               LFM(0, VOXP, SQR, TRIG, 3, 76)};
-static const kv_t N_OBEY[] = {OSC(1, PUL, -24), {QD_QP_PW1, 20}, {QD_QP_ESUS, 15}, {QD_QP_WORD, 51}, FLT(LP, 700, 8),
-                              {QD_QP_FROUTE, 9}, {QD_QP_LEVEL, 85}};
-static const kv_t N_FOOLS[] = {WORD(50), {QD_QP_ROOT, 72}, {QD_QP_DHOLD, 3}};
 static const kv_t N_VOWEL[] = {WORD(47), {QD_QP_VSTART, 38}, {QD_QP_VEND, 46}, {QD_QP_VLOOP, 1},
                                LFO(0, WPOS, TRI, FREE, 40, 80), FLT(BP, 1100, 8)};
-static const kv_t N_SAMSAYS[] = {{QD_QP_W1, QD_SW_OFF}, {QD_QP_SAY, 77}, {QD_QP_EREL, 0}};
-static const kv_t N_DEEPSAM[] = {{QD_QP_W1, QD_SW_OFF}, {QD_QP_SAY, 303}, {QD_QP_EREL, 0}, {QD_QP_SPIT, 96},
-                                 {QD_QP_STHR, 190}, {QD_QP_SSPD, 90}};
 static const kv_t N_GLITCH[] = {WORD(20), {QD_QP_VLOOP, 1}, {QD_QP_DBITS, 2}, LFM(0, WPOS, SH, TRIG, 2, 110)};
-static const kv_t N_WELCOME[] = {WORD(45)};
-static const kv_t N_DENIED[] = {WORD(15), {QD_QP_ROOT, 67}, FLT(BP, 1000, 9)};
 #undef LF
 /* a preset: its values over the defaults, its kind (sounds.h's QD_PK_*: 0 BASS, KEYS, PLUCK, PAD, LEAD, DRUMS, 6 FX)
  * and the sends it loads with (chorus, echo, room) */
 enum { K_BASS, K_KEYS, K_PLUCK, K_PAD, K_LEAD, K_DRUMS, K_FX };
+/* MM SOUNDS: the medieval instruments (mm_engines.h): CHIP picks one; PW 1 TONE, PW 2 AIR, PW 3 BODY */
+#define INSTR(c, t, a, b) {QD_QP_CHIP, MM_ENG_##c}, {QD_QP_PW1, t}, {QD_QP_PW2, a}, {QD_QP_PW3, b}
+static const kv_t M_SHAWM[] = {INSTR(SHAWM, 70, 30, 50), AMP(3, 6, 12, 4)};
+static const kv_t M_BOMBARDE[] = {INSTR(SHAWM, 50, 40, 30), {QD_QP_C1, -12}, AMP(4, 6, 13, 5)};
+static const kv_t M_HURDY[] = {INSTR(HURDY, 60, 50, 60), AMP(2, 6, 13, 5)};
+static const kv_t M_HDRONE[] = {INSTR(HURDY, 45, 20, 110), AMP(4, 6, 15, 8)};
+static const kv_t M_PSALTERY[] = {INSTR(PSALTERY, 75, 45, 55), AMP(0, 6, 12, 6)};
+static const kv_t M_HARP[] = {INSTR(PSALTERY, 40, 25, 85), AMP(0, 6, 12, 7)};
+static const kv_t M_BELLS[] = {INSTR(BELLS, 60, 30, 70), AMP(0, 6, 12, 8)};
+static const kv_t M_CHIME[] = {INSTR(BELLS, 90, 20, 40), {QD_QP_C1, 12}, AMP(0, 6, 12, 7)};
+static const kv_t M_CARILLON[] = {INSTR(BELLS, 45, 30, 110), {QD_QP_C1, -12}, AMP(0, 6, 12, 9)};
+static const kv_t M_TABOR[] = {INSTR(TABOR, 60, 70, 40), AMP(0, 6, 12, 4)};
+static const kv_t M_NAKERS[] = {INSTR(TABOR, 80, 30, 15), {QD_QP_C1, 12}, AMP(0, 6, 12, 3)};
+static const kv_t M_FRAME[] = {INSTR(TABOR, 30, 10, 90), {QD_QP_C1, -5}, AMP(0, 6, 12, 5)};
+static const kv_t M_SNTABOR[] = {INSTR(TABOR, 90, 120, 10), AMP(0, 6, 12, 3)};
+static const kv_t M_REED[] = {INSTR(SHAWM, 35, 50, 10), AMP(8, 6, 15, 9)};
+#undef INSTR
+
 static const struct {
     const char *name;
     const kv_t *kv;
@@ -466,8 +465,8 @@ static const struct {
     P("BP SWEEP", P_BPSWEEP, K_LEAD, 35, 25, 50), P("ZAP", P_ZAP, K_DRUMS, 25, 40, 40),
     P("BUZZ BASS", P_BUZZ, K_BASS, 20, 30, 50), P("CHIP CHOIR", P_CHOIR, K_PAD, 0, 15, 10),
     P("WOBBLE", P_WOBBLE, K_BASS, 15, 20, 25), P("WIND", P_WIND, K_FX, 55, 15, 65),
-    P("INTRUDER", P_INTRUDER, K_FX, 15, 25, 40), P("ALERT", P_ALERT, K_FX, 50, 30, 80),
-    P("COUNTDOWN", P_COUNT, K_FX, 25, 30, 40), P("HA HA HA", P_LAUGH, K_FX, 20, 30, 50),
+    P("SHAWM", M_SHAWM, K_LEAD, 15, 20, 45), P("BOMBARDE", M_BOMBARDE, K_BASS, 10, 15, 40),
+    P("HURDY-GURDY", M_HURDY, K_LEAD, 20, 15, 45), P("HURDY DRONE", M_HDRONE, K_PAD, 25, 10, 55),
     /* (17..: the second set) */
     P("BUNKER BASS", N_BUNKER, K_BASS, 0, 0, 10), P("ACID 6581", N_ACID, K_BASS, 0, 20, 10),
     P("TRI SUB", N_TRISUB, K_BASS, 0, 0, 5), P("OCTAVE RUN", N_OCTRUN, K_BASS, 0, 15, 10),
@@ -501,12 +500,12 @@ static const struct {
     P("RADIO STATIC", N_STATIC, K_FX, 0, 10, 20), P("MODEM", N_MODEM, K_FX, 0, 15, 15),
     P("DIM PANIC", N_PANIC, K_FX, 0, 20, 25), P("LIFT UP", N_LIFTUP, K_FX, 0, 25, 25),
     P("LIFT DOWN", N_LIFTDN, K_FX, 0, 25, 25),
-    P("EVIL", N_EVIL, K_FX, 0, 20, 35), P("VILLAIN", N_VILLAIN, K_FX, 0, 20, 35),
-    P("DESTROY", N_DESTROY, K_FX, 0, 25, 40), P("ROBOT CHANT", N_CHANT, K_FX, 20, 20, 30),
-    P("OBEY", N_OBEY, K_FX, 20, 20, 50), P("FOOLS", N_FOOLS, K_FX, 0, 30, 45),
-    P("VOWEL MORPH", N_VOWEL, K_LEAD, 30, 25, 40), P("SAM SAYS", N_SAMSAYS, K_FX, 0, 20, 30),
-    P("DEEP SAM", N_DEEPSAM, K_FX, 0, 20, 40), P("GLITCH DATA", N_GLITCH, K_FX, 0, 30, 20),
-    P("WELCOME", N_WELCOME, K_FX, 0, 20, 35), P("DENIED", N_DENIED, K_FX, 0, 25, 35),
+    P("PSALTERY", M_PSALTERY, K_PLUCK, 10, 20, 50), P("HARP", M_HARP, K_PLUCK, 15, 15, 55),
+    P("BELLS", M_BELLS, K_KEYS, 10, 20, 60), P("CHIME", M_CHIME, K_KEYS, 10, 25, 55),
+    P("TABOR", M_TABOR, K_DRUMS, 0, 5, 30), P("NAKERS", M_NAKERS, K_DRUMS, 0, 5, 25),
+    P("VOWEL MORPH", N_VOWEL, K_LEAD, 30, 25, 40), P("FRAME DRUM", M_FRAME, K_DRUMS, 0, 5, 35),
+    P("CARILLON", M_CARILLON, K_KEYS, 10, 20, 70), P("GLITCH DATA", N_GLITCH, K_FX, 0, 30, 20),
+    P("REED DRONE", M_REED, K_PAD, 20, 10, 60), P("SNARE TABOR", M_SNTABOR, K_DRUMS, 0, 5, 25),
 #undef P
 };
 typedef char preset_count_ok[sizeof PRESET / sizeof PRESET[0] == QD_QUAD_NPRESET ? 1 : -1];
@@ -954,9 +953,9 @@ void qd_quad_voice_start(qd_quad_voice_t *v, const int16_t *patch, qd_quad_owner
         v->mrnd = (int16_t)(r >> 16);
     }
     o->m_v = v;
-    if (v->patch[QD_QP_CHIP] != v->model || !sounding) {   /* a fresh chip (or another model) */
-        if (v->patch[QD_QP_CHIP] != v->model) {
-            v->model = (uint8_t)(v->patch[QD_QP_CHIP] ? 1 : 0);
+    if ((v->patch[QD_QP_CHIP] == 1) != v->model || !sounding) {   /* a fresh chip (or another model) */
+        if ((v->patch[QD_QP_CHIP] == 1) != v->model) {
+            v->model = (uint8_t)(v->patch[QD_QP_CHIP] == 1);
             sid_init(&v->chip, v->model ? SID_8580 : SID_6581, PAL_CLK, SR);
         }
         if (!sounding) {
@@ -990,6 +989,8 @@ void qd_quad_voice_start(qd_quad_voice_t *v, const int16_t *patch, qd_quad_owner
     v->lage = 0;
     v->fenv = 0;
     v->fstage = 0;
+    if (mm_eng_is(v->patch[QD_QP_CHIP]))               /* MM SOUNDS: an instrument; its variation from RANDOM's seed */
+        mm_eng_start(&v->eng, v->patch[QD_QP_CHIP], v->patch, note, vel, (uint32_t)v->mrnd * 2654435761u + v->idx + 1u);
     vox_start(v);
 }
 
@@ -1317,8 +1318,15 @@ int qd_quad_voice_render(qd_quad_voice_t *v, int32_t *out)
         o->quad_pan_off = v->nx_pan;
         o->quad_fx_off[0] = v->nx_fx[0];
     }
-    /* the chip: a block, or in pieces with the volume register's writes between them (VOX) */
-    if (v->vox.on) {
+    /* the chip: a block, or in pieces with the volume register's writes between them (VOX); or the instrument */
+    if (mm_eng_is(p[QD_QP_CHIP])) {
+        const float semis = (float)v->pitch_cur * (1.f / 16.f) + (float)o->pb * (2.f / 8192.f) +
+                            (float)(d[QD_D_PITCH] + d[QD_D_P1]) * (24.f / 32768.f);
+        for (i = 0; i < BLK; i++)
+            buf[i] = 0;
+        if (!mm_eng_render(&v->eng, p, semis, v->gate && !v->hr_left, buf, BLK) && !v->gate)
+            v->eng.eng = 0;                             /* (silent: the voice ends below) */
+    } else if (v->vox.on) {
         const float semis = ((float)v->pitch_cur * (1.f / 16.f) - (float)p[QD_QP_ROOT]) * (1.f / 12.f) +
                             (float)d[QD_D_VOXP] * (2.f / 32768.f) + (float)o->pb * (2.f / 8192.f / 12.f);
         const uint32_t step = (uint32_t)(ex2(semis) * ((float)VOX_FS / (float)SR) * 65536.f);
@@ -1397,6 +1405,14 @@ int qd_quad_voice_render(qd_quad_voice_t *v, int32_t *out)
     if (v->kill) {
         v->env = v->env_out = 0;
         v->active = v->gate = v->kill = 0;
+        return 1;
+    }
+    if (mm_eng_is(p[QD_QP_CHIP])) {                     /* an instrument: it ends when it says it is silent */
+        if (!v->gate && !mm_eng_is(v->eng.eng)) {
+            v->env = v->env_out = 0;
+            v->active = 0;
+            v->level = 0;
+        }
         return 1;
     }
     if (!v->gate && !v->hr_left && !v->vox.on) {        /* released, every voice of the chip silent: the end */

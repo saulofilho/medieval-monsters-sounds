@@ -28,10 +28,11 @@ moves only when its track sounds.
 
 ## Status
 
-**Beta 0.2.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
+**Beta 0.3.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
 own identity (FM-1_941), store and SysEx. The screens are already medieval: the manuscript's pigments, the title folio, THE FOLIO as the edit page and a
-medieval cast. The engines are next (see [PLAN.md](PLAN.md), in Portuguese): today the firmware still sounds like the
-groovebox it grew from, and its spoken words are silent until the formant chant arrives.
+medieval cast. The five instruments are in: a sound's CHIP picks SHAWM, HURDY, PSALTERY, BELLS or TABOR (on an
+instrument the PW knobs are TONE, AIR and BODY), with fourteen factory sounds. Next: the factory patterns, the
+formant chant (the spoken words are silent until then) and the abbey of effects (see [PLAN.md](PLAN.md), in Portuguese).
 
 ## Build and test
 
@@ -40,6 +41,7 @@ The core is plain C99 with no OS calls. Its tests and the screen renders need on
 ```sh
 make -C tools build/test_app && tools/build/test_app   # the app's checks
 make -C tools tour && tools/tour tools/mm/tour.txt OUT  # every screen as a PNG in OUT/
+make -C tools build/test_mm && tools/build/test_mm OUT   # the instruments: tuning, variation, cost; OUT/mm-*.wav
 ```
 
 The FM-1 package (Docker, JieLi's toolchain and the AC79 SDK): see [BUILDING.md](BUILDING.md).

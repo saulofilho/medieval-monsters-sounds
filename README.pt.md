@@ -28,10 +28,11 @@ track dela soa.
 
 ## Situação
 
-**Beta 0.2.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
+**Beta 0.3.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
 (FM-1_941), store e SysEx próprios. As telas já são medievais: os pigmentos do manuscrito, o fólio de título, o FÓLIO como página de edição e um
-elenco medieval. Os motores vêm agora (ver o [PLAN.md](PLAN.md)): hoje o firmware ainda soa como a groovebox de onde
-veio, e as palavras faladas ficam em silêncio até chegar o canto de formantes.
+elenco medieval. Os cinco instrumentos já entraram: o CHIP de um som escolhe SHAWM, HURDY, PSALTERY, BELLS ou TABOR (num
+instrumento os knobs de PW são TONE, AIR e BODY), com catorze sons de fábrica. Depois: os padrões de fábrica, o canto
+de formantes (as palavras faladas ficam em silêncio até lá) e a abadia de efeitos (ver o [PLAN.md](PLAN.md)).
 
 ## Compilar e testar
 
@@ -40,6 +41,7 @@ O núcleo é C99 puro, sem chamadas de sistema. Os testes e as telas só precisa
 ```sh
 make -C tools build/test_app && tools/build/test_app   # os testes do app
 make -C tools tour && tools/tour tools/mm/tour.txt OUT  # todas as telas em PNG em OUT/
+make -C tools build/test_mm && tools/build/test_mm OUT   # os instrumentos: afinação, variação, custo; OUT/mm-*.wav
 ```
 
 O pacote do FM-1 (Docker, toolchain da JieLi e SDK AC79): ver o [BUILDING.md](BUILDING.md).

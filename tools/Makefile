@@ -41,7 +41,7 @@ CRB := $(B)/cr-$(CR_TAG)
 PY ?= python3
 
 # MM SOUNDS: SAY (core/voice/say): the words' cache and the spoken line; no speech engine until the formant chant
-VOICE_SRC := $(ROOT)/core/voice/quad/quad_voice.c $(ROOT)/core/voice/sid/sid.c $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/mix.c \
+VOICE_SRC := $(ROOT)/core/voice/quad/quad_voice.c $(ROOT)/core/voice/quad/mm_engines.c $(ROOT)/core/voice/sid/sid.c $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/mix.c \
              $(ROOT)/core/voice/fx/qd_fx.c $(ROOT)/core/voice/say/say.c
 APP_SRC := $(ROOT)/core/app/app.c $(ROOT)/core/app/ctl.c $(ROOT)/core/app/ctl_step.c $(ROOT)/core/app/ctl_rec.c \
            $(ROOT)/core/app/ctl_leds.c $(ROOT)/core/app/ctl_latch.c $(ROOT)/core/app/ctl_preview.c \
@@ -167,6 +167,10 @@ $(B)/test_mfx: $(T)/test_mfx.c $(SEQ_SRC) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(INC) -o $@ $(T)/test_mfx.c $(SEQ_SRC) -lm
 $(B)/test_app: $(T)/test_app.c $(SAN_OBJ) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_app.c $(SAN_OBJ) -lm
+# MM SOUNDS: the medieval instruments through a voice (optimised, as the tour: the cost ratio means something);
+# build/test_mm [OUT] also writes each one's phrase to OUT/mm-<name>.wav
+$(B)/test_mm: $(T)/test_mm.c $(CORE_OBJ) $(PVG_OBJ) $(HDRS)
+	$(CC) -O2 $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_mm.c $(CORE_OBJ) $(PVG_OBJ) -lm
 $(B)/test_ctl: $(T)/test_ctl.c $(SAN_OBJ) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_ctl.c $(SAN_OBJ) -lm
 # FIZZ MIDI (research/FIZZ-MIDI-PLAN.md): the channels, the CC map, the remote

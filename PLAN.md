@@ -238,3 +238,24 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 - Falta para a Fase 5 (a abadia de efeitos): renomear os efeitos (CHOIR, CRYPT, NAVE, MOTH, BRAZEN HEAD, WYRM,
   PALIMPSEST, CANDLE) e redesenhar as salas da torre; a tela SENDS ainda tem dois retângulos escuros da arte antiga.
 - Próximo: Fase 3, os motores (SHAWM, HURDY, PSALTERY, BELLS, TABOR/NAKERS) no lugar do SID.
+
+**2026-11-29, Fase 3 concluída (versão 0.3.0 beta, `FM-1_941000300`):**
+- **Cinco instrumentos** em `core/voice/quad/mm_engines.c`, escolhidos pelo CHIP do som (0 e 1 continuam o SID):
+  SHAWM (palheta dupla: escorregão de afinação no ataque, vibrato que chega devagar, formante da campânula, sopro),
+  HURDY (serra da roda com breu, bordão uma oitava abaixo, o "cão" zumbindo forte no golpe), PSALTERY (8 parciais
+  ressonantes de corda rígida, o ponto do dedilhado), BELLS (parciais inarmônicos), TABOR (pele com queda de afinação e
+  bordão de tripa que chocalha). Sem linhas de atraso (o pool não tem espaço): osciladores, ressoadores de dois polos
+  e filtros de estado variável. O resto da voz (envelope, velocity, LFOs, CRUSH, LEVEL, sends) continua igual.
+- **Toque natural** (regra do RIDDIM): cada nota varia afinação (±5 a ±10 cents), volume, ataque e timbre a partir
+  de uma semente; a força muda o timbre (nota forte mais brilhante), não só o volume.
+- Num instrumento os knobs PW 1, 2, 3 se chamam TONE, AIR e BODY no editor.
+- **14 sons de fábrica** novos no lugar dos sons de espião e das palavras mudas: SHAWM, BOMBARDE, HURDY-GURDY, HURDY
+  DRONE, PSALTERY, HARP, BELLS, CHIME, CARILLON, TABOR, NAKERS, FRAME DRUM, REED DRONE, SNARE TABOR.
+- **Teste host** `core/tests/test_mm.c` (36 checks): nível próximo do SID, para depois de soltar, afinado (menos de
+  25 cents), duas notas iguais diferentes, mesma semente igual, nota forte mais brilhante, custo. **Custo medido:
+  cerca de metade de uma voz SID** em cada instrumento. Falta medir no aparelho.
+- Memória: o motor custa ~5,8 KB de flash e 1,6 KB de pool. Livres agora: flash 12.968 B, pool 14.624 B.
+- Site: seção "The firmware's instruments" com uma frase de cada instrumento tocada pelo código do firmware
+  (`site/sounds/*.m4a`), release 0.3.0, emuladores recompilados.
+- Próximo: Fase 4 (o canto de formantes e o leitor de latim) ou Fase 6 (padrões de fábrica medievais: o demo ainda é o
+  da base). O SID ainda está no firmware; sai quando os sons e padrões de fábrica forem todos medievais.

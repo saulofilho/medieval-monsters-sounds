@@ -12,6 +12,7 @@
  * pitch's exponent; single-threaded; two runs give the same samples. A full-scale voice is near 24000 (VOICE_FS). */
 #pragma once
 #include <stdint.h>
+#include "mm_engines.h"
 #include "../sid/sid.h"
 
 #ifdef __cplusplus
@@ -182,6 +183,7 @@ struct qd_quad_voice {
     int16_t nx_lw[3];                   /* the LFOs' last outputs (Q15, depth in): the editor shows the values as heard */
     /* SID TONE's own */
     sid_t chip;
+    mm_eng_t eng;                       /* MM SOUNDS: the instrument, when CHIP is one (mm_engines.h) */
     uint32_t idx;
     int32_t level;                      /* the last block's peak (Q15) */
     uint8_t hr_left, gated, model;      /* hard restart blocks left; the gate as the chip has it; its model */

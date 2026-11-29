@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.2.0",
+  "latest": "0.3.0",
   "releases": [
+    {
+      "version": "0.3.0",
+      "date": "2026-11-29",
+      "channel": "beta",
+      "identity": "FM-1_941000300",
+      "source": "26967ba76b1c1977c21457a322e814351fef8e77",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **The medieval instruments.** A sound's CHIP now picks one of five instruments besides the SID: SHAWM (a double reed with a scoop into the note), HURDY (the wheel, a drone and the dog's buzz), PSALTERY (plucked strings), BELLS and TABOR (with its snare string). On an instrument the PW knobs are TONE, AIR and BODY.\n- **Played, not machined**: every note is a little different in tuning, loudness, attack and timbre, and a harder note is brighter, not only louder.\n- **Fourteen factory sounds** use them: SHAWM, BOMBARDE, HURDY-GURDY, HURDY DRONE, PSALTERY, HARP, BELLS, CHIME, CARILLON, TABOR, NAKERS, FRAME DRUM, REED DRONE, SNARE TABOR (in place of the spy sounds and the silent words).\n- An instrument costs about half a SID voice.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.3.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "2365e417063eddd226122160f7867197a1c68a2728ba4cd3edd7722bd8824262"
+          },
+          "data": {
+            "path": "0.3.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "9f49e78b1c52cfdd2a3d1a8d9f746b4458bd72a44ad815c7b569c6c37f3b0eaf",
+            "crc32": 3249359842,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.3.0/mmsounds-xdata2.bin",
+            "bytes": 95604,
+            "sha256": "1454df9d917221f01491b5e1e17ac746958ee2e411733e206c20e1dc4e324826",
+            "crc32": 859034724,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.2.0",
       "date": "2026-11-29",

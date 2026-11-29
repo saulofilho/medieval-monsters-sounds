@@ -9,6 +9,10 @@ make -C tools build/test_app && tools/build/test_app   # the app's checks (ASan 
 make -C tools tour && tools/tour tools/mm/tour.txt OUT  # every screen as a PNG in OUT/
 ```
 
+`make -C tools build/test_mm && tools/build/test_mm OUT` checks the five instruments (level, tuning, natural
+variation, velocity in the timbre, cost against a SID voice) and writes a phrase of each to `OUT/mm-*.wav`; the site's
+`site/sounds/*.m4a` are those (`afconvert -f m4af -d aac -b 64000`).
+
 `tools/Makefile`'s header lists the other tools (frames, audio, the voice and sequencer tests).
 
 ## The FM-1 package

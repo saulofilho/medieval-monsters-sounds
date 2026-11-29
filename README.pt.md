@@ -28,11 +28,11 @@ track dela soa.
 
 ## Situação
 
-**Beta 0.3.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
+**Beta 0.4.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
 (FM-1_941), store e SysEx próprios. As telas já são medievais: os pigmentos do manuscrito, o fólio de título, o FÓLIO como página de edição e um
 elenco medieval. Os cinco instrumentos já entraram: o CHIP de um som escolhe SHAWM, HURDY, PSALTERY, BELLS ou TABOR (num
-instrumento os knobs de PW são TONE, AIR e BODY), com catorze sons de fábrica. Depois: os padrões de fábrica, o canto
-de formantes (as palavras faladas ficam em silêncio até lá) e a abadia de efeitos (ver o [PLAN.md](PLAN.md)).
+instrumento os knobs de PW são TONE, AIR e BODY), com catorze sons de fábrica. O canto em latim canta as cinquenta e
+quatro palavras da VOX (Kyrie, Alleluia, Dies irae, Draco ..). Depois: os padrões de fábrica e a abadia de efeitos (ver o [PLAN.md](PLAN.md)).
 
 ## Compilar e testar
 

@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.3.0",
+  "latest": "0.4.0",
   "releases": [
+    {
+      "version": "0.4.0",
+      "date": "2026-11-29",
+      "channel": "beta",
+      "identity": "FM-1_941000400",
+      "source": "13c23031066c8228166b0fc39fa49befbd48e322",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **The chant.** VOX sings again, its own voice now: a man's chant through formants, with a vibrato that comes in late and long held vowels, read as Latin is read in church (c before e and i soft, qu as kw, ae as e, the h silent). SPEED, PITCH, THROAT and MOUTH shape the voice; the word follows ROOT.\n- **Fifty-four Latin words** in six banks: MASS (Kyrie, eleison, Gloria, Sanctus, Agnus Dei, Amen ..), HOURS (Alleluia, Hosanna, Ave Maria ..), HELL (Dies irae, Requiem, Miserere ..), BEASTS (Draco, Basiliscus, Gryphus, Phoenix ..), SAINTS and COUNT (unus .. novem). SAY's random words are sung the same way.\n- The spoken remarks over the mix stay silent.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.4.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "8bfc2c63d90ce9289f3449949592958df8b1340f78c19d508fa3fdac043d5654"
+          },
+          "data": {
+            "path": "0.4.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "b61707bbf6ed3e95a969605b212929bb8ac1783720e9fec74faab8c1b5472370",
+            "crc32": 1258871398,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.4.0/mmsounds-xdata2.bin",
+            "bytes": 95604,
+            "sha256": "e94a74a2808b2d2853af42120b8e20b412a06403bd9f1daa96dbfd80feb405a4",
+            "crc32": 1177827806,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.3.0",
       "date": "2026-11-29",

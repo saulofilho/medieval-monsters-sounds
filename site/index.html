@@ -102,7 +102,7 @@ label{font-size:16px}
     <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md">Guide</a>
     <a href="https://github.com/saulofilho/medieval-monsters-sounds">Source</a>
   </nav>
-  <p class="small">FM-1 firmware · beta 0.3.0</p>
+  <p class="small">FM-1 firmware · beta 0.4.0</p>
   <h1><span class="cap">M</span>edieval <span class="cap">M</span>onsters <span class="cap">S</span>ounds</h1>
   <p class="lede">A groovebox where the monsters in the margins of a medieval book play the band. Six tracks, six
     beasts. Every note you sequence wakes one of them.</p>
@@ -113,8 +113,8 @@ label{font-size:16px}
     <a href="manager/"><b>Manager</b><span>Edit sounds, patterns and projects; back up and restore the unit.</span></a>
     <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md"><b>Guide</b><span>How to play it, button by button.</span></a>
   </div>
-  <p class="small"><b>Beta 0.3.0:</b> the sequencer, the controls, the manager and the installer work; the screens are medieval
-    and the five instruments are in (hear them below). The factory patterns, the chant and the abbey of effects come next.
+  <p class="small"><b>Beta 0.4.0:</b> the sequencer, the controls, the manager and the installer work; the screens are medieval
+    and the five instruments and the Latin chant are in (hear them below). The factory patterns and the abbey of effects come next.
     Bugs and ideas: <a href="https://github.com/saulofilho/medieval-monsters-sounds/issues">issues</a>.</p>
 
   <h2>The Folio</h2>
@@ -151,7 +151,7 @@ label{font-size:16px}
   <div class="cards" id="cards"></div>
 
   <h2>The firmware's instruments</h2>
-  <p>These are not the sketch above: each phrase is played by the firmware's own code (its five instruments, through a
+  <p>These are not the sketch above: each phrase is played by the firmware's own code (its five instruments and its chant, through a
     real voice, rendered by <code>tools/build/test_mm</code>), up and down a mode, the force changing from note to note.</p>
   <div class="hear">
     <figure><figcaption>Shawm</figcaption><audio controls preload="none" src="sounds/shawm.m4a"></audio></figure>
@@ -159,7 +159,10 @@ label{font-size:16px}
     <figure><figcaption>Psaltery</figcaption><audio controls preload="none" src="sounds/psaltery.m4a"></audio></figure>
     <figure><figcaption>Bells</figcaption><audio controls preload="none" src="sounds/bells.m4a"></audio></figure>
     <figure><figcaption>Tabor</figcaption><audio controls preload="none" src="sounds/tabor.m4a"></audio></figure>
+    <figure><figcaption>Chant</figcaption><audio controls preload="none" src="sounds/chant.m4a"></audio></figure>
   </div>
+  <p class="small">The chant is the Monk-Bird's VOX: Kyrie, eleison, amen, alleluia, draco, requiem, each word read as
+    Latin is read in church and sung through formants, 4-bit at 6 kHz as the SID's volume register plays it.</p>
 
   <h2>Pose sheets</h2>
   <p>Every beast is drawn as a sheet before it goes into the firmware: at rest, breathing, the anticipation (a pixel

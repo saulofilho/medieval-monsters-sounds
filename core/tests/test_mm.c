@@ -15,6 +15,8 @@
 #include <string.h>
 #include <time.h>
 #include "quad_voice.h"
+#include "say.h"
+#include "../qd_config.h"
 
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("  FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -242,6 +244,62 @@ int main(int argc, char **argv)
                t[1] / t[0], t[2] / t[0], t[3] / t[0], t[4] / t[0], t[5] / t[0]);
         for (c = 1; c < 6; c++)
             CHECK(t[c] < t[0] * 1.5, "instrument %d costs no more than half again a SID voice (%.2f)", CH[c], t[c] / t[0]);
+    }
+
+    {   /* the chant: every word sung, within a second (the FM-1's longest), and a phrase of them to OUT */
+        static const int PHRASE[] = {1, 2, 9, 10, 37, 23};   /* KYRIE ELEISON AMEN ALLELUIA DRACO REQUIEM */
+        int16_t pp[QD_QUAD_NP];
+        int w, ok = 1, longest = 0;
+        uint32_t len = 0;
+        qd_quad_preset_patch(0, pp);
+        for (w = 1; w <= qd_vox_nwords(); w++) {
+            const uint8_t *d;
+            pp[QD_QP_SAY] = 0, pp[QD_QP_WORD] = (int16_t)w;
+            qd_say_reset();
+            qd_say_want(pp);
+            d = qd_say_get(qd_say_key(pp), &len);
+            if (!d || len < 1200u || len > QD_VOX_FS * QD_SAY_TENTHS / 10u) {
+                ok = 0;
+                printf("  %s: %u samples\n", qd_vox_word_name(w), (unsigned)len);
+            }
+            if ((int)len > longest)
+                longest = (int)len;
+        }
+        CHECK(ok, "the chant sings all %d words, each within its cap (%d tenths here; the FM-1 sings them faster to fit 10; the longest %.2f s)", qd_vox_nwords(),
+              QD_SAY_TENTHS, (float)longest / QD_VOX_FS);
+        if (out) {
+            static float W[QD_VOX_FS * 12];
+            int k2, at = 0;
+            uint32_t j;
+            for (k2 = 0; k2 < (int)(sizeof PHRASE / sizeof PHRASE[0]); k2++) {
+                const uint8_t *d;
+                pp[QD_QP_WORD] = (int16_t)PHRASE[k2];
+                pp[QD_QP_ROOT] = 60 + (k2 == 2 ? -2 : k2 == 4 ? 3 : 0);
+                qd_say_reset();
+                qd_say_want(pp);
+                d = qd_say_get(qd_say_key(pp), &len);
+                for (j = 0; d && j < len && at < QD_VOX_FS * 12; j++)
+                    W[at++] = ((float)((j & 1u) ? d[j / 2u] & 15u : d[j / 2u] >> 4) - 8.f) / 8.f * 0.5f;
+                for (j = 0; j < QD_VOX_FS / 4 && at < QD_VOX_FS * 12; j++)
+                    W[at++] = 0.f;
+            }
+            {   /* (at 6 kHz: the WAV says so) */
+                char path[512];
+                FILE *f;
+                uint32_t sz = (uint32_t)at * 2u, v32;
+                uint16_t v16;
+                snprintf(path, sizeof path, "%s/mm-chant.wav", out);
+                if ((f = fopen(path, "wb"))) {
+                    fwrite("RIFF", 1, 4, f); v32 = 36 + sz; fwrite(&v32, 4, 1, f); fwrite("WAVEfmt ", 1, 8, f);
+                    v32 = 16; fwrite(&v32, 4, 1, f); v16 = 1; fwrite(&v16, 2, 1, f); fwrite(&v16, 2, 1, f);
+                    v32 = QD_VOX_FS; fwrite(&v32, 4, 1, f); v32 = QD_VOX_FS * 2; fwrite(&v32, 4, 1, f);
+                    v16 = 2; fwrite(&v16, 2, 1, f); v16 = 16; fwrite(&v16, 2, 1, f);
+                    fwrite("data", 1, 4, f); fwrite(&sz, 4, 1, f);
+                    for (k2 = 0; k2 < at; k2++) { int16_t x = (int16_t)(W[k2] * 32000.f); fwrite(&x, 2, 1, f); }
+                    fclose(f);
+                }
+            }
+        }
     }
     printf("test_mm: %d checks, %d failed\n", checks, fails);
     return fails != 0;

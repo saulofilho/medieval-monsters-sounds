@@ -259,3 +259,20 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
   (`site/sounds/*.m4a`), release 0.3.0, emuladores recompilados.
 - Próximo: Fase 4 (o canto de formantes e o leitor de latim) ou Fase 6 (padrões de fábrica medievais: o demo ainda é o
   da base). O SID ainda está no firmware; sai quando os sons e padrões de fábrica forem todos medievais.
+
+**2026-11-29, Fase 4 concluída (versão 0.4.0 beta, `FM-1_941000400`):**
+- **O canto** em `core/voice/say/say.c`, no lugar do SAM e com a mesma interface e o mesmo cache: voz masculina com
+  pulso glotal, vibrato que chega tarde e uma leve instabilidade, três ressoadores de formante que deslizam de som em
+  som, consoantes como ruído e oclusões, vogais longas como no cantochão. Renderiza no tempo livre do app em duas
+  passadas (a primeira mede, a segunda escreve 4 bits direto no cache, sem buffer: a RAM não tem espaço). Determinístico.
+- **Leitor de latim eclesiástico**: c antes de e/i como "tch", g antes de e/i brando, qu = kw, ae/oe = e, ph = f, th = t,
+  ch = k, x = ks, gn = nh, ti + vogal = tsi, h mudo, consoantes dobradas mais longas. As palavras aleatórias do SAY são
+  lidas do mesmo jeito.
+- SPEED (maior = mais lento), PITCH, THROAT e MOUTH moldam a voz; a palavra segue o ROOT (canta uma oitava abaixo dele).
+- **54 palavras em latim** em seis bancos: MASS, HOURS, HELL, BEASTS, SAINTS, COUNT (`core/voice/sid/mm_vox_data.h`).
+- Testes: os de fala e da palavra pelo filtro voltaram (`test_app` 117), e o `test_mm` confere que as 54 palavras são
+  cantadas dentro do limite (37 checks); grava uma frase cantada.
+- As falas da tela (THE VOICE) continuam mudas.
+- Memória: o cache voltou à região de código em RAM (3,9 KB livres nela); flash livre 8.648 B.
+- Site: o canto na seção "The firmware's instruments", release 0.4.0, emuladores recompilados.
+- Próximo: Fase 6 (padrões de fábrica medievais) e Fase 5 (a abadia de efeitos).

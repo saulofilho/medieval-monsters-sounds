@@ -5,6 +5,22 @@ the Unreleased section under the new version.
 
 ## Unreleased
 
+The first full release: the medieval groovebox, tested on an FM-1.
+
+- **Five medieval instruments**, picked by a sound's CHIP: SHAWM, HURDY (the hurdy-gurdy, its drone and its buzzing
+  dog), PSALTERY, BELLS and TABOR (and the nakers). On an instrument the PW knobs are TONE, AIR and BODY. Every note is
+  a little different, as a player's, and a harder note is brighter.
+- **The Latin chant**: VOX sings fifty-four Latin words in six banks (MASS, HOURS, HELL, BEASTS, SAINTS, COUNT), read
+  as Latin is read in church; SAY's random words too.
+- **A medieval demo song**: an estampie in D Dorian, A01 INTRO, A02 ESTAMPIE, A03 DUCTIA, A04 FULL.
+- **The manuscript on the screen**: the pigments of an illuminated book, the title folio, THE FOLIO as the edit page
+  (leaves, a red bird, demons on locked steps), a medieval cast, THE ABBEY of effects (CHOIR, CRYPT, NAVE, MOTH, BRAZEN,
+  WYRM, PALIMPSEST, CANDLE).
+- **Its own identity** (FM-1_941), store and SysEx; the site's TRY, INSTALL and MANAGER pages, and the guide.
+- Tested on a real FM-1: installed from the official V15 and from another firmware, left to V15 and back; the demo
+  song plays with no audio overruns (the main core about 57 % busy, the second about 25 %).
+- Known: the spoken remarks over the mix are silent; many factory sounds are still the SID's.
+
 ## 0.6.0 (2026-11-29)
 
 - **The abbey of effects.** The eight effects are the abbey's rooms, on the unit, its labels and the manager: CHOIR (the chorus), CRYPT (the echo), NAVE (the reverb), MOTH (the crush), BRAZEN (the ring), WYRM (the warp), PALIMPSEST (the glitch) and CANDLE (the old TV). The sends and the FX MIX follow.

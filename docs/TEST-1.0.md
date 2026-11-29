@@ -40,3 +40,16 @@ onde outros firmwares guardam projetos, presets e samples).
 ## Resultado
 
 Versão testada: ______ · data: ______ · o que ficou faltando: ______
+
+## Registro
+
+**2026-11-29, 0.6.0 (Mac-built beta), FM-1 que rodava o BAILE (FM-1_808130):**
+- Instalado com `firmware/fm1-base/tools/fm1_install.py` (o mesmo processo da página INSTALL): terminou e o FM-1
+  respondeu `FM-1_941000600`. O store do BAILE foi apagado (`store_wiped=48`), como avisado.
+- Contadores (`firmware/tools/fizz_xdata.py stats`), 15 s tocando por MIDI clock a 108 BPM, depois de `--reset`:
+  - núcleo 0 na interrupção de áudio: sequenciador ~150 us, vozes ~1,9 ms, efeitos ~1,2 ms por meio-ciclo de 5,8 ms
+    (~57 %); o pior meio-ciclo de vozes 1,4 ms;
+  - núcleo 1: ~1,5 ms de vozes por meio-ciclo (~25 %); 2,5 vozes em média (1,9 no núcleo 1, 0,6 no 0);
+  - **nenhum estouro** (`over_halves=0`, `sheds=0`, `xruns=0`).
+  - Não ficou confirmado que o padrão tocado era a A04 (a mais cheia): a média de vozes é a mesma da A01.
+- Falta: o V15 e outro firmware, a A04 confirmada, ouvir os instrumentos e o canto, as telas, salvar.

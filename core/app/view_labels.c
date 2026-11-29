@@ -331,14 +331,14 @@ static FZ_COLD void lb_ctx(const qd_app_t *a, qd_labels_t *o)
         return;
     }
     if (step && u->latch == QD_LATCH_MIX) {             /* the mix: the track, its level, pan, sends */
-        static const char *const MIXK[QD_MIX_NPAGE][4] = {{"LEVEL", "PAN", "ECHO", "ROOM"}, {"CHORUS", "ECHO", "ROOM", "DRY"},
-                                                          {"CRUSH SEND", "ROBOT SEND", "WARP SEND", "GLITCH SEND"}};
+        static const char *const MIXK[QD_MIX_NPAGE][4] = {{"LEVEL", "PAN", "CRYPT", "NAVE"}, {"CHOIR", "CRYPT", "NAVE", "DRY"},
+                                                          {"MOTH SEND", "BRAZEN SEND", "WYRM SEND", "PALIMP SEND"}};
         static const char *const MIXB[QD_MIX_NPAGE] = {"SENDS", "FX MIX", "FADERS"};
         for (k = 0; k < 4; k++)
             lb_set(o, LB_KNOB(QD_K_1 + k), MIXK[u->mix_page % QD_MIX_NPAGE][k]);
         lb_set(o, LB_KNOB(QD_K_SELECT), "PAGE");
         lb_set(o, LB_KNOB(QD_K_ALGO), "STEP");          /* (2026-11-14, owner: the step cursor, PRESETS the track) */
-        lb_set(o, LB_KNOB(QD_K_PRESETS), u->mix_page % QD_MIX_NPAGE == 2 ? "TV SEND" : "TRACK");
+        lb_set(o, LB_KNOB(QD_K_PRESETS), u->mix_page % QD_MIX_NPAGE == 2 ? "CANDLE SEND" : "TRACK");
         for (i = 0; i < QD_NTRACK; i++)
             lb_setn(o, LB_B(i), "TRACK ", i + 1);
         lb_set(o, LB_B(10), "CLEAR M/S");               /* (with a track key held; alone the hold key) */
@@ -350,7 +350,7 @@ static FZ_COLD void lb_ctx(const qd_app_t *a, qd_labels_t *o)
     }
     if (step && u->latch == QD_LATCH_FX) {              /* the effects: the page's cells */
         static ui_fx_t fv;
-        static const char *const FXB[QD_FX_NKEY] = {"SENDS", "CHORUS", "ECHO", "ROOM", "CRUSH", "ROBOT", "WARP", "GLITCH", "TV"};
+        static const char *const FXB[QD_FX_NKEY] = {"SENDS", "CHOIR", "CRYPT", "NAVE", "MOTH", "BRAZEN", "WYRM", "PALIMPSEST", "CANDLE"};
         fill_fx(a, &fv);
         for (k = 0; k < 4; k++)
             lb_set(o, LB_KNOB(QD_K_1 + k), fv.has[k] && fv.lab[k] ? fv.lab[k] : "");

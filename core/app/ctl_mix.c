@@ -40,19 +40,19 @@ const qd_fxpage_t QD_FX_PAGES[QD_FX_NPAGE] = {
     /* FX MIX (the second page: FX again, or B1 again): the five rooms' wet levels together, KNOB 1..4 and PRESETS
      * (TV), so every effect's dry / wet is on the first two pages */
     {"FX MIX", QD_FXG_OVER, UI_FXD_MIXES, {QD_FXC_ROOMX(0), QD_FXC_ROOMX(1), QD_FXC_ROOMX(2), QD_FXC_ROOMX(3)}},
-    {"CHORUS", QD_FXG_CHORUS, UI_FXD_CHORUS, {QD_FXP_CRATE, QD_FXP_CDEPTH, QD_FXP_CWIDTH, QD_FXC_SEND}},
-    {"ECHO", QD_FXG_DELAY, UI_FXD_DELAY, {QD_FXC_TIME, QD_FXC_SPREAD, QD_FXP_DFDBK, QD_FXC_SEND}},
-    {"ECHO 2", QD_FXG_DELAY, UI_FXD_DELAY2, {QD_FXP_DSYNC, QD_FXP_DMODE, QD_FXP_DTONE, QD_FXP_DWOW}},
-    {"ROOM", QD_FXG_REVERB, UI_FXD_REVERB, {QD_FXP_RSIZE, QD_FXP_RDAMP, QD_FXP_RDECAY, QD_FXC_SEND}},
-    {"ROOM 2", QD_FXG_REVERB, UI_FXD_REVERB2, {QD_FXP_RPRE, QD_FXP_RMOD, QD_FXP_RLOW, QD_FXP_RWIDTH}},
-    {"CRUSH", QD_FXG_CRUSH, UI_FXD_CRUSH, {QD_FXP_XBITS, QD_FXP_XRATE, QD_FXP_XJIT, QD_FXC_ROOMX(0)}},
-    {"ROBOT", QD_FXG_ROBOT, UI_FXD_ROBOT, {QD_FXP_RBFREQ, QD_FXP_RBWAVE, QD_FXP_RBLFO, QD_FXC_ROOMX(1)}},
-    {"WARP", QD_FXG_WARP, UI_FXD_WARP, {QD_FXP_WTIME, QD_FXP_WFB, QD_FXP_WRATE, QD_FXC_ROOMX(2)}},
-    {"GLITCH", QD_FXG_GLITCH, UI_FXD_GLITCH, {QD_FXP_GLEN, QD_FXP_GCHNC, QD_FXP_GPTCH, QD_FXC_ROOMX(3)}},
-    {"TV", QD_FXG_TV, UI_FXD_TV, {QD_FXP_TVTONE, QD_FXP_TVHUM, QD_FXP_TVDRV, QD_FXC_ROOMX(4)}},
+    {"CHOIR", QD_FXG_CHORUS, UI_FXD_CHORUS, {QD_FXP_CRATE, QD_FXP_CDEPTH, QD_FXP_CWIDTH, QD_FXC_SEND}},
+    {"CRYPT", QD_FXG_DELAY, UI_FXD_DELAY, {QD_FXC_TIME, QD_FXC_SPREAD, QD_FXP_DFDBK, QD_FXC_SEND}},
+    {"CRYPT 2", QD_FXG_DELAY, UI_FXD_DELAY2, {QD_FXP_DSYNC, QD_FXP_DMODE, QD_FXP_DTONE, QD_FXP_DWOW}},
+    {"NAVE", QD_FXG_REVERB, UI_FXD_REVERB, {QD_FXP_RSIZE, QD_FXP_RDAMP, QD_FXP_RDECAY, QD_FXC_SEND}},
+    {"NAVE 2", QD_FXG_REVERB, UI_FXD_REVERB2, {QD_FXP_RPRE, QD_FXP_RMOD, QD_FXP_RLOW, QD_FXP_RWIDTH}},
+    {"MOTH", QD_FXG_CRUSH, UI_FXD_CRUSH, {QD_FXP_XBITS, QD_FXP_XRATE, QD_FXP_XJIT, QD_FXC_ROOMX(0)}},
+    {"BRAZEN", QD_FXG_ROBOT, UI_FXD_ROBOT, {QD_FXP_RBFREQ, QD_FXP_RBWAVE, QD_FXP_RBLFO, QD_FXC_ROOMX(1)}},
+    {"WYRM", QD_FXG_WARP, UI_FXD_WARP, {QD_FXP_WTIME, QD_FXP_WFB, QD_FXP_WRATE, QD_FXC_ROOMX(2)}},
+    {"PALIMPSEST", QD_FXG_GLITCH, UI_FXD_GLITCH, {QD_FXP_GLEN, QD_FXP_GCHNC, QD_FXP_GPTCH, QD_FXC_ROOMX(3)}},
+    {"CANDLE", QD_FXG_TV, UI_FXD_TV, {QD_FXP_TVTONE, QD_FXP_TVHUM, QD_FXP_TVDRV, QD_FXC_ROOMX(4)}},
 };
-const char *const QD_FX_NAME[QD_NFXG] = {"ECHO", "ROOM", "CHORUS", "MASTER", "SENDS", "ROUTING", "CRUSH", "ROBOT",
-                                         "WARP", "GLITCH", "TV"};
+const char *const QD_FX_NAME[QD_NFXG] = {"CRYPT", "NAVE", "CHOIR", "MASTER", "SENDS", "ROUTING", "MOTH", "BRAZEN",
+                                         "WYRM", "PALIMPSEST", "CANDLE"};
 const uint8_t QD_FX_KEY[QD_FX_NKEY] = {QD_FXG_OVER, QD_FXG_CHORUS, QD_FXG_DELAY, QD_FXG_REVERB, QD_FXG_CRUSH,
                                        QD_FXG_ROBOT, QD_FXG_WARP, QD_FXG_GLITCH, QD_FXG_TV};
 
@@ -71,8 +71,8 @@ static void fx_goto(qd_app_t *a, int p)
     qd_ui_t *u = &a->ui;
     const int f0 = qd_fx_floor(u->fx_page), f1 = qd_fx_floor(p);
     if (f0 != f1) {
-        static const char *const SAY[QD_FX_NKEY] = {"SENDS", "CHORUS", "ECHO", "ROOM", "CRUSH", "ROBOT", "WARP",
-                                                     "GLITCH", "TEE VEE"};
+        static const char *const SAY[QD_FX_NKEY] = {"SENDS", "CHOIR", "CRYPT", "NAVE", "MOTH", "BRAZEN", "WYRM",
+                                                     "PALIMPSEST", "CANDLE"};
         u->fxr_from = (int8_t)f0;
         u->fxr_ms = a->ms;
         qd_app_announce(a, SAY[f1], QD_ANN_ROBOT, QD_SFX_NONE);   /* (the lift calls the floor) */

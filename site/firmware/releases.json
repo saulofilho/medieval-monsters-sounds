@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.5.0",
+  "latest": "0.6.0",
   "releases": [
+    {
+      "version": "0.6.0",
+      "date": "2026-11-29",
+      "channel": "beta",
+      "identity": "FM-1_941000600",
+      "source": "1b6ae8dc388499813ea635f163e5b9ed14f35d84",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **The abbey of effects.** The eight effects are the abbey's rooms, on the unit, its labels and the manager: CHOIR (the chorus), CRYPT (the echo), NAVE (the reverb), MOTH (the crush), BRAZEN (the ring), WYRM (the warp), PALIMPSEST (the glitch) and CANDLE (the old TV). The sends and the FX MIX follow.\n- **CANDLE's room is a candle in a stone niche**: lit while its send is up, TONE its flame's colour, HUM how it gutters, DRIVE how tall it burns.\n- SENDS shows the abbey's front clean.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.6.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "453a51a80f1cab7bd66e36282671cf3dd05bda2ad50904b8a58179bda9659d10"
+          },
+          "data": {
+            "path": "0.6.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "7b3bc109500379e193593d21e8677f5c1d7484287d3ee2096a5220c976ad965f",
+            "crc32": 2186168251,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.6.0/mmsounds-xdata2.bin",
+            "bytes": 95744,
+            "sha256": "7ce78b977244a51fee7b81f48b66d9e7b92073c0acbeb3beb873c611d96921fc",
+            "crc32": 2725025734,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.5.0",
       "date": "2026-11-29",

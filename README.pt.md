@@ -18,7 +18,7 @@ track dela soa.
 - **THE FOLIO**: a página de edição. A capitular iluminada mostra a track, a rubrica vermelha os parâmetros, o canto
   a palavra atual. A vinha do pé da página tem os 16 passos; a folha sobe com a nota, um passarinho vermelho é o
   playhead. Passo com locks ganha um demoninho, chance é tinta desbotada, condição é a mãozinha dos escribas.
-- **THE ABBEY**: oito efeitos como salas, com um send por track: NAVE, CRYPT, CHOIR, MOTH, BRAZEN HEAD, WYRM,
+- **THE ABBEY**: oito efeitos como salas, com um send por track: NAVE, CRYPT, CHOIR, MOTH, BRAZEN, WYRM,
   PALIMPSEST, CANDLE.
 - **Toque natural**: cada nota varia um pouco no tempo, no volume e na afinação, como num músico.
 - Locks por passo, chance, condições, ratchets, micro-timing e efeitos MIDI por track; MIDI por USB e Bluetooth,
@@ -28,11 +28,11 @@ track dela soa.
 
 ## Situação
 
-**Beta 0.5.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
+**Beta 0.6.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
 (FM-1_941), store e SysEx próprios. As telas já são medievais: os pigmentos do manuscrito, o fólio de título, o FÓLIO como página de edição e um
 elenco medieval. Os cinco instrumentos já entraram: o CHIP de um som escolhe SHAWM, HURDY, PSALTERY, BELLS ou TABOR (num
 instrumento os knobs de PW são TONE, AIR e BODY), com catorze sons de fábrica. O canto em latim canta as cinquenta e
-quatro palavras da VOX (Kyrie, Alleluia, Dies irae, Draco ..). A música de demonstração é uma estampie medieval tocada por eles. Depois: a abadia de efeitos (ver o [PLAN.md](PLAN.md)).
+quatro palavras da VOX (Kyrie, Alleluia, Dies irae, Draco ..). A música de demonstração é uma estampie medieval tocada por eles. Os efeitos são as salas da abadia. O que falta está no [PLAN.md](PLAN.md).
 
 ## Compilar e testar
 

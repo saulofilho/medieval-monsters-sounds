@@ -290,3 +290,16 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 - Testes do `test_app` ajustados ao andamento (108) e ao som da track 1; 117 passando.
 - Site: trecho de 22 s da música (`site/sounds/estampie.m4a`), release 0.5.0, emuladores recompilados.
 - Ainda da base: a maior parte dos sons de fábrica (SID), o SID, e a abadia de efeitos (Fase 5).
+
+**2026-11-29, Fase 5 concluída (versão 0.6.0 beta, `FM-1_941000600`):**
+- **A abadia de efeitos**: os oito efeitos com os nomes das salas no aparelho, nos rótulos dos knobs, no MIX e no
+  manager: CHOIR (chorus), CRYPT (echo), NAVE (reverb), MOTH (crush), BRAZEN (ring mod; "BRAZEN HEAD" não cabe nos
+  rótulos), WYRM (warp), PALIMPSEST (glitch), CANDLE (o antigo TV).
+- **CANDLE** virou uma vela num nicho de pedra: acesa com o send, TONE muda a cor da chama, HUM a faz tremular, DRIVE a
+  altura e o brilho. As outras salas já usam o elenco medieval (gárgula, monge, diabinho); a SENDS mostra a fachada sem
+  os retângulos escuros.
+- O som dos efeitos não mudou (só nomes e desenhos). Ajustes de caráter (nave mais longa, vela com tremolo) ficam
+  para depois de ouvir no aparelho.
+- O guia `PLAYING.md` ainda usa os nomes antigos dos efeitos e dos personagens: revisar na Fase 7.
+- Próximo: Fase 7 (site e guia em inglês, testes no FM-1, release 1.0 e envio ao Hub) e trocar os sons SID de fábrica
+  que sobraram.

@@ -13,9 +13,9 @@
 //   mountDesk({ $, unit(), names() }, host) -> { show(on) }
 const W = 384, H = 162, SW = 56, X0 = 4, FY0 = 38, FY1 = 118;
 const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", re: "#9E2B3A", pu: "#7a3b5c", or: "#c99a3a" };
-const TRK = [C.lr, C.lb, C.wh, C.lg, C.cy, C.pu], ROOMS = ["CRUSH", "ROBOT", "WARP", "GLITCH", "TV"], ROOMC = [C.lr, C.cy, C.lg, C.ye, C.wh];
+const TRK = [C.lr, C.lb, C.wh, C.lg, C.cy, C.pu], ROOMS = ["MOTH", "BRAZEN", "WYRM", "PALIMPSEST", "CANDLE"], ROOMC = [C.lr, C.cy, C.lg, C.ye, C.wh];
 // the values of a track, in the order the unit takes them (mm_web_mix op 1's b)
-export const PARTS = [["level", "LEVEL", 0, 127], ["pan", "PAN", -64, 63], ["echo", "ECHO", 0, 127], ["room", "ROOM", 0, 127], ["chorus", "CHORUS", 0, 127], ["dry", "DRY", 0, 127],
+export const PARTS = [["level", "LEVEL", 0, 127], ["pan", "PAN", -64, 63], ["echo", "CRYPT", 0, 127], ["room", "NAVE", 0, 127], ["chorus", "CHOIR", 0, 127], ["dry", "DRY", 0, 127],
   ...ROOMS.map((n, k) => [`r${k}`, n, 0, 127])];
 export const valueOf = (tr, w) => (w < 6 ? tr[PARTS[w][0]] : tr.rooms[w - 6]);
 // what is under a point of the picture: { t, w } a value of track t, { t, mute } / { t, solo }, or just { t }; null: nothing

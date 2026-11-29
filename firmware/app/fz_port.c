@@ -1475,8 +1475,8 @@ __attribute__((used, visibility("default"))) const char *mm_web_fx(int op, int a
             qd_fx_button(A);
         if (qd_fx_open(A) && u->fx_page != a) {
             const int f0 = qd_fx_floor(u->fx_page), f1 = qd_fx_floor(a);
-            static const char *const SAY[QD_FX_NKEY] = {"SENDS", "CHORUS", "ECHO", "ROOM", "CRUSH", "ROBOT", "WARP",
-                                                         "GLITCH", "TEE VEE"};   /* (ctl_mix.c fx_goto's) */
+            static const char *const SAY[QD_FX_NKEY] = {"SENDS", "CHOIR", "CRYPT", "NAVE", "MOTH", "BRAZEN", "WYRM",
+                                                         "PALIMPSEST", "CANDLE"};   /* (ctl_mix.c fx_goto's) */
             if (f0 != f1) {
                 u->fxr_from = (int8_t)f0;
                 u->fxr_ms = A->ms;

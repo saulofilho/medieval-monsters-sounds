@@ -47,7 +47,7 @@ static void step_frame(int on)
  * the track goes through that room); 0: none, its shaft dark. KNOB 1..4 and PRESETS (the pink P) */
 static void mix_rooms(const float *room, const char txt[5][8], const uint8_t *lk, int last, int x0, int pitch)
 {
-    static const char *const NM[5] = {"CRUSH", "ROBOT", "WARP", "GLITCH", "TV"};
+    static const char *const NM[5] = {"MOTH", "BRAZEN", "WYRM", "PALIMPSEST", "CANDLE"};
     static const char *const KB[5] = {"1", "2", "3", "4", "P"};
     int k;
     for (k = 0; k < 5; k++) {
@@ -138,11 +138,11 @@ void ui_mix_draw(const ui_mix_t *v)
             px_box(x - 5, 99, 11, 10, solo ? UI_KSEL : UI_K3);
     }
     if (v->page) {
-        static const char *const S[4] = {"CHORUS", "ECHO", "ROOM", "DRY"};
+        static const char *const S[4] = {"CHOIR", "CRYPT", "NAVE", "DRY"};
         for (k = 0; k < 4; k++)
             px_ctext(17 + k * 29, 112, S[k], FK[k], PX_FS, 1);
     } else {                                            /* (the four knobs named, the turned one bright) */
-        static const char *const L[4] = {"LEVEL", "PAN", "ECHO", "ROOM"};
+        static const char *const L[4] = {"LEVEL", "PAN", "CRYPT", "NAVE"};
         for (k = 0; k < 4; k++)
             px_ctext(17 + k * 29, 112, L[k], v->last == k || v->last < 0 ? FK[k] : UI_G2, PX_FS, 1);
     }
@@ -229,7 +229,7 @@ static void sm_spark(int x0, int x1, int y, int amp, int tick, qd_rgb c)
 }
 static void fx_sends(const ui_fx_t *v)
 {
-    static const char *const NM[4] = {"ROOM", "CHORUS", "ECHO", "DRY"};
+    static const char *const NM[4] = {"NAVE", "CHOIR", "CRYPT", "DRY"};
     static const int MARK[4][2] = {{SM_X + 50, SM_Y - 1}, {SM_X + 4, SM_Y + 46}, {SM_X + 82, SM_Y + 46}, {SM_X + 28, SM_Y + 79}};
     static const int PLATE[4][2] = {{SM_X + 50, SM_Y + 10}, {SM_X + 22, SM_Y + 28}, {SM_X + 78, SM_Y + 28}, {SM_X + 50, SM_Y + 64}};
     const int tick = (int)(v->t * 14.f);
@@ -238,9 +238,6 @@ static void fx_sends(const ui_fx_t *v)
     ui_villain_bubbles(SM_X, SM_Y - 1, v->t);
     if (v->beat >= 0.f && v->beat < 0.15f)                          /* it laughs at the track's notes */
         px_sprite(SM_X + 33, SM_Y + 27, PXS_VILLAIN_HA, 0);
-    px_rect(SM_X + 37, SM_Y, 33, 9, PX_BLACK);                      /* (its own sparks and screens out) */
-    px_rect(SM_X + 9, SM_Y + 43, 12, 8, PX_BLACK);
-    px_rect(SM_X + 86, SM_Y + 43, 12, 8, PX_BLACK);
     if (v->has[0] && v->x[0] > 0.f) {                               /* ROOM: the pylons' spark, two strands */
         sm_spark(SM_X + 37, SM_X + 70, SM_Y + 4, 1 + (int)(v->x[0] * 3.9f), tick, FK[0]);
         sm_spark(SM_X + 37, SM_X + 70, SM_Y + 5, 1 + (int)(v->x[0] * 3.9f), tick + 3, PX_WHITE);
@@ -485,29 +482,41 @@ static void fx_glitch(const ui_fx_t *v)
     }
 }
 
+/* CANDLE (the base's TV): a candle in a stone niche. Its flame is the effect: lit while the send is up, TONE its colour
+ * (gold to vermilion), HUM how it gutters in the draught, DRIVE how tall it burns and how far its glow reaches */
 static void fx_tv(const ui_fx_t *v)
 {
-    const int on = v->x[3] > 0.f, roll = (int)(v->t * 10.f * v->x[1]) % 30;
-    int y;
-    px_rbox(14, 16, 82, 62, UI_G1, PX_DGREY);
-    px_rect(20, 20, 64, 52, PX_BLUE);
-    for (y = 21; y < 72; y += 2)
-        px_hline(20, y, 64, on ? PX_LBLUE : UI_G3);
-    if (on && v->x[1] > 0.05f)                          /* the hum: a bar rolling up the screen */
-        px_rect(20, 70 - roll - 4, 64, 3, PX_LBLUE);
-    px_rect(24, 28, 28, 18, PX_BLUE);
-    px_text(26, 30, "READY.", PX_WHITE, PX_FS, 1);
-    if (on && ((int)(v->t * 2.f) & 1))
-        px_rect(26, 38, 4, 5, PX_WHITE);
-    px_rect(88, 22, 6, 6, PX_BLACK);                    /* its knobs, its legs */
-    px_rect(88, 34, 6, 2, UI_G2);
-    px_rect(88, 40, 6, 2, UI_G2);
-    px_rect(34, 78, 4, 6, UI_G2);
-    px_rect(72, 78, 4, 6, UI_G2);
-    {
-        int k;
-        for (k = 0; k < 3; k++)                         /* DRIVE: the speaker's grille glowing */
-            px_rect(101 + k * 5, 70 - (int)(v->x[2] * 30.f) * (k + 1) / 3, 3, (int)(v->x[2] * 30.f) * (k + 1) / 3 + 1, FK[2]);
+    const int on = v->x[3] > 0.f;
+    const float gust = v->x[1] * (float)((int)(v->t * 9.f) % 5 - 2) * 0.6f;
+    const int fh = 6 + (int)(v->x[2] * 14.f), sway = (int)gust;
+    int y, k;
+    px_rect(26, 16, 58, 66, PX_DGREY);                  /* the niche: stone, a round head */
+    for (k = 0; k < 6; k++)
+        px_hline(26, 22 + k * 10, 58, PX_GREY);
+    px_rect(36, 26, 38, 56, PX_BLACK);
+    for (y = 18; y < 26; y++) {                         /* (its arch) */
+        const int h = (y - 18) * 19 / 8;
+        px_hline(55 - h, y, 2 * h, PX_BLACK);
+    }
+    if (on)                                             /* the glow on the stone */
+        for (k = 0; k < 3; k++)
+            px_circle(55, 52 - fh / 2, 6 + k * 4 + (int)(v->x[2] * 6.f), k == 0 ? PX_ORANGE : k == 1 ? PX_BROWN : PX_DGREY,
+                      QD_NONE);
+    px_rect(48, 56, 14, 22, PX_WHITE);                  /* the candle, its drips, the holder */
+    px_rect(48, 56, 2, 22, PX_LGREY);
+    px_rect(58, 58, 2, 6, PX_LGREY);
+    px_rect(42, 78, 26, 3, PX_ORANGE);
+    px_rect(46, 81, 18, 2, PX_BROWN);
+    px_vline(55, 52, 4, PX_BLACK);                      /* the wick */
+    if (on) {                                           /* the flame: TONE from gold to vermilion */
+        const qd_rgb outer = v->x[0] < 0.5f ? PX_YELLOW : PX_LRED, inner = v->x[0] < 0.5f ? PX_WHITE : PX_YELLOW;
+        for (y = 0; y < fh; y++) {
+            const int w = y < fh / 3 ? 1 + y : (fh - y) * 4 / fh + 1, x = 55 + sway * y / (fh ? fh : 1);
+            px_hline(x - w / 2, 52 - y, w, y < fh / 2 ? inner : outer);
+        }
+    } else {
+        px_pset(55 + (int)(v->t * 2.f) % 2, 48, PX_GREY);   /* out: a thread of smoke */
+        px_pset(56, 45, PX_GREY);
     }
 }
 

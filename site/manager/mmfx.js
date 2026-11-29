@@ -18,7 +18,7 @@ import { notMine } from "./mmkeys.js";
 const W = 384, H = 176, SX = 4, SW = 64, FH = 18, PX = 74, PW = W - PX - 4;
 const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", re: "#9E2B3A", pu: "#7a3b5c", or: "#c99a3a", bl: "#2f4fa2", gn: "#3e8a5e" };
 // the floors (ctl_mix.c QD_FX_KEY: the black keys B1..B9) and each one's colour
-export const FLOORS = ["SENDS", "CHORUS", "ECHO", "ROOM", "CRUSH", "ROBOT", "WARP", "GLITCH", "TV"];
+export const FLOORS = ["SENDS", "CHOIR", "CRYPT", "NAVE", "MOTH", "BRAZEN", "WYRM", "PALIMPSEST", "CANDLE"];
 const FLC = [C.wh, C.lr, C.cy, C.lg, C.lr, C.cy, C.lg, C.ye, C.wh];
 // the desk's value for a track's own cell (mm_web_mix op 1's b): a send (0 ECHO, 1 ROOM, 2 CHORUS), a room, DRY
 export const OWN_B = (cell) => (cell.own === "dry" ? 5 : cell.own === "room" ? 6 + cell.k : [2, 3, 4][cell.k]);
@@ -143,7 +143,7 @@ export function mountFx(ctx) {
         g.fillStyle = C.wh; g.fillText(`${Math.round(pct(c) * 100)}%`, bx, y0 + h - 4);
       });
       g.fillStyle = C.gr; g.fillText(n === "SENDS" ? "TRACK INTO THE SENDS, AND DRY" : "TRACK INTO THE ROOMS", x0 + 8, y0 + 10);
-    } else if (n === "CHORUS") {                               // two voices drifting apart and back, at its rate
+    } else if (n === "CHOIR") {                               // two voices drifting apart and back, at its rate
       const rate = (d.chorus_hz100 || 50) / 100, depth = valOf(cells, "DEPTH"), width = valOf(cells, "WIDTH");
       for (let v = 0; v < 2; v++) {
         g.fillStyle = v ? C.lr : C.cy;
@@ -154,7 +154,7 @@ export function mountFx(ctx) {
         }
       }
       g.fillStyle = C.gr; g.fillText(`RATE ${rate.toFixed(2)} HZ`, x0 + 8, y0 + 12);
-    } else if (n === "ECHO" || n === "ECHO 2") {               // a note, its repeats going out and fading
+    } else if (n === "CRYPT" || n === "CRYPT 2") {               // a note, its repeats going out and fading
       const ms = d.echo_ms || 300, fb = valOf(cells, "FDBK") || ((d.pages[3].cells[2] || { v: 64 }).v / 127);
       const ping = d.pages[4].cells[1] && d.pages[4].cells[1].v, tone = d.pages[4].cells[2] ? pct(d.pages[4].cells[2]) : 0.5;
       const wow = d.pages[4].cells[3] ? pct(d.pages[4].cells[3]) : 0;
@@ -173,7 +173,7 @@ export function mountFx(ctx) {
       g.fillStyle = C.ye; g.fillRect(x0 + 14 + cyc * per, y0 + 18, 1, h - 30);
       g.fillStyle = C.gr; g.fillText(`${ms} MS${ping ? " · PING-PONG" : ""}`, x0 + 8, y0 + 12);
       if (ping) { g.fillText("L", x0 + 4, mid - 26); g.fillText("R", x0 + 4, mid + 32); }
-    } else if (n === "ROOM" || n === "ROOM 2") {               // the room: a sound in it, its walls answering
+    } else if (n === "NAVE" || n === "NAVE 2") {               // the room: a sound in it, its walls answering
       const size = (d.pages[5].cells[0] ? pct(d.pages[5].cells[0]) : 0.5), damp = d.pages[5].cells[1] ? pct(d.pages[5].cells[1]) : 0.3;
       const tail = d.room_ms < 0 ? 99999 : d.room_ms || 1000, pre = d.pages[6].cells[0] ? pct(d.pages[6].cells[0]) : 0;
       const rw = 40 + size * (w - 70), rh = 30 + size * (h - 50), rx = x0 + (w - rw) / 2, ry = y0 + (h - rh) / 2 + 4;
@@ -190,7 +190,7 @@ export function mountFx(ctx) {
       }
       g.globalAlpha = 1;
       g.fillStyle = C.gr; g.fillText(d.room_ms < 0 ? "HELD" : `TAIL ${(tail / 1000).toFixed(1)} S`, x0 + 8, y0 + 12);
-    } else if (n === "CRUSH") {                                // a sine as stairs: fewer bits, wider steps
+    } else if (n === "MOTH") {                                // a sine as stairs: fewer bits, wider steps
       const bits = cells[0] ? cells[0].v : 16, rate = cells[1] ? pct(cells[1]) : 0, jit = cells[2] ? pct(cells[2]) : 0;
       const lv = Math.pow(2, Math.max(1, Math.min(6, bits / 2.6))), stepw = 1 + Math.round((1 - rate) * 10);
       g.fillStyle = C.dim;
@@ -202,7 +202,7 @@ export function mountFx(ctx) {
         g.fillRect(x0 + 8 + i, mid + y, stepw, 2);
       }
       g.fillStyle = C.gr; g.fillText(`${cells[0] ? cells[0].text : ""} BITS`, x0 + 8, y0 + 12);
-    } else if (n === "ROBOT") {                                // the ring: the voice times the carrier
+    } else if (n === "BRAZEN") {                                // the ring: the voice times the carrier
       const f = cells[0] ? 2 + pct(cells[0]) * 24 : 8, lfo = cells[2] ? pct(cells[2]) : 0;
       for (let i = 0; i < w - 16; i++) {
         const v = Math.sin(i / 16 + t * 3), c = Math.sin(i / (30 / f) + t * 8 * (1 + lfo * Math.sin(t * 2)));
@@ -210,7 +210,7 @@ export function mountFx(ctx) {
         g.fillStyle = C.cy; g.fillRect(x0 + 8 + i, Math.round(mid + 14 + v * c * 34), 1, 2);
       }
       g.fillStyle = C.gr; g.fillText(`CARRIER ${cells[0] ? cells[0].text : ""}`, x0 + 8, y0 + 12);
-    } else if (n === "WARP") {                                 // the comb: teeth sweeping
+    } else if (n === "WYRM") {                                 // the comb: teeth sweeping
       const time = cells[0] ? pct(cells[0]) : 0.5, fbk = cells[1] ? (cells[1].v - (cells[1].lo + cells[1].hi) / 2) / ((cells[1].hi - cells[1].lo) / 2 || 1) : 0, rate = cells[2] ? pct(cells[2]) : 0.2;
       const gap = 6 + (1 - time) * 20 + Math.sin(t * (0.5 + rate * 4)) * 4;
       for (let x = 0; x < w - 16; x++) {
@@ -220,7 +220,7 @@ export function mountFx(ctx) {
         g.fillStyle = "#1c3a1c"; g.fillRect(x0 + 8 + x, y0 + h - 11 - hh, 1, hh);
       }
       g.fillStyle = C.gr; g.fillText(`SWEEP ${cells[2] ? cells[2].text : ""}`, x0 + 8, y0 + 12);
-    } else if (n === "GLITCH") {                               // the beat in slices, one repeating
+    } else if (n === "PALIMPSEST") {                               // the beat in slices, one repeating
       const len = cells[0] ? cells[0].v : 4, ch = cells[1] ? pct(cells[1]) : 0;
       const ns = 16, sw = (w - 20) / ns, beat = Math.floor((now / 125) % ns);
       for (let k = 0; k < ns; k++) {
@@ -234,7 +234,7 @@ export function mountFx(ctx) {
         g.fillText("REPEATING", x0 + 8, y0 + h - 6);
       }
       g.fillStyle = C.gr; g.fillText(`SLICE ${cells[0] ? cells[0].text : ""} · CHANCE ${cells[1] ? cells[1].text : ""}`, x0 + 8, y0 + 12);
-    } else if (n === "TV") {                                   // a small set, its lines and its hum
+    } else if (n === "CANDLE") {                                   // a small set, its lines and its hum
       const tone = cells[0] ? pct(cells[0]) : 0.5, hum = cells[1] ? pct(cells[1]) : 0, drv = cells[2] ? pct(cells[2]) : 0;
       const tw = 70 + tone * 80, th = tw * 0.7, tx = x0 + (w - tw) / 2, ty = y0 + (h - th) / 2 + 4;
       g.fillStyle = "#222"; g.fillRect(tx - 6, ty - 6, tw + 12, th + 12);

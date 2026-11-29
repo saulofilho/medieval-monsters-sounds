@@ -37,6 +37,19 @@ h1{font-size:clamp(44px,9vw,92px);line-height:1}
 h1 .cap{color:var(--verm)}
 h2{font-size:34px;margin:56px 0 8px;border-bottom:2px solid var(--verm);padding-bottom:4px}
 h2::before{content:"¶ ";color:var(--azure)}
+.hero{margin:0 0 10px}
+.hero img{width:min(480px,100%);height:auto;image-rendering:pixelated;border-radius:6px;box-shadow:0 8px 24px rgba(43,29,20,.3)}
+.tagline{font-size:21px;color:var(--verm);margin:6px 0}
+.feats{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.feats div{background:rgba(247,243,230,.6);border-left:4px solid var(--verm);padding:8px 12px}
+.feats h3{font-family:"UnifrakturCook",serif;font-size:24px;margin:0;color:var(--ink)}
+.feats p{margin:4px 0 0;font-size:16px}
+.shots{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.shots figure{margin:0}
+.shots img{width:100%;height:auto;image-rendering:pixelated;border-radius:4px;background:#1e140e}
+.shots figcaption{font-size:15px;color:var(--sepia);margin-top:4px}
+.before{border:2px solid var(--madder);background:rgba(247,243,230,.6);padding:4px 16px;border-radius:6px}
+h2.sketch{margin-top:72px}
 .topnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 18px;font-size:17px}
 .topnav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
 .topnav a:hover,.topnav a[aria-current]{border-color:var(--verm)}
@@ -102,20 +115,81 @@ label{font-size:16px}
     <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md">Guide</a>
     <a href="https://github.com/saulofilho/medieval-monsters-sounds">Source</a>
   </nav>
-  <p class="small">FM-1 firmware · beta 0.6.0</p>
+  <figure class="hero"><img class="px" src="img/title.png" width="240" height="240"
+    alt="The firmware's title screen: a folio of parchment, an illuminated M, MM SOUNDS in ink and vermilion, six beasts on the vine"></figure>
   <h1><span class="cap">M</span>edieval <span class="cap">M</span>onsters <span class="cap">S</span>ounds</h1>
-  <p class="lede">A groovebox where the monsters in the margins of a medieval book play the band. Six tracks, six
-    beasts. Every note you sequence wakes one of them.</p>
-
+  <p class="tagline">A medieval bestiary groovebox for the M-VAVE FM-1.</p>
+  <p class="lede">The monsters in the margins of an illuminated book play the band: a shawm, a hurdy-gurdy, a psaltery,
+    bells, a tabor and a Latin chant, with per-step sound locks and an abbey of eight effects. Free and open source.
+    Your FM-1 keeps its hardware; this replaces what runs on it, and you can go back.</p>
   <div class="getit">
-    <a href="try/"><b>Try it</b><span>The firmware itself, running in this page on a drawn FM-1.</span></a>
+    <a href="try/"><b>Try it here</b><span>The firmware itself, running in this page on a drawn FM-1.</span></a>
     <a href="install/"><b>Install</b><span>Put it on your FM-1 over USB, from Chrome or Edge. Back up first.</span></a>
     <a href="manager/"><b>Manager</b><span>Edit sounds, patterns and projects; back up and restore the unit.</span></a>
     <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md"><b>Guide</b><span>How to play it: the folio, the instruments, the chant, the abbey, button by button.</span></a>
   </div>
-  <p class="small"><b>Beta 0.6.0:</b> the sequencer, the controls, the manager and the installer work; the screens are medieval
-    and the five instruments, the Latin chant, a medieval demo song and the abbey of effects are in (hear them below).
-    Bugs and ideas: <a href="https://github.com/saulofilho/medieval-monsters-sounds/issues">issues</a>.</p>
+
+  <h2>What it does</h2>
+  <div class="feats">
+    <div><h3>Five instruments</h3><p>A sound's CHIP picks a shawm, a hurdy-gurdy with its drone and its buzzing dog, a
+      psaltery, bells or a tabor with its snare string. TONE, AIR and BODY shape each one.</p></div>
+    <div><h3>It chants</h3><p>Fifty-four Latin words (Kyrie, Alleluia, Dies irae, Draco ..) sung by a man's voice through
+      formants, read as Latin is read in church. Lock a word on each step and a track sings a line.</p></div>
+    <div><h3>Played, not machined</h3><p>Every note is a little different in tuning, loudness, attack and timbre, and a
+      harder note is brighter, not only louder.</p></div>
+    <div><h3>Step locks</h3><p>Hold a step and turn a knob: that step keeps its own sound, word, level, pan or effect send.
+      Chance, conditions, ratchets and micro-timing per step.</p></div>
+    <div><h3>The abbey</h3><p>Eight effects as rooms: CHOIR, CRYPT, NAVE, MOTH, BRAZEN, WYRM, PALIMPSEST and CANDLE, with a
+      send per track into each.</p></div>
+    <div><h3>Plays with others</h3><p>USB and Bluetooth MIDI, USB audio to the computer, MIDI effects per track (arp,
+      chance, harmonise, scale), four projects and 128 presets of your own.</p></div>
+  </div>
+
+  <h2>The scriptorium</h2>
+  <p>The FM-1's screen, as the firmware draws it (240 × 240).</p>
+  <div class="shots">
+    <figure><img class="px" src="img/title-ink.png" alt="The title's ink running"><figcaption>Leave it alone and the ink runs down the page.</figcaption></figure>
+    <figure><img class="px" src="img/folio.png" alt="The folio with leaves, demons and the bird"><figcaption>THE FOLIO: notes are leaves, the bird plays, demons guard locked steps.</figcaption></figure>
+    <figure><img class="px" src="img/chant.png" alt="The chant's word page, KYRIE"><figcaption>A word, sung on the unit: KYRIE.</figcaption></figure>
+    <figure><img class="px" src="img/abbey.png" alt="The abbey's front"><figcaption>SENDS: the abbey's front, its rose window lit by the notes.</figcaption></figure>
+    <figure><img class="px" src="img/choir.png" alt="The CHOIR room"><figcaption>CHOIR: the monk and his two doubles.</figcaption></figure>
+    <figure><img class="px" src="img/candle.png" alt="The CANDLE room"><figcaption>CANDLE: a flame in a stone niche.</figcaption></figure>
+    <figure><img class="px" src="img/gargoyle.png" alt="CLEAR? with the gargoyle"><figcaption>CLEAR? The gargoyle takes aim.</figcaption></figure>
+    <figure><img class="px" src="img/imp.png" alt="TRACK CLEARED with the imp"><figcaption>Track cleared: the imp and a heap of ash.</figcaption></figure>
+    <figure><img class="px" src="img/voices.png" alt="The voices page"><figcaption>The eight voices, as imps.</figcaption></figure>
+    <figure><img class="px" src="img/sends.png" alt="Every track's sends"><figcaption>Every track's sends on one page.</figcaption></figure>
+  </div>
+
+  <h2>Before you go in</h2>
+  <div class="before">
+    <p>This is a beta, made by one person for fun. It has been played on a real FM-1: installed from M-VAVE's own
+      firmware and from another, back to M-VAVE's and in again, the demo song with no audio dropouts.</p>
+    <p>Installing replaces M-VAVE's firmware and <b>overwrites the flash where other firmwares keep their data</b>. Back
+      that up first. M-VAVE's firmware can be put back from the install page.</p>
+    <p>The <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md">guide</a> covers every
+      button. Bugs and wishes go to the <a href="https://github.com/saulofilho/medieval-monsters-sounds/issues">issues</a>.</p>
+  </div>
+
+  <h2 id="hear">Hear it</h2>
+  <p>Each phrase is played by the firmware's own code (its five instruments and its chant, through a real voice,
+    rendered by <code>tools/build/test_mm</code>), up and down a mode, the force changing from note to note.</p>
+  <div class="hear">
+    <figure><figcaption>Shawm</figcaption><audio controls preload="none" src="sounds/shawm.m4a"></audio></figure>
+    <figure><figcaption>Hurdy-gurdy</figcaption><audio controls preload="none" src="sounds/hurdy.m4a"></audio></figure>
+    <figure><figcaption>Psaltery</figcaption><audio controls preload="none" src="sounds/psaltery.m4a"></audio></figure>
+    <figure><figcaption>Bells</figcaption><audio controls preload="none" src="sounds/bells.m4a"></audio></figure>
+    <figure><figcaption>Tabor</figcaption><audio controls preload="none" src="sounds/tabor.m4a"></audio></figure>
+    <figure><figcaption>Chant</figcaption><audio controls preload="none" src="sounds/chant.m4a"></audio></figure>
+    <figure><figcaption>The demo song</figcaption><audio controls preload="none" src="sounds/estampie.m4a"></audio></figure>
+  </div>
+  <p class="small">The chant is the Monk-Bird's VOX: Kyrie, eleison, amen, alleluia, draco, requiem, each word read as
+    Latin is read in church and sung through formants, 4-bit at 6 kHz as the SID's volume register plays it. The demo
+    song is the firmware's own estampie (A01 to A04, played from PLAY): the hurdy-gurdy's drone, the psaltery, the tabor
+    and the nakers, the shawm's tune, the chant and the bells, every player a little off the grid.</p>
+
+  <h2 class="sketch">The sketch</h2>
+  <p>How it was designed: the mood board the firmware was drawn from, playable in this page (its own sketch in
+    WebAudio, not the firmware).</p>
 
   <h2>The Folio</h2>
   <div class="grid two">
@@ -149,23 +223,6 @@ label{font-size:16px}
   <p>One beast per engine. Click a card to hear it. Names come from the creatures the book gathers: the
     monstrous races, the hybrids of the margins, the dragons of the saints' lives.</p>
   <div class="cards" id="cards"></div>
-
-  <h2>The firmware's instruments</h2>
-  <p>These are not the sketch above: each phrase is played by the firmware's own code (its five instruments and its chant, through a
-    real voice, rendered by <code>tools/build/test_mm</code>), up and down a mode, the force changing from note to note.</p>
-  <div class="hear">
-    <figure><figcaption>Shawm</figcaption><audio controls preload="none" src="sounds/shawm.m4a"></audio></figure>
-    <figure><figcaption>Hurdy-gurdy</figcaption><audio controls preload="none" src="sounds/hurdy.m4a"></audio></figure>
-    <figure><figcaption>Psaltery</figcaption><audio controls preload="none" src="sounds/psaltery.m4a"></audio></figure>
-    <figure><figcaption>Bells</figcaption><audio controls preload="none" src="sounds/bells.m4a"></audio></figure>
-    <figure><figcaption>Tabor</figcaption><audio controls preload="none" src="sounds/tabor.m4a"></audio></figure>
-    <figure><figcaption>Chant</figcaption><audio controls preload="none" src="sounds/chant.m4a"></audio></figure>
-    <figure><figcaption>The demo song</figcaption><audio controls preload="none" src="sounds/estampie.m4a"></audio></figure>
-  </div>
-  <p class="small">The chant is the Monk-Bird's VOX: Kyrie, eleison, amen, alleluia, draco, requiem, each word read as
-    Latin is read in church and sung through formants, 4-bit at 6 kHz as the SID's volume register plays it. The demo
-    song is the firmware's own estampie (A01 to A04, played from PLAY): the hurdy-gurdy's drone, the psaltery, the tabor
-    and the nakers, the shawm's tune, the chant and the bells, every player a little off the grid.</p>
 
   <h2>Pose sheets</h2>
   <p>Every beast is drawn as a sheet before it goes into the firmware: at rest, breathing, the anticipation (a pixel

@@ -28,11 +28,11 @@ moves only when its track sounds.
 
 ## Status
 
-**Beta 0.4.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
+**Beta 0.5.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
 own identity (FM-1_941), store and SysEx. The screens are already medieval: the manuscript's pigments, the title folio, THE FOLIO as the edit page and a
 medieval cast. The five instruments are in: a sound's CHIP picks SHAWM, HURDY, PSALTERY, BELLS or TABOR (on an
 instrument the PW knobs are TONE, AIR and BODY), with fourteen factory sounds. The Latin chant sings VOX's
-fifty-four words (Kyrie, Alleluia, Dies irae, Draco ..). Next: the factory patterns and the abbey of effects (see [PLAN.md](PLAN.md), in Portuguese).
+fifty-four words (Kyrie, Alleluia, Dies irae, Draco ..). The demo song is a medieval estampie on them. Next: the abbey of effects (see [PLAN.md](PLAN.md), in Portuguese).
 
 ## Build and test
 

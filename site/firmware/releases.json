@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.4.0",
+  "latest": "0.5.0",
   "releases": [
+    {
+      "version": "0.5.0",
+      "date": "2026-11-29",
+      "channel": "beta",
+      "identity": "FM-1_941000500",
+      "source": "273776aa449c62f70843904921d144e4ef84485b",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **A medieval demo song.** The four built-in patterns are an estampie at 108 BPM in D Dorian, on the medieval instruments: A01 INTRO (the hurdy-gurdy's drone, the psaltery, the bells, the chant: Kyrie .. eleison), A02 ESTAMPIE (+ the tabor and the nakers and the shawm's tune), A03 DUCTIA (the second strain, a roll of ratchets into the last), A04 FULL (everything, Alleluia .. amen).\n- **Players, not a machine**: every part leans a little off the grid (micro-timing), its force moving from note to note, on top of each instrument's own variation.\n- Note: a project you saved keeps its own patterns; the new song is what a fresh unit (or a new project) starts with.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.5.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "b302b8831b93e99a5dfbaea2c7d6387a5f11103d525fcda5b8bf5922c51d1a2b"
+          },
+          "data": {
+            "path": "0.5.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "10c88b05de7c200bed4bb8bf9b97cbf1d401447226c548a43b12e21dbd00cb74",
+            "crc32": 2448385082,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.5.0/mmsounds-xdata2.bin",
+            "bytes": 95604,
+            "sha256": "40100fec8d0e0d720f9faef4a021349b79e2a5a7e9fa134ed795ad494396bef2",
+            "crc32": 3161016812,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.4.0",
       "date": "2026-11-29",

@@ -2,14 +2,12 @@
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
  * distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /* The built-in demo: one song in four patterns (demo.c), made through the editing API so it is what the UI would
- * make. 124 BPM, A minor, two bars a pattern:
+ * make. MM SOUNDS: an estampie at 108 BPM in D Dorian, two bars a pattern, on the medieval instruments:
  *
- *   A01  INTRO   the arp under its filter (its CUTOFF locked a little higher a step), the drone, EVIL .. VILLAIN
- *   A02  GROOVE  + the kick, the hats (a syncopated line into the echo), the bass
- *   A03  BUILD   the arp's CUTOFF and RESO locked higher on every step (the sweep), a noise riser, a snare roll that
- *                doubles and ratchets, a lift in fifths, the kick and the bass gone in bar 2, EVIL stuttering
- *   A04  DROP    all of it, the arp open (its pulse a PAL octave arpeggio), the open hat, VILLAIN on the one, and
- *                the effects: the stab under PAL arpeggios locked a step (a buzzing chord, octave runs, falls)
+ *   A01  INTRO     the hurdy-gurdy's drone, the psaltery sparse, the bells, the chant: KYRIE .. ELEISON
+ *   A02  ESTAMPIE  + the tabor and the nakers, the psaltery full, the shawm's tune (the A strain)
+ *   A03  DUCTIA    the B strain, the chords turned round, a roll of ratchets on the last beat
+ *   A04  FULL      the A strain again with everything, the chant ALLELUIA .. AMEN, the bells' fifth
  *
  * Played as a song: SEQ held + a pattern's key queues it, and it starts when the playing one ends. */
 #pragma once

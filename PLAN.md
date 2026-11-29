@@ -276,3 +276,17 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 - Memória: o cache voltou à região de código em RAM (3,9 KB livres nela); flash livre 8.648 B.
 - Site: o canto na seção "The firmware's instruments", release 0.4.0, emuladores recompilados.
 - Próximo: Fase 6 (padrões de fábrica medievais) e Fase 5 (a abadia de efeitos).
+
+**2026-11-29, Fase 6 (padrões) concluída (versão 0.5.0 beta, `FM-1_941000500`):**
+- **Música de demonstração medieval** em `core/seq/demo.c`: uma estampie a 108 BPM em ré dórico, dois compassos por
+  padrão. A01 INTRO (bordão da sanfona, saltério esparso, sinos, canto KYRIE .. ELEISON), A02 ESTAMPIE (+ tabor e
+  nakers, saltério cheio, a melodia na charamela, parte A), A03 DUCTIA (parte B, acordes invertidos, rufo em ratchets
+  no último tempo), A04 FULL (tudo, ALLELUIA .. AMEN, a quinta dos sinos).
+- **Músicos, não máquina**: cada parte com micro-timing próprio (tabela fixa, nunca igual duas vezes no compasso) e
+  força variando de nota a nota, além da variação de cada instrumento.
+- O tabor é o som da track 1 (os nakers são notas mais agudas com BODY travado); nenhum som do pool é travado
+  (`QD_DEMO_DRUMS` zerado). Mix: sala de pedra em tudo, canto e sinos mais ao fundo. Volume igualado ao da música
+  antiga (pico −8 dBFS, sem clipping, medido no `render_audio`).
+- Testes do `test_app` ajustados ao andamento (108) e ao som da track 1; 117 passando.
+- Site: trecho de 22 s da música (`site/sounds/estampie.m4a`), release 0.5.0, emuladores recompilados.
+- Ainda da base: a maior parte dos sons de fábrica (SID), o SID, e a abadia de efeitos (Fase 5).

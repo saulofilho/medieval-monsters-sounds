@@ -252,7 +252,7 @@ static double vox_energy(int ftype, int freq, int route, int *filt)
     A.ui.voice_mode = QD_VOICE_OFF;                     /* (no welcome over it) */
     qd_ann_stop();
     vox_set(QD_QP_W1, QD_SW_OFF), vox_set(QD_QP_W2, QD_SW_OFF), vox_set(QD_QP_W3, QD_SW_OFF);
-    vox_set(QD_QP_WORD, 1), vox_set(QD_QP_SAY, 0);
+    vox_set(QD_QP_WORD, 1), vox_set(QD_QP_SAY, 0), vox_set(QD_QP_CHIP, 0);   /* (the SID: VOX is its digi) */
     vox_set(QD_QP_FTYPE, ftype), vox_set(QD_QP_FREQ, freq), vox_set(QD_QP_RESO, 0), vox_set(QD_QP_FROUTE, route);
     vox_set(QD_QP_FDEPTH, 64), vox_set(QD_QP_FKTRK, 0);
     run(60, 0);
@@ -391,12 +391,13 @@ static void t_presets(void)
         if (qd_pool_sounding(&A.pool, i))
             v = i;
     memcpy(before, A.model.t[0].patch, sizeof before);
-    qd_app_knob(&A, QD_K_PRESETS, 1);                   /* P1.5t: the library browser, on ZAP (preset 9) .. */
+    qd_app_knob(&A, QD_K_PRESETS, 1);                   /* P1.5t: the library browser (the demo's TABOR is made on
+                                                         * INIT: it opens at the first) .. */
     run(300, 0);                                        /* (no acceleration) */
-    qd_app_knob(&A, QD_K_PRESETS, 2);                   /* .. -> CHIP CHOIR (11), the track plays it */
+    qd_app_knob(&A, QD_K_PRESETS, 2);                   /* .. -> PWM BASS (3), the track plays it */
     run(10, 0);
-    CHECK(A.ui.latch == QD_LATCH_BROWSE && A.model.t[0].preset == 11 &&
-              !strcmp(qd_track_sound_name(&A.model.t[0]), "CHIP CHOIR"),
+    CHECK(A.ui.latch == QD_LATCH_BROWSE && A.model.t[0].preset == 3 &&
+              !strcmp(qd_track_sound_name(&A.model.t[0]), "PWM BASS"),
           "PRESETS: the browser; +2: track 1 plays %d (%s)", A.model.t[0].preset, qd_track_sound_name(&A.model.t[0]));
     CHECK(v >= 0 && !memcmp(A.pool.v[v].q.patch, before, sizeof before), "the sounding voice keeps its patch");
     qd_app_knob(&A, QD_K_PRESETS, 200);                 /* (0.2: the second set after the kit) */
@@ -1114,7 +1115,7 @@ static void t_play(void)
     uint32_t starts;
     int green = 0, k;
     fresh_keys();
-    CHECK(A.seq.cur == 0 && A.bpm == 124 && !A.seq.playing, "power-on: A01 (the intro) at 124 BPM, stopped");
+    CHECK(A.seq.cur == 0 && A.bpm == 108 && !A.seq.playing, "power-on: A01 (the intro) at 108 BPM, stopped");
     tap_button(QD_B_PLAY);
     starts = A.pool.starts;
     for (k = 0; k < 1200; k++) {
@@ -1122,10 +1123,10 @@ static void t_play(void)
         qd_app_leds(&A, &l);
         green += l.play_green != 0;
     }
-    CHECK(A.seq.playing && A.playing && A.pool.starts >= starts + 6 && peak_l > 1000, "PLAY: A01 plays (%u starts)",
+    CHECK(A.seq.playing && A.playing && A.pool.starts >= starts + 2 && peak_l > 1000, "PLAY: A01 plays (%u starts after its first step; the intro is sparse, its drone a held mono note)",
           A.pool.starts - starts);
     CHECK(green > 100 && green < 300, "PLAY's green LED on the beat (%d of 1200 ms)", green);
-    CHECK(app_beats() > 2.3 && app_beats() < 2.7, "the transport moved 2.5 beats in 1.2 s at 124 BPM (%f)", app_beats());
+    CHECK(app_beats() > 1.95 && app_beats() < 2.35, "the transport moved 2.16 beats in 1.2 s at 108 BPM (%f)", app_beats());
     qd_app_key(&A, 9, 1, 100);                          /* a key held across the stop */
     run(5, 0);
     tap_button(QD_B_PLAY);
@@ -1159,12 +1160,12 @@ static void t_patterns(void)
     run(250, 0);
     h1 = frame_hash();
     CHECK(h0 != h1, "the screen's pattern blinks while one is queued");
-    t0 = now;                                           /* the change: 32 sixteenths at 124 BPM = 3871 ms from PLAY
+    t0 = now;                                           /* the change: 32 sixteenths at 108 BPM = 4444 ms from PLAY
                                                          * (P1.3x: released at 20 ms: the transport starts at the next
                                                          * block after the release) */
     while (A.seq.cur == 1 && now < 10000)
         run(1, 0);
-    CHECK(A.seq.cur == 0 && qd_seq_queued(&A.seq) < 0 && now >= 3926 && now <= 3941,
+    CHECK(A.seq.cur == 0 && qd_seq_queued(&A.seq) < 0 && now >= 4499 && now <= 4514,
           "A01 takes over at the end of A02's master length (at %u ms; PLAY released at 60, after the wake's 40)", now);
     (void)t0;
     qd_app_button(&A, QD_B_MIX, 1);                     /* P1.3c: the key held 400 ms: at the next 16th */
@@ -1177,12 +1178,12 @@ static void t_patterns(void)
     qd_app_button(&A, QD_B_MIX, 0);
     CHECK(A.seq.cur == 2 && now - t0 <= 151, "SEQ + white key 3 held 400 ms: A03 within a 16th (%u ms)", now - t0);
     run(200, 0);
-    CHECK(A.bpm == 124, "A03's tempo (%d)", A.bpm);
+    CHECK(A.bpm == 108, "A03's tempo (%d)", A.bpm);
     tap_button(QD_B_PLAY);
     qd_app_button(&A, QD_B_MIX, 1);                 /* stopped: at once */
     tap_key(WK[1]);
     qd_app_button(&A, QD_B_MIX, 0);
-    CHECK(A.seq.cur == 1 && qd_seq_queued(&A.seq) < 0 && A.bpm == 124, "stopped: A02 at once, its tempo");
+    CHECK(A.seq.cur == 1 && qd_seq_queued(&A.seq) < 0 && A.bpm == 108, "stopped: A02 at once, its tempo");
     qd_app_button(&A, QD_B_FUNC, 1);                    /* (2026-10-25: FILL is SHIFT + FX held) */
     qd_app_button(&A, QD_B_TRACKS, 1);
     CHECK(A.seq.fill, "SHIFT + FX held: FILL");

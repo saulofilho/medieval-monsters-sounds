@@ -209,8 +209,8 @@ def build(version, xyz, name, args, stem):
         die(f"{fwsc.name}: identity {product_of(raw)!r}, not {want}")
     if b"FELUCCA-LOADER-1" not in raw:
         die(f"{fwsc.name}: no update loader in it")
-    if f"MEDIEVAL MONSTERS SOUNDS {version}".encode() not in img:
-        die(f"{image.name}: the version string 'MEDIEVAL MONSTERS SOUNDS {version}' is not in the image")
+    if f"MM SOUNDS {version}".encode() not in img:
+        die(f"{image.name}: the version string 'MM SOUNDS {version}' is not in the image")
     blobs = []
     for path, tag in zip(xdata, (STAMP1, STAMP2)):
         blob = path.read_bytes()
@@ -296,7 +296,7 @@ def main():
         raw, blobs, identity = build(v, xyz, name, args, stem)
         built.append((name, label, kind, raw, blobs, identity))
         print(f"  {name}: {len(raw)} B, identity {identity}, data " +
-              ", ".join(f"{len(b)} B (CRC-32 {c:08x})" for b, c in blobs) + f", 'MEDIEVAL MONSTERS SOUNDS {v}' in the image")
+              ", ".join(f"{len(b)} B (CRC-32 {c:08x})" for b, c in blobs) + f", 'MM SOUNDS {v}' in the image")
     if len({b[5] for b in built}) != 1:
         die("the packages' identities differ")
 

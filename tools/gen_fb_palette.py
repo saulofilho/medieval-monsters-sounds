@@ -53,10 +53,19 @@ def ramp_err(top, c):
 # P2.6h: the tops held fixed (the UI's own colours: every one of them is drawn anti-aliased over black, so each must
 # be a ramp's level, not a spare): the warm white K3 (ramp 0: the whites and the neutral greys under it), the cool
 # greys G1 (G2 and G3 are its levels 8 and 4), the tracks' colours, the step views' and the rider's
-FIXED = [(0xf1, 0xf0, 0xea), (0x8d, 0x8d, 0x96), (0x3f, 0x7d, 0xff), (0x1f, 0xd4, 0x7e), (0xff, 0x6a, 0x2c),
-         (0xff, 0x3c, 0xa0), (0xff, 0xd2, 0x3f), (0x96, 0x64, 0xff), (0x28, 0xe1, 0xff), (0xf0, 0x3c, 0xff),
-         (0xff, 0xf0, 0xd2), (0x2f, 0xb4, 0xff), (0xff, 0x3b, 0x4f), (0x63, 0xc4, 0xd6), (0xff, 0x62, 0xd2),
-         (0x5c, 0xf2, 0xc4)]
+import pathlib as _pl                                   # MM SOUNDS: the pigments (tools/mm/pigments.py) are the tops
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent / "mm"))
+from pigments import PIGMENTS as _PIG, PARCHMENT as _PARCH  # noqa: E402
+
+
+def _top(h):                                            # a pigment's ramp: the colour scaled to full, its level near it
+    c = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = max(c)
+    return tuple(min(255, int(x * 255.0 / m + 0.5)) for x in c)
+
+
+_SKIP = {"1E140E", "F7F3E6"}                            # ink: a low level of umber's ramp; lead white: ramp 0
+FIXED = [(0xf7, 0xf3, 0xe6)] + [_top(n) for _, n, _ in _PIG if n not in _SKIP] + [_top(_PARCH)]
 
 
 def fit(cols, ntop=15, iters=8):

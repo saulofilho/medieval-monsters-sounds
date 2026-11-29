@@ -19,17 +19,17 @@ extern "C" {
 #endif
 
 /* ---- the palette: MM SOUNDS's, the C64's sixteen (Colodore; px.h). FIZZ's roles kept (line.html's C): colour means a knob (K1 blue .. K4 orange), red is time, greys are structure */
-#define UI_BG 0x000000u
-#define UI_K1 0x706debu
-#define UI_K2 0xa9ff9fu
-#define UI_K3 0xffffffu
-#define UI_K4 0xc46c71u
-#define UI_KSEL 0xedf171u               /* P1.3c: SELECT's colour where SELECT moves a part of the drawing (NOTE's note 1) */
-#define UI_KALG 0x75cec8u               /* P1.3e: NOTE's note 6 (from the keys; P1.3f: no knob has it) */
-#define UI_RED 0x813338u
-#define UI_G1 0x7b7b7bu
-#define UI_G2 0x4a4a4au
-#define UI_G3 0x2e2c9bu
+#define UI_BG 0x1e140eu
+#define UI_K1 0x7e9bd6u
+#define UI_K2 0x8da845u
+#define UI_K3 0xf7f3e6u
+#define UI_K4 0xc8402au
+#define UI_KSEL 0xe2be4eu               /* P1.3c: SELECT's colour where SELECT moves a part of the drawing (NOTE's note 1) */
+#define UI_KALG 0x9cc5b8u               /* P1.3e: NOTE's note 6 (from the keys; P1.3f: no knob has it) */
+#define UI_RED 0x9e2b3au
+#define UI_G1 0x8a7a62u
+#define UI_G2 0x4a3324u
+#define UI_G3 0x2f4fa2u
 extern const qd_rgb UI_K[4];
 
 /* (FZ_COLD: a screen drawn seldom, optimised for size: qd_config.h) */
@@ -236,9 +236,9 @@ void ui_fx_draw(const ui_fx_t *v);
 /* ---- P1.5a (ui_lib.c, built through ui_layer.c; mockups/fizz-save-pool.html; P1.5u: the name editor is the
  * typewriter's, ui_type.c): THE PROJECT: its number and name, the 64 patterns (bubbles off one when written), the flash
  * and the pool in use; THE PROJECTS: eight tiles. (P1.5t: the sounds page's grid is gone: ui_presets.c) */
-#define UI_LIB_COL 0xedf171u
-#define UI_POOL_COL 0xa9ff9fu
-#define UI_PAD_COL 0x8e3c97u
+#define UI_LIB_COL 0xe2be4eu
+#define UI_POOL_COL 0x8da845u
+#define UI_PAD_COL 0x7a3b5cu
 typedef struct {
     const char *name;
     int used, kind;                     /* (sounds.h QD_SK_*) */
@@ -359,7 +359,7 @@ enum { UI_F_NOTE, UI_F_VEL, UI_F_LEN, UI_F_MICRO, UI_F_RATCH, UI_F_CHNC, UI_F_CO
                                          * TRIG / SLIDE, B10 SOUND, B11 the hold key (ctl.c KEY_MODE, MODE_KEY) */
 extern const char *const UI_FIELD_NAME[UI_NFIELD];   /* "NOTE" .. "FUNC", "SLIDE", "SOUND" */
 extern const qd_rgb UI_MODE_COL[UI_NFIELD];
-#define UI_LOCK_COL 0x8e5029u           /* the padlock's sand (P-LOCK's colour, kept for the locks' icons) */
+#define UI_LOCK_COL 0xc99a3au           /* the padlock's sand (P-LOCK's colour, kept for the locks' icons) */
 
 /* ---- the kit's helpers (line.html's headTrack, lock, knobMark, keyboard's pos) */
 void ui_head_track(const char *left, int n, const char *name, qd_rgb lcol);   /* left; [n] name at the right */
@@ -394,13 +394,13 @@ enum { UI_IC_NONE, UI_IC_CLEAR, UI_IC_COPY, UI_IC_PASTE, UI_IC_UNDO, UI_IC_CUT, 
 int ui_fn_icon(int func);               /* P1.3w: a step function's icon (UI_IC_NONE for none) */
 #define UI_FN_JUMP 7                    /* (pattern.h's QD_FN_JUMP: JUMP n is UI_FN_JUMP + n) */
 #define UI_FN_LEAP 135                  /* (.. QD_FN_LEAP: LEAP n is UI_FN_LEAP + 15 + n, n -15..15) */
-#define UI_TRACK_COL 0x8e3c97u          /* P1.3y: the TRACK colour: a track's default being edited (its drawing and head;
+#define UI_TRACK_COL 0x7a3b5cu          /* P1.3y: the TRACK colour: a track's default being edited (its drawing and head;
                                          * P1.5d: no frame round it any more); no mode uses it */
-#define UI_STEP_FRAME 0x8e3c97u         /* P1.5d (the frames the other way round): the frame round a held step's screen
+#define UI_STEP_FRAME 0x7a3b5cu         /* P1.5d (the frames the other way round): the frame round a held step's screen
                                          * (or the latch's selection's) in the sequencer */
-#define UI_SND_FRAME_TRACK 0x553800u    /* P1.5d: the sound editor's frame, the track's sound (nothing held): dark orange */
-#define UI_MIDI_HEAD 0x8e3c97u          /* FIZZ MIDI (e): the MIDI track editor's MIDI (magenta) */
-#define UI_SND_FRAME_STEP 0x8e5029u     /* .. a step held or selected (its locks): bright orange (UI_K4) */
+#define UI_SND_FRAME_TRACK 0x6b4a2eu    /* P1.5d: the sound editor's frame, the track's sound (nothing held): dark orange */
+#define UI_MIDI_HEAD 0x7a3b5cu          /* FIZZ MIDI (e): the MIDI track editor's MIDI (magenta) */
+#define UI_SND_FRAME_STEP 0xc99a3au     /* .. a step held or selected (its locks): bright orange (UI_K4) */
 extern const qd_rgb UI_LFO_COL[3];      /* P1.5k: LFO 1, 2, 3's colours (their marks, the mapping's takeover) */
 extern const qd_rgb UI_TRACK_PAL[8];    /* P1.3y: each track's colour (its big picture) */
 void ui_icon(int id, float cx, float cy, float s, qd_rgb col);   /* about 12 x 12 px at s 1, centred */
@@ -494,9 +494,9 @@ enum { UI_C_ON = 1, UI_C_LOCK = 2, UI_C_TIE = 4, UI_C_OVR = 8, UI_C_RANGE = 16, 
        UI_C_OWN = 64, UI_C_FUNC = 128 };   /* P1.3q: UI_C_OWN: the step has its own notes (the NOTE override);
                                          * P1.3w: UI_C_FUNC: a step function */
 /* P1.3q: the STEPS cells' kinds: own notes, the track's notes (filled), a ghost (LOCK: an outline) */
-#define UI_STEP_OWN 0xffffffu           /* warm white */
-#define UI_STEP_TRACK 0x75cec8u         /* soft cyan */
-#define UI_STEP_GHOST 0x8e3c97u         /* violet */
+#define UI_STEP_OWN 0xf7f3e6u           /* warm white */
+#define UI_STEP_TRACK 0x9cc5b8u         /* soft cyan */
+#define UI_STEP_GHOST 0x7a3b5cu         /* violet */
 qd_rgb ui_steps_fill(uint8_t cell);     /* a cell's fill: UI_STEP_OWN / UI_STEP_TRACK, QD_NONE (a ghost, off, out of range) */
 qd_rgb ui_steps_ink(uint8_t cell);      /* the notes' colour on that fill (a dark shade of it) */
 void ui_lane_draw(const ui_lane_t *v);

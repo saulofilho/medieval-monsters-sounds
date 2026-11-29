@@ -16,7 +16,7 @@
 //   mountFx({ $, unit(), names() }) -> { show(on) }
 import { notMine } from "./mmkeys.js";
 const W = 384, H = 176, SX = 4, SW = 64, FH = 18, PX = 74, PW = W - PX - 4;
-const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", re: "#9E2B3A", pu: "#7a3b5c", or: "#b86a2e", bl: "#2f4fa2", gn: "#3e8a5e" };
+const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", re: "#9E2B3A", pu: "#7a3b5c", or: "#c99a3a", bl: "#2f4fa2", gn: "#3e8a5e" };
 // the floors (ctl_mix.c QD_FX_KEY: the black keys B1..B9) and each one's colour
 export const FLOORS = ["SENDS", "CHORUS", "ECHO", "ROOM", "CRUSH", "ROBOT", "WARP", "GLITCH", "TV"];
 const FLC = [C.wh, C.lr, C.cy, C.lg, C.lr, C.cy, C.lg, C.ye, C.wh];

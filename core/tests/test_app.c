@@ -1242,12 +1242,12 @@ static int word_px(void)
     static uint16_t lcd[QD_W * QD_H];
     int x, y, n = 0;
     qd_app_frame(&A, lcd);
-    for (y = 122; y < 150; y++)
+    for (y = 104; y < 132; y++)                         /* (SOUNDS's band, its vermilion: ui_idle.c T2_Y at 2x) */
         for (x = 0; x < QD_W; x++) {
             const unsigned px = (unsigned)(lcd[y * QD_W + x] >> 8 | (lcd[y * QD_W + x] & 0xffu) << 8);
             const int r = (int)((px >> 11) & 31u) * 255 / 31, g = (int)((px >> 5) & 63u) * 255 / 63,
                       bl = (int)(px & 31u) * 255 / 31;
-            n += abs(r - 0xc4) + abs(g - 0x6c) + abs(bl - 0x71) < 48;
+            n += abs(r - 0xc8) + abs(g - 0x40) + abs(bl - 0x2a) < 48;
         }
     return n;
 }
@@ -1297,7 +1297,7 @@ static void t_fizz(void)
     run(2900, 0);
     n_fizz = word_px();
     CHECK(n_hold >= 40 && n_gather < n_hold && n_fizz < n_hold, "on the screen: the title whole at the hold (%d px of "
-          "EVIL's light red), only part of it while its letters drop in (%d) and fall away (%d)", n_hold, n_gather,
+          "SOUNDS's vermilion), only part of it while its letters drop in (%d) and fall away (%d)", n_hold, n_gather,
           n_fizz);
     fresh();
     run(3000, 0);

@@ -28,10 +28,10 @@ track dela soa.
 
 ## Situação
 
-**Beta 0.1.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
-(FM-1_941), store e SysEx próprios. Os motores medievais, a arte e as telas estão sendo feitos (ver o
-[PLAN.md](PLAN.md)): hoje o firmware ainda soa e se parece com a groovebox de onde veio, e as palavras faladas ficam em
-silêncio até chegar o canto de formantes.
+**Beta 0.2.0.** O sequenciador, os controles, a plataforma, o instalador e o manager funcionam, com identidade
+(FM-1_941), store e SysEx próprios. As telas já são medievais: os pigmentos do manuscrito, o fólio de título, o FÓLIO como página de edição e um
+elenco medieval. Os motores vêm agora (ver o [PLAN.md](PLAN.md)): hoje o firmware ainda soa como a groovebox de onde
+veio, e as palavras faladas ficam em silêncio até chegar o canto de formantes.
 
 ## Compilar e testar
 

@@ -5,7 +5,7 @@ navy grounds the pages used) mapped to a pigment of the same lightness, so contr
 import re, sys, pathlib
 MAP = {
     "000000": "1E140E", "FFFFFF": "F7F3E6", "813338": "9E2B3A", "75CEC8": "9CC5B8", "8E3C97": "7A3B5C",
-    "56AC4D": "3E8A5E", "2E2C9B": "2F4FA2", "EDF171": "E2BE4E", "8E5029": "B86A2E", "553800": "6B4A2E",
+    "56AC4D": "3E8A5E", "2E2C9B": "2F4FA2", "EDF171": "E2BE4E", "8E5029": "C99A3A", "553800": "6B4A2E",
     "C46C71": "C8402A", "4A4A4A": "4A3324", "7B7B7B": "8A7A62", "A9FF9F": "8DA845", "706DEB": "7E9BD6",
     "B2B2B2": "CDBE98",
     # the pages' dark grounds (navy) become ink and umber

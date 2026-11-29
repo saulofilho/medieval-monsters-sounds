@@ -5,7 +5,7 @@
  * No web fonts, nothing loaded from another site. One theme: the C64 had no light mode. */
 :root {
   --black: #1E140E; --white: #f7f3e6; --red: #9E2B3A; --cyan: #9cc5b8; --purple: #7a3b5c; --green: #3e8a5e;
-  --blue: #2f4fa2; --yellow: #e2be4e; --orange: #b86a2e; --brown: #6B4A2E; --lightred: #c8402a;
+  --blue: #2f4fa2; --yellow: #e2be4e; --orange: #c99a3a; --brown: #6B4A2E; --lightred: #c8402a;
   --darkgrey: #4a3324; --grey: #8a7a62; --lightgreen: #8da845; --lightblue: #7e9bd6; --lightgrey: #cdbe98;
   --px: 4px;                             /* a "pixel" of the page's chrome: borders, gaps, the dotted rules */
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;

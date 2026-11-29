@@ -12,7 +12,7 @@
 //   Keys: R S T the menu (again: its next page); 1 .. 4 a row; LEFT / RIGHT or UP / DOWN turn it (SHIFT: far).
 //   mountMenu({ $, unit(), names() }) -> { show(on), drive() }
 import { notMine } from "./mmkeys.js";
-const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", or: "#b86a2e", pu: "#7a3b5c" };
+const C = { bg: "#000", dim: "#4a3324", line: "#2f4fa2", lb: "#7e9bd6", ye: "#e2be4e", wh: "#fff", cy: "#9cc5b8", lg: "#8da845", lr: "#c8402a", gr: "#8a7a62", or: "#c99a3a", pu: "#7a3b5c" };
 const KC = [C.lr, C.cy, C.lg, C.ye];                         // (the knobs' colours, ui.h UI_K)
 export const MENUS = ["RECORD", "SETTINGS", "TRACK"];
 const KIND = ["BASS", "KEYS", "PLUCK", "PAD", "LEAD", "DRUMS", "FX"];

@@ -61,7 +61,7 @@ the Bluetooth bonding store (0xE5000..0xE6FFF), 0xE0000..0xE4FFF or 0xFC000 and 
 - `site/manager/mmvalues.js`, `mmseqnames.js`: from the core, `make -C tools values seqnames`.
 - `site/firmware/`: the packages the install page offers and `releases.json` (`python firmware/build.py --release
   X.Y.Z`, then the three files and their sha256s).
-- `site/js/pxart.js`: the pixel fonts and sprites; `python3 tools/site/beasts_pxart.py` adds the home page's beasts.
+- `site/js/pxart.js`: the pixel fonts and sprites, the firmware's own (`python3 tools/mm/gen_site_art.py`, after `tools/mm/beasts.py` and `tools/mm/cast.py`).
 - `site/og.png`, `icon.png`, `apple-touch-icon.png`: `.venv/bin/python tools/site/gen_share.py site/index.html site`.
 - `tools/site/retheme.py`: maps the pages' old colours to the manuscript's pigments.
 - `site/fonts/`: IM Fell English and UnifrakturCook (SIL OFL 1.1), served from the site.

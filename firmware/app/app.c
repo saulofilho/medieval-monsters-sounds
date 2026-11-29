@@ -1189,10 +1189,10 @@ FZ_RM_COLD static void fz_rm_screen(void)
 {
     lcd_fill(0, 0, 240, 240, C_BLACK);                      /* (black: the owner, a bright screen beside the computer's distracts) */
     fz_rm_text(34, "REMOTE MODE", 1, 0xFFFFu);
-    fz_rm_text(50, "PLAYING THE FM-1", 0, RGB(0x75, 0xce, 0xc8));
-    fz_rm_text(58, "IN THE BROWSER", 0, RGB(0x75, 0xce, 0xc8));
-    fz_rm_text(82, "THE SCREEN IS", 0, RGB(0xed, 0xf1, 0x71));
-    fz_rm_text(90, "ON THE COMPUTER", 0, RGB(0xed, 0xf1, 0x71));
+    fz_rm_text(50, "PLAYING THE FM-1", 0, RGB(0x9c, 0xc5, 0xb8));
+    fz_rm_text(58, "IN THE BROWSER", 0, RGB(0x9c, 0xc5, 0xb8));
+    fz_rm_text(82, "THE SCREEN IS", 0, RGB(0xe2, 0xbe, 0x4e));
+    fz_rm_text(90, "ON THE COMPUTER", 0, RGB(0xe2, 0xbe, 0x4e));
     lcd_sync();
 }
 FZ_RM_COLD static void fz_rm_look(void)     /* every 10 ms, with the lights: MASTER, the whole panel twice a second, the keepalive */

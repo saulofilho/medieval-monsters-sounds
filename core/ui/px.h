@@ -12,22 +12,22 @@
 #define PX_H 120
 
 /* the C64's colours (Colodore), by name */
-#define PX_BLACK 0x000000u
-#define PX_WHITE 0xffffffu
-#define PX_RED 0x813338u
-#define PX_CYAN 0x75cec8u
-#define PX_PURPLE 0x8e3c97u
-#define PX_GREEN 0x56ac4du
-#define PX_BLUE 0x2e2c9bu
-#define PX_YELLOW 0xedf171u
-#define PX_ORANGE 0x8e5029u
-#define PX_BROWN 0x553800u
-#define PX_LRED 0xc46c71u
-#define PX_DGREY 0x4a4a4au
-#define PX_GREY 0x7b7b7bu
-#define PX_LGREEN 0xa9ff9fu
-#define PX_LBLUE 0x706debu
-#define PX_LGREY 0xb2b2b2u
+#define PX_BLACK 0x1e140eu
+#define PX_WHITE 0xf7f3e6u
+#define PX_RED 0x9e2b3au
+#define PX_CYAN 0x9cc5b8u
+#define PX_PURPLE 0x7a3b5cu
+#define PX_GREEN 0x3e8a5eu
+#define PX_BLUE 0x2f4fa2u
+#define PX_YELLOW 0xe2be4eu
+#define PX_ORANGE 0xc99a3au
+#define PX_BROWN 0x6b4a2eu
+#define PX_LRED 0xc8402au
+#define PX_DGREY 0x4a3324u
+#define PX_GREY 0x8a7a62u
+#define PX_LGREEN 0x8da845u
+#define PX_LBLUE 0x7e9bd6u
+#define PX_LGREY 0xcdbe98u
 extern const qd_rgb PX_C64[16];
 
 enum { PX_FS, PX_FB };                  /* the fonts: S 4 x 6 cells (3 x 5 glyphs), B 8 x 8 (7 x 7, 2-px stems) */

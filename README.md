@@ -28,10 +28,10 @@ moves only when its track sounds.
 
 ## Status
 
-**Beta 0.1.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
-own identity (FM-1_941), store and SysEx. The medieval engines, the art and the screens are being built (see
-[PLAN.md](PLAN.md), in Portuguese): today the firmware still sounds and looks like the groovebox it grew from, and its
-spoken words are silent until the formant chant arrives.
+**Beta 0.2.0.** The sequencer, the controls, the platform, the installer and the manager work, under the firmware's
+own identity (FM-1_941), store and SysEx. The screens are already medieval: the manuscript's pigments, the title folio, THE FOLIO as the edit page and a
+medieval cast. The engines are next (see [PLAN.md](PLAN.md), in Portuguese): today the firmware still sounds like the
+groovebox it grew from, and its spoken words are silent until the formant chant arrives.
 
 ## Build and test
 

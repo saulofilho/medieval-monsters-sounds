@@ -9,7 +9,7 @@
  * (imported), the pool's tray (in the pool; or empty with a +: B10 adds it). Where in the list: a bar at the right.
  * DELETE? / OUT?: the head red, a red X across the card, it shakes; who uses it along the foot. */
 
-const qd_rgb UI_PK_COL[7] = {UI_K1, UI_K3, 0x75cec8u, UI_PAD_COL, UI_K2, UI_K4, 0xc46c71u};
+const qd_rgb UI_PK_COL[7] = {UI_K1, UI_K3, 0x9cc5b8u, UI_PAD_COL, UI_K2, UI_K4, 0xc8402au};
 #define PR_ORANGE UI_K4
 
 static qd_rgb pr_kind_col(int k) { return k >= 0 && k < 7 ? UI_PK_COL[k] : UI_G1; }

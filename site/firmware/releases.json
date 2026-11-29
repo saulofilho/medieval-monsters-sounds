@@ -1,7 +1,44 @@
 {
   "name": "MEDIEVAL MONSTERS SOUNDS",
-  "latest": "0.1.0",
+  "latest": "0.2.0",
   "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-11-29",
+      "channel": "beta",
+      "identity": "FM-1_941000200",
+      "source": "90fbc04d501ce911392b77c526c551ac75c7447a",
+      "fm1base": "934e40d846d84e76e9c428d37b74bccb6192c823",
+      "notes": "- **The screens in the manuscript's pigments**: iron-gall ink for the ground, lead white, vermilion, azurite, shell gold, verdigris and the rest; the 8-bit frame's palette refitted so every pigment shows true.\n- **The title is a folio**: an illuminated initial, MM SOUNDS dropping in and its ink running down the page, the six beasts breathing on the vine (playing, each strikes on its beat).\n- **THE FOLIO** replaces the room: the page is parchment, the steps' notes are leaves on stems, the playhead a red bird, the locked steps little demons, the tracks a gold and azurite bar.\n- **A medieval cast** everywhere else: a little monk, red imps, stone gargoyles, a green man, the abbey's front with a rose window that lights.",
+      "packages": [
+        {
+          "name": "mmsounds",
+          "kind": "ble",
+          "label": "8 voices across both cores, USB and Bluetooth MIDI, USB audio; 4 projects, 128 MY presets",
+          "projects": 4,
+          "presets": 128,
+          "fwsc": {
+            "path": "0.2.0/mmsounds.fwsc",
+            "bytes": 1042154,
+            "sha256": "b285c74a598ae1fe00e710789c9bea659d0f42ec74fcdb3d6736ec4f4aa9f159"
+          },
+          "data": {
+            "path": "0.2.0/mmsounds-xdata.bin",
+            "bytes": 51288,
+            "sha256": "7c194eeb56ce7c2ea9412c64ca1747592178b6b31988ce16d823228bc99acd8a",
+            "crc32": 2398169438,
+            "at": 946176
+          },
+          "data2": {
+            "path": "0.2.0/mmsounds-xdata2.bin",
+            "bytes": 95604,
+            "sha256": "be5dea3247c89c0f62c0e8884af763b6489fe32063ba3146a4dcae6c11ec85e8",
+            "crc32": 846455563,
+            "at": 618496
+          }
+        }
+      ]
+    },
     {
       "version": "0.1.0",
       "date": "2026-11-28",

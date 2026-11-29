@@ -219,3 +219,22 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
   da unidade virtual com a assinatura nova.
 - Próximo: Fase 2 (a arte no firmware: paleta de pigmentos, sprites das feras, o FÓLIO no lugar da ROOM, a ABADIA no
   lugar da torre, título).
+
+**2026-11-29, Fase 2 concluída (versão 0.2.0 beta, `FM-1_941000200`):**
+- **Paleta de pigmentos** no firmware (`tools/mm/pigments.py`, a lista única): cada uma das 16 cores da base virou um
+  pigmento de luminosidade parecida, então todas as telas mantêm o contraste. Fundo de tinta ferrogálica, branco de
+  chumbo, vermelhão, azurita, ouro, verdete etc. A paleta de 8 bits do quadro foi reajustada com rampas presas nos
+  pigmentos (`tools/gen_fb_palette.py`): cada pigmento a menos de 6 passos RGB.
+- **Feras no firmware**: `tools/mm/beasts.py` leva as seis feras (e o demônio e o passarinho) do `site/index.html`
+  para `art-mm/sprites.txt`, com o quadro de golpe de cada uma. A arte fica num lugar só.
+- **Tela de título**: fólio de pergaminho com capitular iluminada, MM SOUNDS caindo letra a letra e a tinta escorrendo
+  quando o título some, as seis feras respirando na vinha (tocando, cada uma golpeia na sua vez), rubrica rolando.
+- **THE FOLIO** no lugar da ROOM: página de pergaminho, vinha no lugar do piso, notas como folhas em hastes, o
+  passarinho como playhead, demônios nos passos com lock, a barra de ouro e azurita no lugar do elevador.
+- **Elenco medieval** com os mesmos tamanhos (`tools/mm/cast.py`, os nomes antigos ficam no código): o agente virou um
+  monge, os robôs diabinhos vermelhos, as sentinelas gárgulas de pedra, o vilão um homem verde, pisos de pedra,
+  elevador de madeira, terminal um atril, e a máquina do vilão a fachada de uma abadia com rosácea que acende.
+- Site: TRY e manager com o firmware novo, release 0.2.0 no instalador, `pxart.js` gerado da arte do firmware.
+- Falta para a Fase 5 (a abadia de efeitos): renomear os efeitos (CHOIR, CRYPT, NAVE, MOTH, BRAZEN HEAD, WYRM,
+  PALIMPSEST, CANDLE) e redesenhar as salas da torre; a tela SENDS ainda tem dois retângulos escuros da arte antiga.
+- Próximo: Fase 3, os motores (SHAWM, HURDY, PSALTERY, BELLS, TABOR/NAKERS) no lugar do SID.

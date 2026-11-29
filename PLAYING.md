@@ -1,7 +1,7 @@
-# Playing FIZZ (P1.5x)
+# Playing MEDIEVAL MONSTERS SOUNDS
 
-The prototype runs in the FM1VST Standalone on the Mac. Turn on **Remote FM-1** there; the FM-1 is the panel and the
-sound comes from the Mac. Printed names are in brackets.
+How to play MEDIEVAL MONSTERS SOUNDS on the M-VAVE FM-1, organised by "how do I ...". It runs on the unit (install it
+from the site's INSTALL page) and in the browser (the site's TRY page). Printed names are in brackets.
 
 **The screens show state, not instructions** (P1.3v): the value you are changing, the mode, the track or pattern, the
 scale; everything else is drawing, colour and the LEDs. The gestures are in this guide, not on the screen.
@@ -38,59 +38,99 @@ pool's) as a library to load back later.
 sixteenth of the range a click, so one fast turn sweeps it all. Values with few steps (a list of 24 or fewer: a
 type, a mode, a scale) never speed up, and **SHIFT + a knob** is always the finest step.
 
-## The mission: MM SOUNDS's own screens (2026-11-13)
+## The manuscript: MEDIEVAL MONSTERS SOUNDS's own screens
 
-MM SOUNDS keeps FIZZ's controls exactly. What changes is what the screen shows while you use them: the villain's
-tower, with the game's cast doing the sequencer's work.
+MEDIEVAL MONSTERS SOUNDS keeps FIZZ's controls exactly. What changes is what you see and hear while you use them: an
+illuminated book whose margins are full of monsters, its instruments and its chant.
 
-**The room (the Home view, EDIT, with nothing held).** The page you edit is a room, drawn over the page's row of
-steps, so everything in it stands over its own step:
+**The title (the idle screen).** A folio of parchment: an illuminated M, MM SOUNDS dropping in letter by letter and
+its ink running down the page when it goes, the six beasts breathing on the vine at the foot. Playing, each beast
+strikes on its beat, one after another. Any key wakes it.
 
-- **A note is a platform**: as high as its pitch, as long as its gate. Yellow: the step has its own notes. Cyan: the
-  track's notes. A step with a sound lock takes its sound's colour (a drum kit is a room of colours). White while it
-  sounds. A chord's other notes are thin lines under it. A step with a chance or a condition is a crumbling (dotted)
-  platform; a ratchet hangs its hits under it.
-- **The agent is the playhead.** He lands on each note as it sounds, runs along its gate and somersaults the gaps,
-  higher the longer they are. He leaves by the floor at the page's end. Stopped, he waits by the lift. When the
-  pattern plays another page he is not in this room: "PAGE n" says where he is.
-- **A robot guards a step with locks** on the sound (a patrol robot), and a trigless LOCK step is a sentry on its
-  skirt. It fires as its step plays, and the agent caught on that step flashes to the bone. Robots do not stand for
-  mix locks (level, pan, sends).
-- **The floor** runs under the page's start..end; outside it there is a pit.
-- **The lift at the left is the tracks**: a floor a track, the car at the selected one. A track's number flashes green
-  when it plays and is red when it is not heard (muted, or another soloed). A track that is not heard has its lights
-  out and its robots asleep.
+**THE FOLIO (the Home view, EDIT, with nothing held).** The page you edit is the foot of a folio (its bas-de-page),
+drawn over the page's row of steps, so everything in it stands over its own step:
+
+- **A note is a leaf on its stem**: as high as its pitch, as long as its gate. Gold: the step has its own notes.
+  Verdigris: the track's notes. A step with a sound lock takes its sound's colour. Vermilion while it sounds. A
+  chord's other notes are small leaves on the stem. A step with a chance or a condition is faded ink (dotted); a
+  ratchet hangs its buds under it.
+- **The little red bird is the playhead.** It lands on each note as it sounds, hops along its gate and over the gaps,
+  and flies off at the page's end. When the pattern plays another page it is not on this one: "PAGE n" says where.
+- **A demon sits under a step with locks** on the sound (a trigless LOCK step too, turned away). It spits fire up to
+  the note as its step plays, and the bird caught on that step flashes. Demons do not stand for mix locks.
+- **The vine** runs under the page's start..end; outside it, bare parchment.
+- **The gold and azurite bar at the left is the tracks**: a floor a track, the cap at the selected one. A track's
+  number flashes green when it plays and is red when it is not heard. A track that is not heard has its ink faded and
+  its demons asleep.
 - The head names the mode (B1..B10) as the lanes do, with the mode's default at the right. **Hold a step, turn a
-  default, hold a mode key or select with the latch and the mode's own picture is back**, exactly as before: the
-  room is only what EDIT shows at rest.
+  default, hold a mode key or select with the latch and the mode's own picture is back**: the folio is only what EDIT
+  shows at rest.
 
-**The FX tower (FX tapped).** The effects are floors, B1 SENDS at the top and B9 TV at the bottom. SENDS is the
-the villain's machine (a SID chip's brain in a jar on its computer), the track's four sends on its parts and no
-words: ROOM (KNOB 1) the spark between its pylons, CHORUS (KNOB 2) the left monitor's wave, ECHO (KNOB 3) the right
-monitor's hit and its repeats, DRY (KNOB 4) the spark under its feet; turn a knob and a small plate by its part
-names the send and its value for a moment; a send locked on a step has a small mark by its part. The shaft at the left has a window a floor, lit when that effect is heard (a send up, a room's MIX over
-0), and the agent's car at the floor you are on. A black key, FX again or SELECT rides the lift: the car moves, the
-next room slides in, and the lift calls the floor. The rooms: CHORUS the agent and his two doubles, ECHO the bouncing
-orb (a bounce a repeat), ROOM the agent calling out in a room as big as SIZE, CRUSH the press, ROBOT the sentry
-speaking, WARP the teleporter, GLITCH the picture breaking, TV the telly.
+**THE ABBEY (FX tapped).** The effects are the abbey's rooms, B1 SENDS at the top and B9 CANDLE at the bottom: SENDS
+(the abbey's front, its rose window lighting with the track's notes), CHOIR (the chorus: the monk and his two
+doubles), CRYPT (the echo: the bouncing orb, a bounce a repeat), NAVE (the reverb: the monk calling out in a nave as
+big as SIZE), MOTH (the crush: the press), BRAZEN (the ring modulator: the stone gargoyle speaking), WYRM (the warp:
+the teleporter), PALIMPSEST (the glitch: the page scraped and written again) and CANDLE (a candle in a stone niche:
+lit while its send is up, TONE its flame's colour, HUM how it gutters, DRIVE how tall it burns). On SENDS the track's
+four sends sit on the front's parts: NAVE (KNOB 1), CHOIR (KNOB 2), CRYPT (KNOB 3), DRY (KNOB 4); turn a knob and a
+small plate names the send and its value. The bar at the left has a window a room, lit when that effect is heard. A
+black key, FX again or SELECT moves you between the rooms: the next room slides in.
 
 **The scenes.** A confirmation still takes the screen for a second with its word, and the cast plays what it means:
-something cleared, the robot's bolt and a heap of ash; CLEAR? armed, the sentry takes aim; no room / full / no undo,
-the sentry refuses; copied or stored, the agent searches a cabinet and takes the document; pasted, recalled or
-doubled, he puts it down; anything else, the villain says it at his desk.
+something cleared, the imp's fire and a heap of ash; CLEAR? armed, the gargoyle takes aim; no room / full / no undo,
+the gargoyle refuses; copied or stored, the monk searches a chest and takes the page; pasted, recalled or doubled, he
+puts it down; anything else, the green man says it.
 
-**The voice.** The villain speaks, with SAM (the same Software Automatic Mouth the VOX engine's SAY uses): his
-welcome at the first key, a remark at each scene ("DESTROYED", "STOP. THIEF", the sentry's "ACCESS DENIED" and "ARE
-YOU SURE"), a plain confirmation read out, and the lift's floors. A bolt, the search's beeps and the refusal's buzz
-sound under them. They go into the mix before the master rooms, so CRUSH, ROBOT and TV get him too. A track's own
-SAY word always comes first: if SAM must render one, his line is cut. **HOME held, page 2, KNOB 3 VOICE** turns the
-lines and the effects off, or keeps them for when nothing plays (saved with the settings): **STOPPED** (the
-default: he speaks only while the pattern is stopped, and PLAY cuts him off), **ALWAYS** or **OFF**; **KNOB 4 VOICE
-LEVEL** sets how loud, 0 to 100 %.
+**The voice.** The remarks over the mix (the welcome, the scenes' words, the rooms' names) are silent in this
+version: the chant sings the tracks' words only. **HOME held, page 2, KNOB 3 VOICE** and **KNOB 4 VOICE LEVEL** are
+kept for when they come back.
 
-**The mix's three pages (ENV; ENV again or SELECT for the next).** FADERS: KNOB 1..4 LEVEL, PAN, ECHO, ROOM.
-SENDS: CHORUS, ECHO, ROOM and the track's DRY. **FX MIX**: the selected track's sends into the five rooms, as five
-lifts: KNOB 1 CRUSH, KNOB 2 ROBOT, KNOB 3 WARP, KNOB 4 GLITCH, PRESETS TV (the track's number is top right; ALGORITHM
+## The instruments (a sound's CHIP)
+
+A sound's **CHIP** (the sound editor's VOICE page) picks what plays it: **6581** and **8580** are the SID, as in the
+base; the others are the medieval instruments, played in the SID's place with the rest of the sound unchanged (the
+envelope, velocity, the LFOs and the modulation, CRUSH, LEVEL, the sends):
+
+| CHIP | the instrument | TONE (PW 1) | AIR (PW 2) | BODY (PW 3) |
+| --- | --- | --- | --- | --- |
+| SHAWM | a double reed: a scoop up into each note, a vibrato that comes in late | the reed's edge | the breath | the vibrato |
+| HURDY | the hurdy-gurdy: the wheel, a drone an octave down, the dog buzzing on the stroke | brightness | the rosin and the dog | the drone's level |
+| PSALTERY | plucked strings | where it is plucked (near the end: brighter) | the pick's click | how long it rings |
+| BELLS | bells, their partials out of tune with one another as bells are | the upper partials | the strike | how long they ring |
+| TABOR | the drum and its snare string; higher notes are the nakers | the head | the snare string | the drum's depth |
+
+On an instrument the sound editor names PW 1, 2, 3 **TONE, AIR, BODY**. The attack, decay, sustain and release are
+the SID's times; a struck instrument (psaltery, bells, tabor) rings by itself, its RELEASE how fast a lifted key
+damps it. **Every note is a little different**, as a player's: its tuning, its loudness, its attack and its timbre move
+a little, and **a harder note is brighter**, not only louder.
+
+The factory sounds that use them: SHAWM, BOMBARDE, HURDY-GURDY, HURDY DRONE, PSALTERY, HARP, BELLS, CHIME, CARILLON,
+TABOR, NAKERS, FRAME DRUM, REED DRONE and SNARE TABOR.
+
+## The chant (VOX)
+
+A sound with its oscillators off and a **WORD** sings it: a man's chant through formants, the vowels held long, a
+vibrato that comes in late. The words are Latin, read as they are read in church (c before e and i as "ch", g before
+them soft, qu as "kw", ae and oe as e, the h silent), fifty-four of them in six banks: **MASS** (KYRIE, ELEISON,
+CHRISTE, GLORIA, SANCTUS, BENEDICTUS, AGNUS DEI, CREDO, AMEN), **HOURS** (ALLELUIA, HOSANNA, DOMINE, DEUS, PATER,
+AVE, MARIA, LAUDATE, OREMUS), **HELL** (DIES IRAE, MORS, INFERNUM, DIABOLUS, IGNIS, TENEBRAE, LACRIMOSA, REQUIEM,
+MISERERE), **BEASTS** (DRACO, LEO, BASILISCUS, GRYPHUS, SIRENA, CENTAURUS, UNICORNIS, SERPENS, PHOENIX), **SAINTS**
+(SANCTE, MICHAEL, GEORGIUS, PETRUS, PAULUS, IOHANNES, MARTINUS, BENEDICTE, SPIRITUS) and **COUNT** (UNUS .. NOVEM).
+**SAY** (a number) sings a random word instead, read the same way. **SPEED** (larger: slower), **PITCH**, **THROAT**
+and **MOUTH** shape the voice; the word is sung an octave under **ROOT** and follows the notes you play from there. A
+word can be locked on a step (WORD), so one track sings a whole line. On the FM-1 a word is at most a second long:
+a long one is sung faster to fit.
+
+## The demo song
+
+A fresh unit (or a new project) starts with an estampie at 108 BPM in D Dorian, two bars a pattern: **A01 INTRO** (the
+hurdy-gurdy's drone, the psaltery, the bells, the chant: KYRIE .. ELEISON), **A02 ESTAMPIE** (+ the tabor and the
+nakers, the shawm's tune), **A03 DUCTIA** (the second strain, a roll into the last beat), **A04 FULL** (everything,
+ALLELUIA .. AMEN). Hold SEQ and press a pattern's key to queue it: it starts when the playing one ends.
+
+**The mix's three pages (ENV; ENV again or SELECT for the next).** FADERS: KNOB 1..4 LEVEL, PAN, CRYPT, NAVE.
+SENDS: CHOIR, CRYPT, NAVE and the track's DRY. **FX MIX**: the selected track's sends into the five rooms, as five
+bars: KNOB 1 MOTH, KNOB 2 BRAZEN, KNOB 3 WYRM, KNOB 4 PALIMPSEST, PRESETS CANDLE (the track's number is top right; ALGORITHM
 or FX held + ALGORITHM changes the track). The same page is the effects' second page: **FX twice (or B1 twice)**, so
 SENDS and FX MIX together are every effect's amount for the track. On a room's own page KNOB 4 is the same send.
 
@@ -100,14 +140,15 @@ side by side, not one after the other. A room's bus is mono.
 
 **They lock on a step, as the other sends do.** Hold a step (or select steps with ALGORITHM or the latch) on FX MIX
 or on a room's page and turn the send: that step's note goes through the room by that much, whatever the track's own
-send is, and the rest of the track is untouched. The locked value is a filled chip under its lift while the step is
-held; with nothing held, a send that some step locks is outlined. In the room view a step with such a lock has a
-robot under it. F2 + the knob, or the step's CLR, takes a lock off as for any other.
+send is, and the rest of the track is untouched. The locked value is a filled chip under its bar while the step is
+held; with nothing held, a send that some step locks is outlined. On the folio a step with such a lock has a
+demon under it. F2 + the knob, or the step's CLR, takes a lock off as for any other.
 
 **The word through the filter.** On the sound editor's FILTER page, ROUTE (KNOB 3) says what goes into the SID's
 filter: oscillators 1, 2, 3 and **V, the word**. With V and a mode on, VOX's speech (a stored word or a SAY word) is
 filtered with everything else, so CUTOFF, RESO, the filter envelope and an LFO on the cutoff shape it. Without V the
-word is the volume register's digi, after the filter, as on the C64. A new sound has V; a sound saved before keeps the
+word is the volume register's digi, after the filter. (The chant plays through the SID's volume register: a sound
+that sings keeps its CHIP on 6581 or 8580.) A new sound has V; a sound saved before keeps the
 route it had. **PRESETS is the filter's mode** (the pink P in the head): OFF, LOWPASS, BANDPASS, HIGHPASS, NOTCH,
 LP+BP, BP+HP, ALL; hold B4 for the eight as a menu on B1..B8.
 
@@ -617,17 +658,17 @@ Undo and redo of everything (P1.5c):
 - **Tap ENV**: the mixer, six faders, each with its pan dial on top, a level meter beside it, its number (a muted
   track crossed, a soloed one yellow), its delay and reverb sends as two little bars under it. **PRESETS** chooses
   the track and **ALGORITHM** the step, as on the Home views (fully left: none; a knob turned with a step chosen locks
-  it on that step); the track's parts take the knobs' colours: **KNOB 1 LEVEL, KNOB 2 PAN, KNOB 3 DELAY, KNOB 4
-  REVERB**.
+  it on that step); the track's parts take the knobs' colours: **KNOB 1 LEVEL, KNOB 2 PAN, KNOB 3 CRYPT, KNOB 4
+  NAVE**.
 - **Black keys, on both pages**: **tap B1..B6** to select the track, **hold** one to mute / unmute it (at the hold),
   **double-tap** to solo it; **a track key held + B11** clears every mute and solo (2026-11-10: B11 alone is the
   hold key, as everywhere; SEL + B11 still clears them). The keys' lights: playing, dim muted, blinking soloed. **SELECT** turns the page (faders / sends).
-- **ENV again**: the **sends**, every track's chorus, delay and reverb as three bars; **KNOB 1 CHORUS, KNOB 2 DELAY,
-  KNOB 3 REVERB**. ENV again goes back to the faders. **HOME** closes it (0.9.6: F1 no longer does: F1 / F2 + W copy
+- **ENV again**: the **sends**, every track's chorus, delay and reverb as three bars; **KNOB 1 CHOIR, KNOB 2 CRYPT,
+  KNOB 3 NAVE**. ENV again goes back to the faders. **HOME** closes it (0.9.6: F1 no longer does: F1 / F2 + W copy
   and move steps here, see copy and paste).
 - Mute and solo also stay on **SEL held** (it works over the mixer too).
-- **Locks on a step** (0.9.1): **hold a W** (or have the latch's selection) and turn a knob: LEVEL, PAN, DELAY, REVERB
-  (and CHORUS on the sends' page) become **locks of that step** (its voices play them; the track's values stay). The
+- **Locks on a step** (0.9.1): **hold a W** (or have the latch's selection) and turn a knob: LEVEL, PAN, CRYPT, NAVE
+  (and CHOIR on the sends' page) become **locks of that step** (its voices play them; the track's values stay). The
   screen gets the step's magenta frame, the locked values as chips in the head and the faders at the step's values;
   let go and the chips are outlined (some step locks it). **F2 + the knob** clears the lock. A W tapped here does
   nothing (no trig).
@@ -644,10 +685,10 @@ Undo and redo of everything (P1.5c):
 ## How do I change the effects? (FX tapped)
 
 - **Tap FX**: the effects, ChoralRoot's (global: no sound or pattern changes them). It opens on **SENDS**.
-  **FX again** (or SELECT) for the next page; **B1 SENDS, B2 CHORUS, B3 DELAY, B4 REVERB, B5 MASTER, B6 ROUTING** (2026-10-26: SENDS' order)
+  **FX again** (or SELECT) for the next page; **B1 SENDS, B2 CHOIR, B3 CRYPT, B4 NAVE, B5 MASTER, B6 ROUTING** (2026-10-26: SENDS' order)
   (a key again: the effect's second page). **HOME** closes it (0.9.6: F1 no longer does).
 - **SENDS** (2026-10-26; it was the OVERVIEW): the current track (its number top right; **SHIFT + SELECT** or **FX
-  held + ALGORITHM** changes it) with its **CHORUS, DELAY and REVERB sends as three bars**, their values under them;
+  held + ALGORITHM** changes it) with its **CHOIR, CRYPT and NAVE sends as three bars**, their values under them;
   **KNOB 1..3** turn them. Along the foot the page's steps, as the EDIT home's row, and **the white keys are the
   steps** (the LEDs too): hold one and KNOB 1..3 lock that send on it (the bar framed, the value a chip); the latch's
   selection the same. **A B11 click** (2026-11-10; it was REC) turns the white keys into the keys (the row shows the
@@ -656,7 +697,7 @@ Undo and redo of everything (P1.5c):
 - On **every other effects page** (and the mixer) the white keys are the steps too, lit as in the step view, so a send
   lock is never blind.
 - **ROUTING** (2026-10-26, as ChoralRoot 0.27's): the signal flow as boxes on a wire. **KNOB 1 MODE**: **PARALLEL**
-  (where every unit starts, the sound as it always was: the tracks' sends fan into CHORUS, DELAY and REVERB side by
+  (where every unit starts, the sound as it always was: the tracks' sends fan into CHOIR, CRYPT and NAVE side by
   side, their returns sum, the FILTER after) or **CHAIN** (one path, the OEM way: IN, then the four blocks in the order
   on the screen, numbered, OUT; **each track's sends are its wet / dry at each effect**: at 0 the track passes that
   effect by, at 100 all of it goes through, 50 half and half, and what passes every effect by is heard dry; the FILTER
@@ -664,7 +705,7 @@ Undo and redo of everything (P1.5c):
   (SENDS' KNOB 4, ROUTING's ALGORITHM or KNOB 2): 100 % the dry alone, 0 % the effects alone, the middle both full
   in PARALLEL (as always) and half and half in CHAIN; the green wire under the chain shows it. **Hold a block's own
   page key**
-  (B2 CHORUS, B3 DELAY, B4 REVERB, B5 FILTER): its box lifts, with white arrows where it can still go; **turn KNOB 1**
+  (B2 CHOIR, B3 CRYPT, B4 NAVE, B5 FILTER): its box lifts, with white arrows where it can still go; **turn KNOB 1**
   a click a place, the others slide over; let go and it lands (a tap of the key still opens that page). In PARALLEL
   only the FILTER moves, before the buses (KNOB 1 anticlockwise: the dry and the sends are filtered before the
   effects, so a high cut keeps the fizz out of the reverb) or after them; an effect held there lifts but stays. The
@@ -672,12 +713,12 @@ Undo and redo of everything (P1.5c):
 
   | page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
   | --- | --- | --- | --- | --- |
-  | SENDS | CHORUS send | DELAY send | REVERB send | DRY (the track's dry / wet) |
-  | CHORUS | RATE (Hz) | DEPTH | WIDTH | SEND |
-  | DELAY | TIME (ms, or the note value when synced) | SPREAD (R's time against L's; synced: 1:1 3:4 2:3 1:2) | FEEDBACK | SEND |
-  | DELAY 2 | SYNC (FREE / TEMPO) | MODE (STEREO / PING-PONG) | TONE | WOW |
-  | REVERB | SIZE | DAMP | DECAY (s, INF) | SEND |
-  | REVERB 2 | PRE-DELAY | MOD | LOW CUT | WIDTH |
+  | SENDS | CHOIR send | CRYPT send | NAVE send | DRY (the track's dry / wet) |
+  | CHOIR | RATE (Hz) | DEPTH | WIDTH | SEND |
+  | CRYPT | TIME (ms, or the note value when synced) | SPREAD (R's time against L's; synced: 1:1 3:4 2:3 1:2) | FEEDBACK | SEND |
+  | CRYPT 2 | SYNC (FREE / TEMPO) | MODE (STEREO / PING-PONG) | TONE | WOW |
+  | NAVE | SIZE | DAMP | DECAY (s, INF) | SEND |
+  | NAVE 2 | PRE-DELAY | MOD | LOW CUT | WIDTH |
   | MASTER | LOW CUT (OFF ..) | HIGH CUT (.. OFF) | SLOPE (6 / 12 dB) | FILTER ON / OFF |
   | ROUTING | MODE (PARALLEL / CHAIN); a block held: its place | DRY (the track's; ALGORITHM too) | | |
 
@@ -887,8 +928,8 @@ Three things, one job each:
     (KICK, SNARE, CLAP, GHOST, HAT, OPEN HAT), then the second set (0.2), in the kinds' order: nine basses (BUNKER
     BASS .. FIFTH DRIVE), eleven leads (HERO LEAD .. DUET ARP), eleven keys and plucks (CLAVI PULSE .. DOM7 STAB),
     eight pads (PWM STRINGS .. MAJ7 DREAM), ten drums made to be played at C4 (SQUARE KICK .. BLIP), eleven effects
-    (LASER GUN .. LIFT DOWN) and twelve VOX sounds (EVIL .. DENIED). The kinds' filters (B2..B8) find them; the VOX
-    sounds are under FX. Thirteen use the ARP waves (the LFOs, below): MAJOR 50HZ, MINOR 50HZ, FIFTH DRIVE, OCTAVE RUN,
+    (LASER GUN .. LIFT DOWN), the VOX sounds and the medieval instruments (SHAWM .. SNARE TABOR: The instruments,
+    above). The kinds' filters (B2..B8) find them. Thirteen use the ARP waves (the LFOs, below): MAJOR 50HZ, MINOR 50HZ, FIFTH DRIVE, OCTAVE RUN,
     DUET ARP, OCT LADDER, MIN7 CASCADE, DOM7 STAB, SUS SHIMMER, MAJ7 DREAM, DIM PANIC, LIFT UP and LIFT DOWN;
   - **MY PRESETS**, the ones you saved or imported, up to 256.
   - Every preset carries **tags**, one or several of BASS, KEYS, PLUCK, PAD, LEAD, DRUMS, FX (P1.5v). A saved or
@@ -1250,7 +1291,7 @@ SELECT turns the pages (the dots at the top):
 - Page 2, **HOME**: **KNOB 1 HOME VIEW** chooses the Home view (STEPS, EDIT, GEEK OUT; the three drawn small, the
   chosen one lit; 2026-11-13: the PIANO ROLL is SEQ's page, a saved PIANO ROLL comes back as EDIT), **KNOB 2 LOCK** on / off: locked, HOME clicks no longer cycle the views,
   HOME always brings you back to that view (a padlock under it). Saved with the other settings. **KNOB 3 VOICE**
-  (MM SOUNDS): when the villain and the lift speak, STOPPED (only while nothing plays), ALWAYS or OFF; **KNOB 4 VOICE
+  (MM SOUNDS): when the voice speaks (silent in this version), STOPPED (only while nothing plays), ALWAYS or OFF; **KNOB 4 VOICE
   LEVEL** how loud.
 - Page 3: **KNOB 1 USB HOST** on / off (the USB mark, struck through when OFF), and its state
   (KNOB 2's row, shown only): OFF, WAITING (no device yet), CONNECTED, or NOT MIDI (a device that is not USB-MIDI, or

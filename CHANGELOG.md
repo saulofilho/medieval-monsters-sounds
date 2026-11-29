@@ -1,0 +1,48 @@
+# Changelog
+
+What each release of MEDIEVAL MONSTERS SOUNDS changed, for the people who play it. `firmware/release.py` moves
+the Unreleased section under the new version.
+
+## Unreleased
+
+## 0.6.0 (2026-11-29)
+
+- **The abbey of effects.** The eight effects are the abbey's rooms, on the unit, its labels and the manager: CHOIR (the chorus), CRYPT (the echo), NAVE (the reverb), MOTH (the crush), BRAZEN (the ring), WYRM (the warp), PALIMPSEST (the glitch) and CANDLE (the old TV). The sends and the FX MIX follow.
+- **CANDLE's room is a candle in a stone niche**: lit while its send is up, TONE its flame's colour, HUM how it gutters, DRIVE how tall it burns.
+- SENDS shows the abbey's front clean.
+
+## 0.5.0 (2026-11-29)
+
+- **A medieval demo song.** The four built-in patterns are an estampie at 108 BPM in D Dorian, on the medieval instruments: A01 INTRO (the hurdy-gurdy's drone, the psaltery, the bells, the chant: Kyrie .. eleison), A02 ESTAMPIE (+ the tabor and the nakers and the shawm's tune), A03 DUCTIA (the second strain, a roll of ratchets into the last), A04 FULL (everything, Alleluia .. amen).
+- **Players, not a machine**: every part leans a little off the grid (micro-timing), its force moving from note to note, on top of each instrument's own variation.
+- Note: a project you saved keeps its own patterns; the new song is what a fresh unit (or a new project) starts with.
+
+## 0.4.0 (2026-11-29)
+
+- **The chant.** VOX sings again, its own voice now: a man's chant through formants, with a vibrato that comes in late and long held vowels, read as Latin is read in church (c before e and i soft, qu as kw, ae as e, the h silent). SPEED, PITCH, THROAT and MOUTH shape the voice; the word follows ROOT.
+- **Fifty-four Latin words** in six banks: MASS (Kyrie, eleison, Gloria, Sanctus, Agnus Dei, Amen ..), HOURS (Alleluia, Hosanna, Ave Maria ..), HELL (Dies irae, Requiem, Miserere ..), BEASTS (Draco, Basiliscus, Gryphus, Phoenix ..), SAINTS and COUNT (unus .. novem). SAY's random words are sung the same way.
+- The spoken remarks over the mix stay silent.
+
+## 0.3.0 (2026-11-29)
+
+- **The medieval instruments.** A sound's CHIP now picks one of five instruments besides the SID: SHAWM (a double reed with a scoop into the note), HURDY (the wheel, a drone and the dog's buzz), PSALTERY (plucked strings), BELLS and TABOR (with its snare string). On an instrument the PW knobs are TONE, AIR and BODY.
+- **Played, not machined**: every note is a little different in tuning, loudness, attack and timbre, and a harder note is brighter, not only louder.
+- **Fourteen factory sounds** use them: SHAWM, BOMBARDE, HURDY-GURDY, HURDY DRONE, PSALTERY, HARP, BELLS, CHIME, CARILLON, TABOR, NAKERS, FRAME DRUM, REED DRONE, SNARE TABOR (in place of the spy sounds and the silent words).
+- An instrument costs about half a SID voice.
+
+## 0.2.0 (2026-11-29)
+
+- **The screens in the manuscript's pigments**: iron-gall ink for the ground, lead white, vermilion, azurite, shell gold, verdigris and the rest; the 8-bit frame's palette refitted so every pigment shows true.
+- **The title is a folio**: an illuminated initial, MM SOUNDS dropping in and its ink running down the page, the six beasts breathing on the vine (playing, each strikes on its beat).
+- **THE FOLIO** replaces the room: the page is parchment, the steps' notes are leaves on stems, the playhead a red bird, the locked steps little demons, the tracks a gold and azurite bar.
+- **A medieval cast** everywhere else: a little monk, red imps, stone gargoyles, a green man, the abbey's front with a rose window that lights.
+
+## 0.1.0 (2026-11-28)
+
+- **Its own identity.** MEDIEVAL MONSTERS SOUNDS answers as FM-1_941, keeps its projects and presets under its own store magic (MMB2) and speaks its own SysEx (7D 4D 4D): the manager on this site talks to it.
+- **The old speech engine is out** (it had no licence). The VOX words and the spoken messages are silent until the formant chant arrives; everything else plays as before.
+- **Room for the medieval engines**: 19 KB of flash, 17 KB of RAM code and 16 KB of pool now free.
+
+## 0.0.1 (2026-11-28)
+
+- **The first build.** The sequencer, the controls and the platform, with their own identity (FM-1_941) and store. The medieval engines and art are not in yet: it still sounds like the groovebox it is built on. For trying the install and the manager.

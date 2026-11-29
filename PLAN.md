@@ -303,3 +303,16 @@ README (EN e PT), LICENSING e BUILDING reescritos. 117 testes passando, firmware
 - O guia `PLAYING.md` ainda usa os nomes antigos dos efeitos e dos personagens: revisar na Fase 7.
 - Próximo: Fase 7 (site e guia em inglês, testes no FM-1, release 1.0 e envio ao Hub) e trocar os sons SID de fábrica
   que sobraram.
+
+**2026-11-29, Fase 7 (parte no computador):**
+- O guia `PLAYING.md` agora é o do MEDIEVAL MONSTERS SOUNDS: as telas (o título, o FÓLIO, a ABADIA, as cenas com o
+  elenco medieval), novas seções sobre os instrumentos (CHIP, TONE/AIR/BODY), o canto (as 54 palavras, a leitura em
+  latim) e a música de demonstração; os efeitos com os nomes novos em todo o guia.
+- **Release assinada para o Hub**: `release.yml`, `firmware/hub_build.sh` e `firmware/release.py` da base de volta,
+  com os nomes, a identidade `FM-1_941` e as URLs daqui, sem a parte do RemoteFM1. `CHANGELOG.md` com as versões até
+  aqui. Conferido: `hub_build.sh --check` bate com o `site/firmware/0.6.0` e `release.py --notes` imprime as notas.
+- **Cuidado anotado** em `docs/RELEASE.md`: o Mac não gera os mesmos bytes que o GitHub (Raqm do Homebrew), então os
+  arquivos da release vêm do artefato do próprio workflow.
+- `docs/TEST-1.0.md` (o que testar no FM-1) e `docs/HUB-SUBMIT.md` (o formulário do Hub, em rascunho).
+- **Falta, com você e o aparelho:** a lista do `docs/TEST-1.0.md`; depois a release 1.0 pelo `docs/RELEASE.md` e o
+  envio ao Hub. Também ficam para depois: trocar os sons SID de fábrica que sobraram e tirar o SID.

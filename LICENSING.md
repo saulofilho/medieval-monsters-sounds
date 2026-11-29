@@ -22,7 +22,8 @@ adds or changes is MPL-2.0 too.
 | `firmware/fm1-base` (submodule): the FM-1 port, the installer's library and `felucca-bsp` | fm1-base (Charles Vestal); felucca-bsp and the update protocol and loader (Leo Kuroshita, Hügelton Instruments) | MPL-2.0, each file's header kept |
 | `site/` (the manager, the try page's restyle, the site's scripts and styles), from the same author's web tools | Michael P Jones (Quixotic7); changes by saulofilho | MPL-2.0 |
 | `site/install/` (`index.html`, `install.js`, `notes.js`, `fm1lib.js`): the install page | fm1-base's web installer (Charles Vestal; Leo Kuroshita, Hügelton Instruments), changes by Michael P Jones and saulofilho | MPL-2.0, each file's header kept |
-| `site/index.html` (the home page and mood board), `tools/site/`, `PLAN.md`, `README.md`, `README.pt.md` | saulofilho | MPL-2.0 |
+| `firmware/release.py`, `firmware/hub_build.sh`, `firmware/tools/sync_installer.py`, `.github/workflows/release.yml`: the release tools | Michael P Jones (Quixotic7); changes by saulofilho | MPL-2.0 |
+| `site/index.html` (the home page and mood board), `tools/site/`, `PLAN.md`, `README.md`, `README.pt.md`, `CHANGELOG.md`, `docs/TEST-1.0.md`, `docs/RELEASE.md`, `docs/HUB-SUBMIT.md` | saulofilho | MPL-2.0 |
 | `site/fonts/`: IM Fell English (Igino Marini) and UnifrakturCook (j. 'mach' wust) | SIL OFL 1.1 | served from the site |
 
 Felucca (Leo Kuroshita, Hügelton Instruments) is where ChoralRoot began; FIZZ rewrote that code clean-room, and no

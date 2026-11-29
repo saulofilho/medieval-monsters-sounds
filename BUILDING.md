@@ -69,3 +69,11 @@ the Bluetooth bonding store (0xE5000..0xE6FFF), 0xE0000..0xE4FFF or 0xFC000 and 
 - `site/og.png`, `icon.png`, `apple-touch-icon.png`: `.venv/bin/python tools/site/gen_share.py site/index.html site`.
 - `tools/site/retheme.py`: maps the pages' old colours to the manuscript's pigments.
 - `site/fonts/`: IM Fell English and UnifrakturCook (SIL OFL 1.1), served from the site.
+
+## Releases
+
+A tag `vX.Y.Z` makes a signed GitHub release (`.github/workflows/release.yml`: The Firmware Hub's shared workflow
+`zvenson/fm1-build@v1` rebuilds with `firmware/hub_build.sh`, checks the bytes against `site/firmware/X.Y.Z/`, signs and
+publishes). The files a release commits must come from GitHub's own build, not the Mac's: the steps are in
+`docs/RELEASE.md` (in Portuguese). `firmware/release.py X.Y.Z` makes a local, unsigned beta for the site;
+`python3 firmware/release.py --notes X.Y.Z` prints a version's notes from `CHANGELOG.md`.

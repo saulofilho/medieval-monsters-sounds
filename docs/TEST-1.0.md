@@ -52,4 +52,5 @@ Versão testada: ______ · data: ______ · o que ficou faltando: ______
   - núcleo 1: ~1,5 ms de vozes por meio-ciclo (~25 %); 2,5 vozes em média (1,9 no núcleo 1, 0,6 no 0);
   - **nenhum estouro** (`over_halves=0`, `sheds=0`, `xruns=0`).
   - Não ficou confirmado que o padrão tocado era a A04 (a mais cheia): a média de vozes é a mesma da A01.
-- Falta: o V15 e outro firmware, a A04 confirmada, ouvir os instrumentos e o canto, as telas, salvar.
+- Ouvido no aparelho: o autor disse que soa bem ("Sounds good"), sem detalhar item por item.
+- Falta: instalar a partir do V15 e de outro firmware, voltar ao V15, a A04 confirmada, as telas, salvar.

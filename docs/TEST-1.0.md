@@ -9,10 +9,10 @@ onde outros firmwares guardam projetos, presets e samples).
 
 ## Instalar e sair
 
-- [ ] Instalar a versão mais nova pela página INSTALL do site, **a partir do V15 oficial** da M-VAVE.
-- [ ] Instalar **a partir de outro firmware da comunidade** (qual: ______).
-- [ ] O FM-1 responde `FM-1_941XXYYZZ` (a página INSTALL mostra a identidade em "CHECK MY FM-1").
-- [ ] **Voltar ao V15** pela mesma página, com o `FM-1.fwsc` da M-VAVE. Depois, instalar o MM SOUNDS de novo.
+- [x] Instalar **a partir do V15 oficial** da M-VAVE (0.6.0, com `fm1_install.py`, o mesmo processo da página INSTALL).
+- [x] Instalar **a partir de outro firmware da comunidade** (qual: BAILE 0.3, `FM-1_808130`).
+- [x] O FM-1 responde `FM-1_941XXYYZZ` (`FM-1_941000600`).
+- [x] **Voltar ao V15** com o `FM-1.fwsc` da M-VAVE; depois, instalar o MM SOUNDS de novo.
 - [ ] Desligar o cabo no meio de uma instalação, religar e apertar Install de novo: ela continua.
 
 ## Som e CPU
@@ -53,4 +53,7 @@ Versão testada: ______ · data: ______ · o que ficou faltando: ______
   - **nenhum estouro** (`over_halves=0`, `sheds=0`, `xruns=0`).
   - Não ficou confirmado que o padrão tocado era a A04 (a mais cheia): a média de vozes é a mesma da A01.
 - Ouvido no aparelho: o autor disse que soa bem ("Sounds good"), sem detalhar item por item.
-- Falta: instalar a partir do V15 e de outro firmware, voltar ao V15, a A04 confirmada, as telas, salvar.
+- **Saída e volta, com `fm1_install.py`**: do MM SOUNDS 0.6.0 para o **V15 oficial** (`FM-1_015.fwsc`, sha256
+  `db1642b2b6fa5c2c..`): o FM-1 respondeu `FM-1_015`; do V15 para o MM SOUNDS 0.6.0 de novo: respondeu
+  `FM-1_941000600`. Antes, a primeira instalação foi a partir de outro firmware da comunidade (o BAILE, `FM-1_808130`).
+- Falta: a A04 confirmada, as telas, salvar e recarregar, o cabo cortado no meio de uma instalação.

@@ -200,27 +200,100 @@ static void t_keys(void)
 static void t_say(void)
 {
     int16_t p[QD_QUAD_NP];
-    char w[16], w2[16];
-    const uint8_t *d;
-    uint32_t n = 1;
+    char w[16];
+    const uint8_t *d, *d2;
+    uint32_t n = 0, n2 = 0;
+    uint8_t first[64];
     int i, spoke = 0;
     fresh_keys();
     A.model.t[0].patch[QD_QP_SAY] = 7;
     qd_proj_pat(&A.proj, A.seq.cur)->snd[0].patch[QD_QP_SAY] = 7;
-    CHECK(qd_say_text(7, w) && qd_say_text(7, w2) && !strcmp(w, w2), "SAY 7 is the same word every time (\"%s\")", w);
-    run(40, 0);
+    qd_say_text(7, w);
+    run(40, 0);                                         /* (the free time's look: the chant renders it) */
     memcpy(p, A.model.t[0].patch, sizeof p);
     d = qd_say_get(qd_say_key(p), &n);
-    CHECK(qd_say_key(p) && !d && !n, "no speech engine yet: the word has its key, and no samples");
+    CHECK(d && n > 600 && n <= QD_VOX_FS * QD_SAY_TENTHS / 10, "SAY: the chant sang track 1's random word \"%s\" (%u "
+          "samples at %u Hz)", w, n, QD_VOX_FS);
+    memcpy(first, d ? d : first, sizeof first);
     qd_app_key(&A, 7, 1, 100);
     run(30, 0);
     for (i = 0; i < A.pool.nvoice; i++)
-        spoke |= qd_pool_sounding(&A.pool, i) && A.pool.v[i].q.vox.on;
+        spoke |= qd_pool_sounding(&A.pool, i) && A.pool.v[i].q.vox.on && A.pool.v[i].q.vox.src == d &&
+                 A.pool.v[i].q.vox.len == n;
     qd_app_key(&A, 7, 0, 0);
     run(10, 0);
-    CHECK(!spoke, "a note on a SAY track plays silence, safely");
-    CHECK(!qd_ann_say("SAVING", QD_ANN_VILLAIN, 100) && !qd_ann_busy(), "THE VOICE is silent");
-    printf("  say: \"%s\", silent until the formant chant\n", w);
+    CHECK(spoke, "a note on track 1: its voice speaks those samples");
+    qd_say_reset();                                     /* rendered again: the same */
+    qd_say_want(p);
+    d2 = qd_say_get(qd_say_key(p), &n2);
+    CHECK(d2 && n2 == n && !memcmp(d2, first, sizeof first), "the chant sings the same word the same every time");
+    p[QD_QP_SPIT] = 100, p[QD_QP_SSPD] = 110;          /* another voice: a word of its own, longer (slower) */
+    qd_say_want(p);
+    d2 = qd_say_get(qd_say_key(p), &n2);
+    CHECK(d2 && n2 > n, "another voice (PITCH 100, SPEED 110): its own render, longer (%u > %u samples)", n2, n);
+    printf("  say: the chant sings \"%s\" live, %u samples; slower, %u\n", w, n, n2);
+}
+
+/* MM SOUNDS: the word through the filter (FILTER's ROUTE with V, a mode on: the chip's EXT IN): as loud as the volume
+ * register's digi with the filter open, quieter with it closed; without V it is the digi again, the filter passed by */
+static void vox_set(int id, int v)
+{
+    A.model.t[0].patch[id] = (int16_t)v;
+    qd_proj_pat(&A.proj, A.seq.cur)->snd[0].patch[id] = (int16_t)v;
+}
+static double vox_hf;                                   /* (the last run's treble: the energy of its sample-to-sample steps) */
+static double vox_energy(int ftype, int freq, int route, int *filt)
+{
+    double e = 0., hf = 0.;
+    int32_t prev = 0;
+    uint32_t ms;
+    int k, i;
+    fresh_keys();
+    A.ui.voice_mode = QD_VOICE_OFF;                     /* (no welcome over it) */
+    qd_ann_stop();
+    vox_set(QD_QP_W1, QD_SW_OFF), vox_set(QD_QP_W2, QD_SW_OFF), vox_set(QD_QP_W3, QD_SW_OFF);
+    vox_set(QD_QP_WORD, 1), vox_set(QD_QP_SAY, 0);
+    vox_set(QD_QP_FTYPE, ftype), vox_set(QD_QP_FREQ, freq), vox_set(QD_QP_RESO, 0), vox_set(QD_QP_FROUTE, route);
+    vox_set(QD_QP_FDEPTH, 64), vox_set(QD_QP_FKTRK, 0);
+    run(60, 0);
+    qd_app_key(&A, 7, 1, 100);
+    *filt = 0;
+    for (ms = 0; ms < 400; ms++) {
+        qd_app_tick(&A, ++now);
+        while (frames_done + 128u <= (uint64_t)now * QD_FS / 1000u) {
+            qd_app_audio(&A, last, 128);
+            frames_done += 128u;
+            for (k = 0; k < 256; k += 2) {
+                e += (double)last[k] * (double)last[k];
+                hf += (double)(last[k] - prev) * (double)(last[k] - prev);
+                prev = last[k];
+            }
+        }
+        for (i = 0; i < A.pool.nvoice; i++)
+            *filt |= qd_pool_sounding(&A.pool, i) && A.pool.v[i].q.vox.on && A.pool.v[i].q.vox.filt;
+    }
+    qd_app_key(&A, 7, 0, 0);
+    run(60, 0);
+    vox_hf = sqrt(hf);
+    return sqrt(e);
+}
+static void t_vox_filter(void)
+{
+    int f0, f1, f2, f3;
+    double dry, open, shut, by, hf_dry, hf_open, hf_shut, hf_by;
+    dry = vox_energy(QD_QF_OFF, 1000, 15, &f0), hf_dry = vox_hf;
+    open = vox_energy(QD_QF_LP, 2047, 15, &f1), hf_open = vox_hf;
+    shut = vox_energy(QD_QF_LP, 40, 15, &f2), hf_shut = vox_hf;
+    by = vox_energy(QD_QF_LP, 40, 7, &f3), hf_by = vox_hf;
+    CHECK(dry > 1000. && !f0, "VOX, the filter off: the word is the volume register's digi (energy %.0f)", dry);
+    CHECK(f1 && open > dry * 0.4 && open < dry * 2.5, "ROUTE with V, LOWPASS wide open: through the filter, about as "
+          "loud (%.0f against %.0f)", open, dry);
+    CHECK(f2 && hf_shut < hf_open * 0.4 && hf_shut < hf_dry * 0.4, "the cutoff down: the word's treble goes (%.0f "
+          "against %.0f open, %.0f the digi)", hf_shut, hf_open, hf_dry);
+    CHECK(!f3 && by > dry * 0.85 && by < dry * 1.15 && hf_by > hf_dry * 0.85, "ROUTE without V: the digi again, past "
+          "the filter (%.0f against %.0f)", by, dry);
+    printf("  vox filter: digi %.0f (treble %.0f), lowpass open %.0f (%.0f), shut %.0f (%.0f), bypassed %.0f (%.0f)\n",
+           dry, hf_dry, open, hf_open, shut, hf_shut, by, hf_by);
 }
 
 /* MM SOUNDS: a track's send into a room (CRUSH here) is that track's alone: another track's send changes nothing of
@@ -1602,6 +1675,7 @@ int main(void)
     qd_text_stats_reset();                              /* P1.3v: the clarity guard (checked at the end) */
     t_keys();
     t_say();
+    t_vox_filter();
     t_rooms();
     t_room_locks();
     t_presets();

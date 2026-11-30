@@ -175,13 +175,11 @@ body.app { background: var(--lightblue); }
 /* the boot, the title, HELP: over everything */
 .overlay { position: fixed; inset: 0; z-index: 20; display: flex; padding: clamp(6px, 1.6vw, 24px); }
 .overlay[hidden] { display: none; }
-.boot { background: repeating-linear-gradient(180deg, #7e9bd6 0 14px, #e2be4e 14px 20px, #2f4fa2 20px 31px, #c8402a 31px 36px, #9cc5b8 36px 47px, #7e9bd6 47px 59px, #3e8a5e 59px 63px, #7a3b5c 63px 72px); background-size: 100% 72px; animation: raster 0.35s steps(6) infinite; }
-@keyframes raster { to { background-position: 0 72px; } }
-@media (prefers-reduced-motion: reduce) { .boot { animation: none; } }
-.bootscr { flex: 1; background: var(--blue); padding: clamp(16px, 4vw, 48px); font: clamp(12px, 1.6vw, 18px)/2 var(--mono); color: #c9d3ee; overflow: hidden; }
-.bootscr p { margin: 0; max-width: none; white-space: pre-wrap; }
-.bootscr .cur { display: inline-block; width: 0.7em; height: 1em; background: #c9d3ee; vertical-align: -2px; animation: blink 1s steps(2) infinite; }
-.titlescr { background: var(--lightblue); }
+.boot { background: #4a3324; align-items: center; justify-content: center; cursor: pointer; }
+.bootpage { display: block; image-rendering: pixelated; }
+.titlescr { background: #4a3324; }
+.titlescr .scr { background: #e9dfc4; }
+.titlescr .press { background: transparent; border-color: #9e2b3a; box-shadow: 4px 4px 0 #cdbe98; }
 .titlescr .scr { align-items: center; justify-content: center; gap: calc(var(--px) * 4); text-align: center; overflow: hidden; }
 .titlescr .press { animation: blink 1.2s steps(2) infinite; }
 .helpscr .scr { padding: calc(var(--px) * 5); overflow: auto; }
@@ -690,15 +688,15 @@ button.sqsl.on { color: var(--yellow); border-color: var(--yellow); }
 </div>
 
 <div id="boot" class="overlay boot" hidden aria-hidden="true">
-  <div class="bootscr"><div id="boot-lines"></div></div>
+  <canvas id="boot-page" class="bootpage" width="160" height="100"></canvas>
 </div>
 <div id="title" class="overlay titlescr" hidden>
   <div class="scr">
     <px-sprite name="BEAST_WYRM" scale="6"></px-sprite>
     <div><px-text font="big" scale="6" color="lightred" shadow="red">MM</px-text></div>
-    <div><px-text font="big" scale="6" color="white" shadow="darkgrey">SOUNDS</px-text></div>
-    <px-text font="small" scale="3" color="cyan">THE MANAGER</px-text>
-    <button id="title-go" class="key plain press" type="button"><px-text font="big" scale="2" color="yellow">PRESS SPACE</px-text></button>
+    <div><px-text font="big" scale="6" color="black" shadow="lightgrey">SOUNDS</px-text></div>
+    <px-text font="small" scale="3" color="blue">THE MANAGER</px-text>
+    <button id="title-go" class="key plain press" type="button"><px-text font="big" scale="2" color="lightred">PRESS SPACE</px-text></button>
   </div>
 </div>
 <div id="help" class="overlay helpscr" hidden role="dialog" aria-modal="true" aria-labelledby="help-h">

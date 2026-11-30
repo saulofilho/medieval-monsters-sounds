@@ -18,7 +18,7 @@ The first full release: the medieval groovebox, tested on an FM-1.
 - **The manuscript on the screen**: the pigments of an illuminated book, the title folio, THE FOLIO as the edit page
   (leaves, a red bird, demons on locked steps), a medieval cast, THE ABBEY of effects (CHOIR, CRYPT, NAVE, MOTH, BRAZEN,
   WYRM, PALIMPSEST, CANDLE).
-- **Its own identity** (FM-1_941), store and SysEx; the site's TRY, INSTALL and MANAGER pages (TRY and INSTALL dressed as a folio: parchment, black-letter headings, the beasts on the vine), and the guide.
+- **Its own identity** (FM-1_941), store and SysEx; the site's TRY, INSTALL and MANAGER pages (TRY and INSTALL dressed as a folio: parchment, black-letter headings, the beasts on the vine; the manager opens on a page being illuminated: the initial in gold and azurite, the pen writing the title, the beasts coming onto the vine), and the guide.
 - Tested on a real FM-1: installed from the official V15 and from another firmware, left to V15 and back; the demo
   song plays with no audio overruns (the main core about 57 % busy, the second about 25 %).
 - Known: the spoken remarks over the mix are silent; many factory sounds are still the SID's.

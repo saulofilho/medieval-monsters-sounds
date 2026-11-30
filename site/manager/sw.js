@@ -6,7 +6,7 @@
 // network comes first (what is served now is what runs, and is kept); the kept copy answers only when the network does
 // not. FILES is everything the page loads: tools/mm/manager_test.mjs holds it against the folder, so a new module
 // that is not listed fails there.
-const CACHE = "mmsounds-manager-2";
+const CACHE = "mmsounds-manager-3";
 const FILES = [
   "./", "index.html", "mmboot.js", "mmcabinet.js", "mmdesk.js", "mmedit.js", "mmfiles.js", "mmfx.js", "mmhelp.js", "mmhome.js", "mmkeys.js",
   "mmlibrary.js", "mmlink.js", "mmlive.js", "mmmenu.js", "mmmfx.js", "mmmix.js", "mmpanel.js", "mmpat.js", "mmpics.js", "mmpool.js", "mmproject.js",

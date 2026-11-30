@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * MM SOUNDS's site: the folio look of the pages around the tools (install/, try/), the home page's own: parchment,
+ * iron-gall ink, vermilion capitals, a gold and azurite bar as the firmware draws the tracks, the beasts on the vine.
+ * IM Fell English for the text, UnifrakturCook for the headings (fonts/fonts.css, served from the site). */
+:root {
+  --parch: #E9DFC4; --parch2: #CDBE98; --ink: #2B1D14; --black: #1E140E; --sepia: #6B4A2E; --umber: #4A3324;
+  --verm: #C8402A; --madder: #9E2B3A; --azure: #2F4FA2; --azure2: #7E9BD6; --verd: #3E8A5E; --sap: #8DA845;
+  --ochre: #C99A3A; --gold: #E2BE4E; --white: #F7F3E6;
+  --serif: "IM Fell English", Georgia, serif; --black-letter: "UnifrakturCook", "IM Fell English", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--parch); }
+body.folio {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 18px/1.5 var(--serif);
+  background: var(--parch);
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(107,74,46,.14), transparent 55%);
+  background-attachment: fixed;
+}
+.folio main, .folio .folio-head, .folio .folio-foot { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.folio a { color: var(--verm); text-underline-offset: 3px; }
+.folio a:hover { color: var(--madder); }
+.folio :focus-visible { outline: 3px solid var(--azure); outline-offset: 2px; }
+.folio p, .folio ul { max-width: 70ch; }
+.folio strong { color: var(--black); }
+.folio code { font: .85em var(--mono); background: rgba(247,243,230,.7); padding: 0 .25em; border-radius: 3px; }
+.folio li::marker { color: var(--verm); }
+
+/* the head: the pages, the beasts on the vine, the gold and azurite bar */
+.folio-head { padding-top: 28px !important; }
+.topnav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 17px; }
+.topnav a { color: var(--ink) !important; text-decoration: none; border-bottom: 2px solid transparent; }
+.topnav a:hover, .topnav a[aria-current] { border-color: var(--verm); }
+.topnav .home { font-family: var(--black-letter); font-size: 22px; margin-right: 8px; line-height: 1; }
+.topnav .home b { color: var(--verm); font-weight: 700; }
+.vine { display: block; width: min(480px, 100%); height: auto; image-rendering: pixelated; margin: 0 0 4px; }
+.folio h1 { font: 700 clamp(38px, 7vw, 64px)/1.05 var(--black-letter); margin: 0 0 6px; color: var(--ink); }
+.folio h1 .cap { color: var(--verm); }
+.gilt { height: 8px; border: 0; margin: 0 0 22px;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 24px, var(--azure) 24px 48px);
+  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.folio h2 { font: 700 30px/1.2 var(--black-letter); color: var(--ink); margin: 40px 0 10px;
+  border-bottom: 2px solid var(--verm); padding-bottom: 4px; }
+.folio h2::before { content: "¶ "; color: var(--azure); }
+.lede { font-size: 20px; }
+
+/* a box: a leaf pasted in; .lit the one that matters now, .bad a warning in madder */
+.box { background: rgba(247,243,230,.65); border: 1px solid var(--parch2); border-left: 4px solid var(--sepia);
+  border-radius: 6px; padding: 12px 16px; margin: 0 0 14px; }
+.box.lit { border-left-color: var(--verm); }
+.box.good { border-left-color: var(--verd); }
+.box.bad { border: 2px solid var(--madder); }
+.box > :last-child { margin-bottom: 0; }
+.box summary { cursor: pointer; color: var(--sepia); }
+
+/* a button: a card stamped on the page */
+.keys { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
+.key { font: 700 20px/1 var(--serif); letter-spacing: .02em; cursor: pointer; display: inline-flex; align-items: center;
+  gap: 8px; padding: 12px 20px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white);
+  color: var(--ink); box-shadow: 3px 3px 0 var(--sepia); }
+.key:hover { border-color: var(--verm); box-shadow: 3px 3px 0 var(--verm); }
+.key:active { transform: translate(3px, 3px); box-shadow: none; }
+.key.go { background: var(--verd); color: var(--white); }
+.key.go:hover { background: #347652; }
+.key.warn { background: var(--madder); color: var(--white); }
+.key.warn:hover { background: #86222f; }
+.key[disabled] { background: var(--parch2); color: var(--sepia); border-color: var(--sepia); box-shadow: none;
+  cursor: not-allowed; opacity: .75; }
+.key .initial { font-family: var(--black-letter); font-size: 26px; }
+
+/* the line that says what is happening, and the progress: gold filling an azurite rule */
+.status { min-height: 1.5em; color: var(--sepia); margin: 10px 0 0; }
+.status.ok { color: var(--verd); font-weight: 700; }
+.status.err { color: var(--madder); font-weight: 700; }
+.status.busy { color: var(--ink); }
+.status.busy::after { content: " ❧"; color: var(--verm); animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .status.busy::after { animation: none; } }
+#alert:empty { display: none; }
+.bar { height: 14px; max-width: 440px; border: 2px solid var(--ink); border-radius: 3px; background: var(--white); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 12px, var(--ochre) 12px 14px); }
+
+.folio select, .folio input[type="file"] { font: 16px var(--serif); color: var(--ink); background: var(--white);
+  border: 2px solid var(--ink); border-radius: 4px; padding: 4px 8px; max-width: 100%; }
+.folio label { font-weight: 700; }
+.dim { color: var(--sepia); }
+.hide { display: none !important; }
+#notes h3, #notes h4 { font: 700 20px var(--serif); margin: 10px 0 4px; }
+
+.folio-foot { margin-top: 48px !important; font-size: 15px; color: var(--sepia); }
+.folio-foot p { border-top: 1px solid var(--parch2); padding-top: 12px; }
+
+@media (max-width: 640px) {
+  body.folio { font-size: 17px; }
+  .folio h2 { font-size: 26px; }
+  .key { font-size: 18px; padding: 11px 16px; }
+}

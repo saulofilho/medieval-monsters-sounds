@@ -8,34 +8,33 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../icon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="description" content="Install the MM SOUNDS firmware on an M-VAVE FM-1 from the browser, over USB.">
-<link rel="stylesheet" href="../css/mm.css">
-<script type="module" src="../js/px.js"></script>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../css/folio.css">
 <script type="module" src="./install.js"></script>
 </head>
-<body>
-<div class="screen">
-  <header class="head">
-    <a href="../" aria-label="MM SOUNDS, home"><px-text font="big" scale="3" color="lightred" shadow="red">MM</px-text> <px-text font="big" scale="3" color="white" shadow="darkgrey">SOUNDS</px-text></a>
-    <span class="where"><px-text font="small" scale="3" color="lightblue">INSTALL</px-text></span>
-    <nav class="nav" aria-label="Pages">
-      <a href="../"><px-text font="small" scale="2" color="white">HOME</px-text></a>
-      <a href="../try/"><px-text font="small" scale="2" color="white">TRY</px-text></a>
-      <a href="./" aria-current="page"><px-text font="small" scale="2" color="white">INSTALL</px-text></a>
-      <a href="../manager/"><px-text font="small" scale="2" color="white">MANAGER</px-text></a>
-      <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md"><px-text font="small" scale="2" color="white">GUIDE</px-text></a>
-      <a href="https://github.com/saulofilho/medieval-monsters-sounds"><px-text font="small" scale="2" color="white">SOURCE</px-text></a>
-    </nav>
-  </header>
-  <hr class="rule">
+<body class="folio">
+<header class="folio-head">
+  <nav class="topnav" aria-label="Pages">
+    <a class="home" href="../" aria-label="Medieval Monsters Sounds, home"><b>M</b>M <b>S</b>ounds</a>
+    <a href="../">Home</a>
+    <a href="../try/">Try</a>
+    <a href="./" aria-current="page">Install</a>
+    <a href="../manager/">Manager</a>
+    <a href="https://github.com/saulofilho/medieval-monsters-sounds/blob/main/PLAYING.md">Guide</a>
+    <a href="https://github.com/saulofilho/medieval-monsters-sounds">Source</a>
+  </nav>
+  <img class="vine" src="../img/vine.png" width="240" height="46" alt="">
+  <h1><span class="cap">I</span>lluminate your <span class="cap">F</span>M-1</h1>
+  <hr class="gilt">
+</header>
 
-  <main>
-    <h1><px-text font="big" scale="3" color="yellow">ILLUMINATE YOUR FM-1</px-text></h1>
-    <p style="margin-top:16px">This page puts MM SOUNDS on an M-VAVE FM-1 over its USB cable. It needs <strong>Chrome or Edge on a computer</strong> (Web MIDI); nothing is installed on the computer.</p>
+<main>
+    <p class="lede">This page puts MM SOUNDS on an M-VAVE FM-1 over its USB cable. It needs <strong>Chrome or Edge on a computer</strong> (Web MIDI); nothing is installed on the computer.</p>
     <div id="nomidi" class="box bad" hidden>
       <p><strong>This browser cannot talk to the FM-1.</strong> It has no Web MIDI. Open this page in Chrome or Edge on a computer.</p>
     </div>
 
-    <h2><px-text font="big" scale="2" color="lightblue">1 BEFORE YOU START</px-text></h2>
+    <h2>Before you start</h2>
     <div class="box">
       <ul>
         <li><strong>Back up first.</strong> MM SOUNDS keeps part of itself in the flash at 0x97000 to 0xAEFFF, where other firmwares keep projects, presets or samples. Installing it <strong>overwrites that data</strong>. Save it with the firmware you have now before you go on.</li>
@@ -45,41 +44,39 @@
       </ul>
     </div>
 
-    <h2><px-text font="big" scale="2" color="lightblue">2 THE FIRMWARE</px-text></h2>
+    <h2>The firmware</h2>
     <div class="box lit">
       <p><label for="version">Version</label> <select id="version" disabled><option>loading</option></select> <span id="pkginfo" class="dim"></span></p>
       <div id="notes"></div>
     </div>
 
-    <h2><px-text font="big" scale="2" color="lightblue">3 INSTALL</px-text></h2>
+    <h2>Install</h2>
     <div class="box lit">
       <div class="keys">
-        <button id="go" class="key go" type="button" disabled><px-sprite name="ICON_DISK" scale="2"></px-sprite><px-text font="big" scale="2" color="white">INSTALL</px-text></button>
-        <button id="check" class="key plain" type="button"><px-text font="big" scale="2" color="white">CHECK MY FM-1</px-text></button>
+        <button id="go" class="key go" type="button" disabled><span><span class="initial">I</span>nstall</span></button>
+        <button id="check" class="key plain" type="button">Check my FM-1</button>
       </div>
       <div class="bar" role="progressbar" aria-label="Install progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barfill"></i></div>
-      <p id="status" class="status" role="status" aria-live="polite" style="margin-top:12px"></p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
       <p id="alert" class="status err" role="alert"></p>
     </div>
 
-    <h2><px-text font="big" scale="2" color="lightblue">GOING BACK</px-text></h2>
+    <h2>Going back</h2>
     <div class="box">
       <p>To return to M-VAVE's firmware, download its <code>FM-1.fwsc</code> from M-VAVE, choose it here and install it. Your MM SOUNDS projects and presets stay in the flash but M-VAVE's firmware does not read them: back them up in the <a href="../manager/">manager</a> first.</p>
       <p><label for="stockfile">M-VAVE's firmware file</label> <input id="stockfile" type="file" accept=".fwsc"></p>
-      <div class="keys"><button id="stockgo" class="key warn" type="button" disabled><px-text font="big" scale="2" color="white">INSTALL THAT FILE</px-text></button></div>
+      <div class="keys"><button id="stockgo" class="key warn" type="button" disabled>Install that file</button></div>
       <p id="stockstatus" class="status" role="status" aria-live="polite"></p>
     </div>
 
     <details class="box">
       <summary>What the installer did (a log, for a bug report)</summary>
-      <pre id="log" style="white-space:pre-wrap;font:12px/1.4 var(--mono);color:var(--grey);max-height:240px;overflow:auto"></pre>
+      <pre id="log" style="white-space:pre-wrap;font:12px/1.4 var(--mono);color:var(--sepia);max-height:240px;overflow:auto"></pre>
     </details>
-  </main>
+</main>
 
-  <footer class="foot">
-    <hr class="rule">
+  <footer class="folio-foot">
     <p>The installer is <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>'s (MPL-2.0; the update protocol and loader are Felucca's, Leo Kuroshita, Hügelton Instruments). MM SOUNDS is <a href="https://github.com/saulofilho/medieval-monsters-sounds">open source</a>, MPL-2.0. Not affiliated with M-VAVE.</p>
   </footer>
-</div>
 </body>
 </html>

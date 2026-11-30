@@ -57,3 +57,6 @@ Versão testada: ______ · data: ______ · o que ficou faltando: ______
   `db1642b2b6fa5c2c..`): o FM-1 respondeu `FM-1_015`; do V15 para o MM SOUNDS 0.6.0 de novo: respondeu
   `FM-1_941000600`. Antes, a primeira instalação foi a partir de outro firmware da comunidade (o BAILE, `FM-1_808130`).
 - Falta: a A04 confirmada, as telas, salvar e recarregar, o cabo cortado no meio de uma instalação.
+
+**2026-11-30:** a development build with the new title loop (commit 740bb5b, identity `FM-1_94100`) installed over
+0.6.0 with `fm1_install.py`: the FM-1 answered `FM-1_94100`.

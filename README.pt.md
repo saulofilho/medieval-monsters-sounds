@@ -97,7 +97,7 @@ M-VAVE e de outros firmwares da comunidade.
 
 ## Situação
 
-**Beta 0.6.0, a 1.0 em preparação.** Testado num FM-1 de verdade: instalado a partir do V15 da M-VAVE e de outro
+**1.0.0 (2026-11-30).** Testado num FM-1 de verdade antes da release (a beta 0.6.0 e o código da 1.0): instalado a partir do V15 da M-VAVE e de outro
 firmware da comunidade, de volta ao V15 e de novo; a música de demonstração toca sem falhas de áudio (núcleo principal
 ~57 % ocupado, o segundo ~25 %). Conhecido: as falas por cima da mixagem estão mudas, e muitos sons de fábrica ainda são
 do SID. O plano e o histórico estão no [PLAN.md](PLAN.md); a lista de teste no aparelho em

@@ -5,6 +5,10 @@ the Unreleased section under the new version.
 
 ## Unreleased
 
+<!-- The next release's notes, for testers, in plain language. firmware/release.py moves them. -->
+
+## 1.0.0 (2026-11-30)
+
 The first full release: the medieval groovebox, tested on an FM-1.
 
 - **Five medieval instruments**, picked by a sound's CHIP: SHAWM, HURDY (the hurdy-gurdy, its drone and its buzzing

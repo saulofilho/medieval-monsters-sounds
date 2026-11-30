@@ -97,7 +97,7 @@ from other community firmwares.
 
 ## Status
 
-**Beta 0.6.0, the 1.0 in preparation.** Tested on a real FM-1: installed from M-VAVE's V15 and from another community
+**1.0.0 (2026-11-30).** Tested on a real FM-1 before the release (the 0.6.0 beta and the 1.0 code): installed from M-VAVE's V15 and from another community
 firmware, back to V15 and in again; the demo song plays with no audio dropouts (the main core about 57 % busy, the
 second about 25 %). Known: the spoken remarks over the mix are silent, and many factory sounds are still the SID's. The
 plan and the history are in [PLAN.md](PLAN.md) (in Portuguese); the device checklist in

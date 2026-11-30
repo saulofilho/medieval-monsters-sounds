@@ -15,7 +15,7 @@ autor. Regras relidas em 2026-11-30.
 - [x] **Imagem do card**: quadrada, 240..1024 px, até 300 KB: `site/img/title.png` (240×240, a tela de título).
 - [x] **Flash UC25HQ80** (JEDEC 0xB36014, FM-1s novos): o app aceita os dois (`firmware/build.py`, patch de
       `device/main_fm1.c`); o carregador de atualização não confere o chip.
-- [ ] **Depois de enviar:** abrir o link de confirmação no e-mail do Hub; pôr o código curto em `fmhub.json` como
+- [x] **Depois de enviar** (2026-11-30, código `hub-1f796971`): abrir o link de confirmação no e-mail do Hub; pôr o código curto em `fmhub.json` como
       `"verify": "hub-…"`, push, e **Check again** na página de status.
 
 ## Os campos

@@ -8,5 +8,6 @@
   "editor": "https://saulofilho.github.io/medieval-monsters-sounds/manager/",
   "image": "site/img/title.png",
   "color": "#C8402A",
-  "sounds": "none – all synthesised"
+  "sounds": "none – all synthesised",
+  "verify": "hub-1f796971"
 }

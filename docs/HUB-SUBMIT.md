@@ -7,9 +7,9 @@ autor. Regras relidas em 2026-11-30.
 
 - [x] **Identidade:** `FM-1_941` no código (`firmware/app/fm1.toml`), livre no catálogo em 2026-11-27.
 - [x] **`fmhub.json`** na raiz (descrição, play, editor, imagem, cor, `sounds`).
-- [ ] **Release assinada** no GitHub (`docs/RELEASE.md`); na página de status do Hub, **Check again**.
-- [ ] **No FM-1** (`docs/TEST-1.0.md`): instalar a partir do **V15 oficial** e de **outro firmware**, voltar ao V15.
-      Só então marcar a caixa de testado.
+- [x] **Release assinada** no GitHub: v1.0.0, 2026-11-30 (`docs/RELEASE.md`).
+- [x] **No FM-1** (`docs/TEST-1.0.md`): a 1.0.0 instalada a partir do **V15 oficial**, de volta ao V15 e de novo
+      (2026-11-30); a partir de **outro firmware** (BAILE) com a 0.6.0.
 - [x] **`sounds`**: `"none – all synthesised"` (o formato do Hub para quem não traz samples; o repositório não tem
       .wav/.aif/.flac/.mp3/.ogg/.syx/.sf2). É a declaração do autor: conferir antes de marcar a caixa dos sons.
 - [x] **Imagem do card**: quadrada, 240..1024 px, até 300 KB: `site/img/title.png` (240×240, a tela de título).
@@ -44,7 +44,7 @@ autor. Regras relidas em 2026-11-30.
 
 **How you tested it** (até 600): preencher com o que foi feito de verdade, apagando o que não foi.
 
-    On a real FM-1, with MEDIEVAL MONSTERS SOUNDS [version]: installed from the official V15 and from [firmware], left to V15 and installed again. Identity FM-1_941 checked over USB. The demo song played through, core 1 at [n] %. Also checked: [only what you checked].
+    On a real FM-1, with the signed 1.0.0 release (mmsounds-1.0.0.fwsc): installed from the official V15, left to V15 and installed again; it answered FM-1_941010000 each time. Earlier builds were also installed from another community firmware (BAILE, FM-1_808130). On the 0.6.0 beta the demo song played through with no overruns, the main core about 57 % busy.
 
 **Anything Sven should know** (até 2000)
 

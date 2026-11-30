@@ -60,3 +60,8 @@ Versão testada: ______ · data: ______ · o que ficou faltando: ______
 
 **2026-11-30:** a development build with the new title loop (commit 740bb5b, identity `FM-1_94100`) installed over
 0.6.0 with `fm1_install.py`: the FM-1 answered `FM-1_94100`.
+
+**2026-11-30, 1.0.0 (a build assinada do GitHub, `mmsounds-1.0.0.fwsc`, sha256 `2ade8794..`), com `fm1_install.py`:**
+o FM-1 estava no build de desenvolvimento (`FM-1_94100`). Dele para o **V15 oficial** (`FM-1_015`); do V15 para a
+**1.0.0**: respondeu `FM-1_941010000`; da 1.0.0 de volta para o **V15**: respondeu `FM-1_015` (sair funciona); do V15
+para a 1.0.0 de novo: `FM-1_941010000`. O FM-1 ficou na 1.0.0.

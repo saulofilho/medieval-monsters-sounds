@@ -1,10 +1,10 @@
 {
-  "commit": "1b6ae8dc388499813ea635f163e5b9ed14f35d84",
+  "commit": "c2a846b0a8b6d4c1822df91901f5643b26bdce50",
   "dirty": true,
   "files": {
     "app.wasm": {
-      "bytes": 730271,
-      "sha256": "1b0d8cbadd7cbd0005ae87415dd3236b7eebbc2ad5f28f31e8ade5241536de53"
+      "bytes": 730142,
+      "sha256": "ea861cbf26e051276d6aac59f67b14635d20b75b1d24e2fc7721f270835151da"
     },
     "worklet.js": {
       "bytes": 9865,

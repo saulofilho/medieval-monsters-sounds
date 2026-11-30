@@ -12,6 +12,8 @@ The first full release: the medieval groovebox, tested on an FM-1.
   a little different, as a player's, and a harder note is brighter.
 - **The Latin chant**: VOX sings fifty-four Latin words in six banks (MASS, HOURS, HELL, BEASTS, SAINTS, COUNT), read
   as Latin is read in church; SAY's random words too.
+- **The title, in a loop**: MEDIEVAL, MONSTERS and SOUNDS drop in one word after another, the six beasts walk onto
+  the vine one by one, then the ink runs down the page and they walk off.
 - **A medieval demo song**: an estampie in D Dorian, A01 INTRO, A02 ESTAMPIE, A03 DUCTIA, A04 FULL.
 - **The manuscript on the screen**: the pigments of an illuminated book, the title folio, THE FOLIO as the edit page
   (leaves, a red bird, demons on locked steps), a medieval cast, THE ABBEY of effects (CHOIR, CRYPT, NAVE, MOTH, BRAZEN,

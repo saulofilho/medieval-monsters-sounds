@@ -43,9 +43,10 @@ type, a mode, a scale) never speed up, and **SHIFT + a knob** is always the fine
 MEDIEVAL MONSTERS SOUNDS keeps FIZZ's controls exactly. What changes is what you see and hear while you use them: an
 illuminated book whose margins are full of monsters, its instruments and its chant.
 
-**The title (the idle screen).** A folio of parchment: an illuminated M, MM SOUNDS dropping in letter by letter and
-its ink running down the page when it goes, the six beasts breathing on the vine at the foot. Playing, each beast
-strikes on its beat, one after another. Any key wakes it.
+**The title (the idle screen).** A folio of parchment, an eleven-second loop: MEDIEVAL, MONSTERS and SOUNDS drop in
+one word after another, letter by letter; the six beasts walk onto the vine at the foot one by one; then the ink runs
+down the page and the beasts walk off, and it begins again. Playing, the whole title stays and each beast strikes on
+its beat, one after another. Any key wakes it.
 
 **THE FOLIO (the Home view, EDIT, with nothing held).** The page you edit is the foot of a folio (its bas-de-page),
 drawn over the page's row of steps, so everything in it stands over its own step:

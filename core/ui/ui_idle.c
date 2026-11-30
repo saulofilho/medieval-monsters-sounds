@@ -1,19 +1,21 @@
 /* SPDX-License-Identifier: MPL-2.0
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
  * distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-/* MM SOUNDS: screen 1, idle (FIZZ's logo screen, redrawn): the title folio at 120 x 120.
+/* MM SOUNDS: screen 1, idle (FIZZ's logo screen, redrawn): the title folio at 120 x 120, an 11 s loop.
  *   the page      parchment with its grain, ruled in shade, a gold and azurite bar down the left with leaves
- *   the initial   an illuminated M: shell gold on azurite in a gold frame, white dots round it
- *   the title     MM / SOUNDS in the BIG font at 2x, ink and vermilion (the rubric). FIZZ's word phases are kept
- *                 (ui_idle_word): off at first, the letters drop in one by one, the title holds, then the ink runs:
- *                 each column of each letter drips down the page on its own time, fading into the parchment
- *   the margin    the six beasts on the bas-de-page vine, each breathing on its own count; playing, the beast whose
- *                 beat it is strikes (its hit frame), one a beat round the six
+ *   the words     MEDIEVAL, then MONSTERS (ink, the BIG font), then SOUNDS (vermilion, at 2x), one word after the
+ *                 other, each dropping in letter by letter
+ *   the beasts    then the six walk in from the right onto the bas-de-page vine, one after another
+ *   the hold      the whole title, the beasts breathing
+ *   the end       the ink runs: each column of each letter drips down the page on its own time and fades into the
+ *                 parchment, and the beasts walk off to the left; a moment of bare page, and it begins again
  *   the scroller  a line of rubric crawling right to left between two gold rules, once a loop
- *   playing       the frame's corners flash gold on each beat (vermilion on the downbeat)
- * The loop (FZ_LOOP s) is seamless: everything moves whole cycles a loop. Deterministic: a pure function of the time
- * and the beats. */
+ *   playing       the whole title stays, each beast strikes on its beat (one a beat round the six), and the frame's
+ *                 corners flash gold on each beat (vermilion on the downbeat)
+ * The loop (FZ_LOOP s) is seamless: it starts and ends on the bare page. Deterministic: a pure function of the time
+ * and the beats. ui_idle_word tells the tests the words' phases. */
 #include <math.h>
+#include <string.h>
 #include "fz_math.h"
 
 #include "ui.h"
@@ -22,18 +24,20 @@
 
 #define FZ_LOOP 11.f
 
-/* the word's timing (loop seconds), FIZZ's: the tests read the phases through ui_idle_word */
-#define WD_GATHER 4.0f                                  /* the first letter drops .. */
-#define WD_STAGGER 0.12f
-#define WD_TRAVEL 0.42f
-#define WD_SOLID0 4.50f
-#define WD_SOLID1 4.62f
-#define WD_PFADE1 4.70f                                 /* .. all of them landed by here */
-#define WD_BREAK0 8.78f                                 /* the letters start to fall away .. */
-#define WD_BREAK1 8.90f
-#define WD_FIZZ 8.86f
-#define WD_FSTAG 0.6f
-#define WD_FADE 0.9f                                    /* .. all gone by 10.36 s */
+/* the title's timing (loop seconds) */
+#define W0 0.6f                                         /* MEDIEVAL drops in from here .. */
+#define WGAP 1.1f                                       /* .. MONSTERS 1.1 s later, SOUNDS 1.1 s after that */
+#define WDROP 0.7f                                      /* a word's letters, the first to the last landed */
+#define WFALL 0.22f                                     /* a letter's fall */
+#define WD_SOLID (W0 + 2.f * WGAP + WDROP + WFALL)      /* every word down: 3.72 s */
+#define B0 4.0f                                         /* the first beast walks in .. */
+#define BGAP 0.42f                                      /* .. the next this much later */
+#define BWALK 0.55f                                     /* a beast's walk in or out */
+#define WD_BREAK0 9.0f                                  /* the ink starts to run .. */
+#define RUN_SPREAD 0.7f                                 /* .. every column within this .. */
+#define WD_GONE 10.3f                                   /* .. and it has all run off */
+#define BOUT0 9.2f                                      /* the beasts walk off, one after another */
+#define BOUTGAP 0.12f
 
 static float clamp01(float x) { return x < 0.f ? 0.f : x > 1.f ? 1.f : x; }
 static float seg(float t, float a, float b) { return clamp01((t - a) / (b - a)); }
@@ -49,112 +53,93 @@ static uint32_t ih(uint32_t a, uint32_t b)
 void ui_idle_word(float t, float *solid, float *parts)
 {
     const float u = fmodf(t, FZ_LOOP);
-    float s = 0.f, p = 0.f;
-    if (u >= WD_GATHER && u < WD_PFADE1) {              /* dropping in, then landed */
-        s = ui_ease(seg(u, WD_SOLID0, WD_SOLID1));
-        p = 1.f - ui_ease(seg(u, WD_SOLID1 - 0.06f, WD_PFADE1));
-    } else if (u >= WD_PFADE1 && u < WD_BREAK0) {       /* the hold */
-        s = 1.f;
-    } else if (u >= WD_BREAK0 && u < WD_FIZZ + WD_FSTAG + WD_FADE) {   /* falling away */
-        s = 1.f - seg(u, WD_BREAK0, WD_BREAK1);
-        p = seg(u, WD_BREAK0, WD_BREAK0 + 0.08f) * (1.f - seg(u, WD_FIZZ + WD_FSTAG, WD_FIZZ + WD_FSTAG + WD_FADE));
-    }
+    float so = 0.f, pa = 0.f;
+    if (u >= W0 && u < WD_SOLID)                        /* the words dropping in, one after another */
+        pa = 1.f;
+    else if (u >= WD_SOLID && u < WD_BREAK0)            /* the hold */
+        so = 1.f;
+    else if (u >= WD_BREAK0 && u < WD_GONE)             /* the ink running */
+        pa = 1.f - seg(u, WD_BREAK0 + RUN_SPREAD, WD_GONE);
     if (solid)
-        *solid = s;
+        *solid = so;
     if (parts)
-        *parts = p;
+        *parts = pa;
 }
 
 /* ---------------------------------------------------------------- the folio's layout (120-space) */
 #define PARCH 0xe9dfc4u                                 /* the page (tools/mm/pigments.py PARCHMENT) */
 #define CX 64                                           /* the text block's middle */
-#define T1_Y 34                                         /* MM's top */
-#define T2_Y 52                                         /* SOUNDS's top */
-#define INK_Y 82                                        /* the ink runs no lower than the vine */
+#define INK_Y 84                                        /* the ink runs no lower than the vine */
 #define VINE_Y 100
 
-/* the title's letters: their place, the time each lands (dropping in) */
-static const char *const TITLE[2] = {"MM", "SOUNDS"};
-#define NLET 8
-static void letter(int k, int *row, int *i)
+/* the three words: their text, scale, top and inks (the letter, its shadow; then the run's, wetter to drier) */
+static const struct { const char *s; int scale, y; qd_rgb ink, sh, run[3]; } WORD[3] = {
+    {"MEDIEVAL", 1, 24, PX_BLACK, PX_LGREY, {PX_BROWN, PX_GREY, PX_LGREY}},
+    {"MONSTERS", 1, 37, PX_BLACK, PX_LGREY, {PX_BROWN, PX_GREY, PX_LGREY}},
+    {"SOUNDS", 2, 52, PX_LRED, PX_RED, {PX_RED, PX_ORANGE, PX_LGREY}},
+};
+static int word_len(int w) { return (int)strlen(WORD[w].s); }
+static int letter_x(int w, int i)
 {
-    *row = k < 2 ? 0 : 1;
-    *i = k < 2 ? k : k - 2;
+    const int sc = WORD[w].scale, wd = px_text_w(WORD[w].s, PX_FB, sc);
+    return CX - (wd + 1) / 2 + i * 8 * sc;
 }
-static int letter_x(int row, int i)
+/* how far letter i of word w is above its place (dropping in), whole pixels; -1000: not shown yet */
+static int letter_dy(float u, int w, int i)
 {
-    const int w = px_text_w(TITLE[row], PX_FB, 2);
-    return CX - (w + 1) / 2 + i * 16;
-}
-
-/* how far a letter is above its place (dropping in), whole pixels; -1000: not shown */
-static int letter_dy(float u, int k)
-{
+    const int n = word_len(w);
+    const float t0 = W0 + WGAP * (float)w + WDROP * (float)i / (float)(n > 1 ? n - 1 : 1);
     float t;
-    if (u < WD_GATHER)
+    if (u < t0)
         return -1000;
-    if (u < WD_PFADE1) {                                /* dropping in: a fall from above the page, landing */
-        const float t0 = WD_GATHER + (WD_PFADE1 - WD_GATHER - 0.24f) * (float)k / (float)(NLET - 1);
-        if (u < t0)
-            return -1000;
-        t = clamp01((u - t0) / 0.24f);
-        return -(int)((1.f - t * t) * 40.f);
-    }
-    return 0;
+    t = clamp01((u - t0) / WFALL);
+    return -(int)((1.f - t * t) * 24.f);
 }
 
 /* the ink runs: every column of every letter starts down on its own moment (within RUN_SPREAD s of WD_BREAK0),
  * faster as it goes; its ink thins into the parchment on the way */
-#define RUN_SPREAD 0.7f
-static void run_letter(float u, int k, int x, int y, int row)
+static void run_letter(float u, int w, int i, int x, int y)
 {
-    static const qd_rgb INK[2][4] = {{PX_BLACK, PX_BROWN, PX_GREY, PX_LGREY}, {PX_LRED, PX_RED, PX_ORANGE, PX_LGREY}};
-    const int ch = TITLE[row][k < 2 ? k : k - 2];
+    const int ch = WORD[w].s[i], sc = WORD[w].scale;
     int c, r;
     for (c = 0; c < 8; c++) {
-        const float t0 = WD_BREAK0 + RUN_SPREAD * (float)(ih((uint32_t)(k * 8 + c), 11u) & 255u) / 255.f;
+        const float t0 = WD_BREAK0 + RUN_SPREAD * (float)(ih((uint32_t)(w * 97 + i * 8 + c), 11u) & 255u) / 255.f;
         const float t = u > t0 ? u - t0 : 0.f;
-        const int dy = (int)(60.f * t * t + 6.f * t), wet = t <= 0.f ? 0 : t < 0.3f ? 1 : t < 0.6f ? 2 : 3;
+        const int dy = (int)(60.f * t * t + 6.f * t), wet = t <= 0.f ? -1 : t < 0.3f ? 0 : t < 0.6f ? 1 : 2;
         int run = 0;
         for (r = 0; r <= 7; r++) {
             const int lit = r < 7 && (px_glyph_row(PX_FB, ch, r) & (0x80 >> c));
             if (lit) {
                 run++;
             } else if (run) {
-                const int y0 = y + (r - run) * 2 + dy, y1 = y0 + run * 2 + (wet ? dy / 4 : 0);   /* (a drip under it) */
+                const int y0 = y + (r - run) * sc + dy, y1 = y0 + run * sc + (wet >= 0 ? dy / 4 : 0);   /* (a drip) */
                 if (y0 < INK_Y)
-                    px_rect(x + c * 2, y0, 2, (y1 > INK_Y ? INK_Y : y1) - y0, INK[row][wet]);
+                    px_rect(x + c * sc, y0, sc, (y1 > INK_Y ? INK_Y : y1) - y0, wet < 0 ? WORD[w].ink : WORD[w].run[wet]);
                 run = 0;
             }
         }
     }
 }
 
-static void draw_title(float u)
+static void draw_title(float u, int whole)
 {
-    int k;
-    for (k = 0; k < NLET; k++) {
-        int row, i, dy, x, y;
-        char ch[2];
-        letter(k, &row, &i);
-        dy = letter_dy(u, k);
-        if (dy == -1000)
-            continue;
-        x = letter_x(row, i);
-        y = (row ? T2_Y : T1_Y) + dy;
-        if (u >= WD_BREAK0) {
-            run_letter(u, k, x, y, row);
-            continue;
+    int w, i;
+    for (w = 0; w < 3; w++)
+        for (i = 0; i < word_len(w); i++) {
+            const int dy = whole ? 0 : letter_dy(u, w, i), x = letter_x(w, i), y = WORD[w].y + dy;
+            char ch[2];
+            if (dy == -1000)
+                continue;
+            if (!whole && u >= WD_BREAK0) {
+                run_letter(u, w, i, x, y);
+                continue;
+            }
+            if (y < 6)                                  /* dropping in: from under the top margin */
+                continue;
+            ch[0] = WORD[w].s[i];
+            ch[1] = 0;
+            px_text_sh(x, y, ch, WORD[w].ink, WORD[w].sh, PX_FB, WORD[w].scale);
         }
-        if (y < 6)                                      /* dropping in: from under the top margin */
-            continue;
-        ch[0] = TITLE[row][i];
-        ch[1] = 0;
-        if (row == 0)
-            px_text_sh(x, y, ch, PX_BLACK, PX_LGREY, PX_FB, 2);
-        else
-            px_text_sh(x, y, ch, PX_LRED, PX_RED, PX_FB, 2);
-    }
 }
 
 /* ---------------------------------------------------------------- the page */
@@ -175,26 +160,34 @@ static void draw_page(float u)
     (void)u;
 }
 
-/* the illuminated initial: an M, shell gold on azurite in a gold frame */
-static void draw_initial(void)
-{
-    int i;
-    px_rect(18, 12, 14, 14, PX_YELLOW);
-    px_rect(19, 13, 12, 12, PX_BLUE);
-    for (i = 0; i < 12; i += 3) {
-        px_pset(19 + i, 13, PX_WHITE);
-        px_pset(19 + i, 24, PX_WHITE);
-    }
-    px_text(21, 15, "M", PX_YELLOW, PX_FB, 1);
-    px_text(36, 14, "MEDIEVAL", PX_BROWN, PX_FS, 1);
-    px_text(36, 21, "MONSTERS", PX_BROWN, PX_FS, 1);
-}
-
 /* ---------------------------------------------------------------- the beasts on the vine */
 static const int BEAST[6] = {PXS_BEAST_CYNO, PXS_BEAST_MONK, PXS_BEAST_WYRM, PXS_BEAST_BLEM, PXS_BEAST_SNAIL,
                              PXS_BEAST_HARE};
 static const int BEAST_HIT[6] = {PXS_BEAST_CYNO_HIT, PXS_BEAST_MONK_HIT, PXS_BEAST_WYRM_HIT, PXS_BEAST_BLEM_HIT,
                                  PXS_BEAST_SNAIL_HIT, PXS_BEAST_HARE_HIT};
+/* where beast k stands at u (its x), walking in from the right after the words and off to the left at the end;
+ * *walk: 1 while it walks (a hop in its step); -1000: off the page */
+static int beast_x(float u, int k, int home, int *walk)
+{
+    const float tin = B0 + BGAP * (float)k, tout = BOUT0 + BOUTGAP * (float)k;
+    *walk = 0;
+    if (u < tin)
+        return -1000;
+    if (u < tin + BWALK) {
+        const float e = ui_ease(seg(u, tin, tin + BWALK));
+        *walk = 1;
+        return home + (int)((1.f - e) * (float)(124 - home));
+    }
+    if (u < tout)
+        return home;
+    if (u < tout + BWALK) {
+        const float e = ui_ease(seg(u, tout, tout + BWALK));
+        *walk = 1;
+        return home - (int)(e * (float)(home + 30));
+    }
+    return -1000;
+}
+
 static void draw_vine(float u, int playing, long beat)
 {
     static const int BX[6] = {1, 21, 37, 58, 78, 100};
@@ -207,10 +200,13 @@ static void draw_vine(float u, int playing, long beat)
     }
     for (k = 0; k < 6; k++) {
         const int strike = playing && (int)(beat % 6) == k;
+        int walk = 0, bx = playing ? BX[k] : beast_x(u, k, BX[k], &walk), id, y;
         const int breath = ((int)(u * 2.f) + k) % 4 < 2;    /* (whole half-seconds: the loop stays seamless) */
-        const int id = strike ? BEAST_HIT[k] : BEAST[k];
-        const int y = VINE_Y + 9 - px_sprite_h(id) + (strike ? -1 : breath);
-        px_sprite(BX[k], y, id, k == 2);                /* (the wyvern faces the page) */
+        if (bx == -1000)
+            continue;
+        id = strike ? BEAST_HIT[k] : BEAST[k];
+        y = VINE_Y + 9 - px_sprite_h(id) + (strike ? -1 : walk ? -(((int)(u * 10.f) + k) & 1) : breath);
+        px_sprite(bx, y, id, k == 2);                   /* (the wyvern faces the page) */
     }
 }
 
@@ -255,15 +251,13 @@ void ui_villain_bubbles(int ox, int oy, float t) { (void)ox; (void)oy; (void)t; 
 void ui_idle_draw(const ui_idle_t *v)
 {
     const float t = v->t, u = fmodf(t, FZ_LOOP);
-    float solid, parts, frac = 0.f;
+    float frac = 0.f;
 
-    ui_idle_word(t, &solid, &parts);
     if (v->playing)                                     /* the part of the beat gone */
         frac = qd_ratio_f(v->beat_num, v->beat_den > 0 ? v->beat_den : 1);
     draw_page(u);
-    draw_initial();
-    if (solid > 0.f || parts > 0.f || (u >= WD_GATHER && u < WD_FIZZ + WD_FSTAG + WD_FADE))
-        draw_title(u);
+    if (v->playing || (u >= W0 && u < WD_GONE))
+        draw_title(u, v->playing);
     draw_vine(u, v->playing, v->beat);
     draw_scroller(u, v->playing, v->beat);
 

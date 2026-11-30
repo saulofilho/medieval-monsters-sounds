@@ -53,8 +53,9 @@ passo, uma track canta uma frase.
 
 ### O manuscrito na tela
 
-- **O título**: um fólio de pergaminho, a capitular iluminada, MM SOUNDS caindo letra a letra e a tinta escorrendo, as
-  seis feras na vinha (tocando, cada uma golpeia na sua vez).
+- **O título**: um fólio de pergaminho onde MEDIEVAL, MONSTERS e SOUNDS caem uma palavra de cada vez, as seis feras
+  entram na vinha uma a uma, depois a tinta escorre e elas saem, em loop (tocando, o título fica inteiro e cada fera
+  golpeia na sua vez).
 - **O FÓLIO**, a página de edição em repouso: os 16 passos como uma vinha no pé da página. Uma nota é uma folha na haste
   (tão alta quanto a nota, tão longa quanto o gate), o playhead é um passarinho vermelho, um passo com locks tem um
   demônio embaixo, chance é tinta desbotada. As tracks são uma barra de ouro e azurita.

@@ -53,8 +53,9 @@ same way. SPEED, PITCH, THROAT and MOUTH shape the voice; lock a word on each st
 
 ### The manuscript on the screen
 
-- **The title**: a folio of parchment, an illuminated M, MM SOUNDS dropping in letter by letter and its ink running
-  down the page, the six beasts on the vine (playing, each strikes on its beat).
+- **The title**: a folio of parchment where MEDIEVAL, MONSTERS and SOUNDS drop in one word after another, the six
+  beasts walk onto the vine one by one, then the ink runs down the page and they walk off, in a loop (playing, the
+  whole title stays and each beast strikes on its beat).
 - **THE FOLIO**, the edit page at rest: the page's 16 steps as a vine at the foot of a folio. A note is a leaf on its
   stem (as high as its pitch, as long as its gate), the playhead a little red bird, a step with locks has a demon under
   it, chance is faded ink. The tracks are a gold and azurite bar.

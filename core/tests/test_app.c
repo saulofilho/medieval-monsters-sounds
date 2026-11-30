@@ -1316,7 +1316,7 @@ static int word_px(void)
     static uint16_t lcd[QD_W * QD_H];
     int x, y, n = 0;
     qd_app_frame(&A, lcd);
-    for (y = 104; y < 132; y++)                         /* (SOUNDS's band, its vermilion: ui_idle.c T2_Y at 2x) */
+    for (y = 104; y < 132; y++)                         /* (SOUNDS's band, its vermilion: ui_idle.c WORD[2] at 2x) */
         for (x = 0; x < QD_W; x++) {
             const unsigned px = (unsigned)(lcd[y * QD_W + x] >> 8 | (lcd[y * QD_W + x] & 0xffu) << 8);
             const int r = (int)((px >> 11) & 31u) * 255 / 31, g = (int)((px >> 5) & 63u) * 255 / 63,
@@ -1335,7 +1335,7 @@ static void t_fizz(void)
     static const struct {
         float t;
         int solid, parts;
-    } WP[] = {{2.0f, 0, 0}, {4.3f, 0, 1}, {6.5f, 1, 0}, {8.5f, 1, 0}, {9.4f, 0, 1}, {10.8f, 0, 0}};
+    } WP[] = {{0.3f, 0, 0}, {2.0f, 0, 1}, {5.0f, 1, 0}, {8.5f, 1, 0}, {9.6f, 0, 1}, {10.8f, 0, 0}};
     uint64_t a1, a2, b1, s1, p1;
     int k, ok = 1, n_gather, n_hold, n_fizz;
     fresh();
@@ -1361,14 +1361,14 @@ static void t_fizz(void)
         ui_idle_word(WP[k].t + 11.f, &so, &pa);
         ok &= (so >= 0.999f) == WP[k].solid && (pa > 0.f) == WP[k].parts;
     }
-    CHECK(ok, "the word: nothing at 2 s, particles only gathering (4.3 s) and dissolving (9.4 s), solid only at its "
-          "hold (6.5, 8.5 s), none by 10.8 s; every loop");
+    CHECK(ok, "the title: nothing at 0.3 s, its words dropping in one after another (2 s) and its ink running (9.6 s), "
+          "whole only at its hold (5, 8.5 s), none by 10.8 s; every loop");
     fresh();
-    run(4300, 0);
+    run(2000, 0);                                       /* (MEDIEVAL and MONSTERS down, SOUNDS not yet) */
     n_gather = word_px();
-    run(2200, 0);
+    run(4500, 0);
     n_hold = word_px();
-    run(2900, 0);
+    run(3300, 0);                                       /* (9.8 s: the ink running) */
     n_fizz = word_px();
     CHECK(n_hold >= 40 && n_gather < n_hold && n_fizz < n_hold, "on the screen: the title whole at the hold (%d px of "
           "SOUNDS's vermilion), only part of it while its letters drop in (%d) and fall away (%d)", n_hold, n_gather,

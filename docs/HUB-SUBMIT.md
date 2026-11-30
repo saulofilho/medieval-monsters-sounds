@@ -1,7 +1,7 @@
 # Formulário do FM-1 Firmware Hub
 
 <https://thefirmwarehub.com/submit/>, regras em <https://thefirmwarehub.com/fmhub.md>. Quem preenche e envia é o
-autor. Conferir as regras de novo antes de enviar: este rascunho foi escrito sem relê-las.
+autor. Regras relidas em 2026-11-30.
 
 ## Antes de enviar
 
@@ -10,7 +10,13 @@ autor. Conferir as regras de novo antes de enviar: este rascunho foi escrito sem
 - [ ] **Release assinada** no GitHub (`docs/RELEASE.md`); na página de status do Hub, **Check again**.
 - [ ] **No FM-1** (`docs/TEST-1.0.md`): instalar a partir do **V15 oficial** e de **outro firmware**, voltar ao V15.
       Só então marcar a caixa de testado.
-- [ ] **`sounds`**: é a declaração do autor. Conferir antes de marcar a caixa dos direitos dos sons.
+- [x] **`sounds`**: `"none – all synthesised"` (o formato do Hub para quem não traz samples; o repositório não tem
+      .wav/.aif/.flac/.mp3/.ogg/.syx/.sf2). É a declaração do autor: conferir antes de marcar a caixa dos sons.
+- [x] **Imagem do card**: quadrada, 240..1024 px, até 300 KB: `site/img/title.png` (240×240, a tela de título).
+- [x] **Flash UC25HQ80** (JEDEC 0xB36014, FM-1s novos): o app aceita os dois (`firmware/build.py`, patch de
+      `device/main_fm1.c`); o carregador de atualização não confere o chip.
+- [ ] **Depois de enviar:** abrir o link de confirmação no e-mail do Hub; pôr o código curto em `fmhub.json` como
+      `"verify": "hub-…"`, push, e **Check again** na página de status.
 
 ## Os campos
 

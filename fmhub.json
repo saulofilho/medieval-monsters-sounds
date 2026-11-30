@@ -1,10 +1,12 @@
 {
-  "what": "A medieval bestiary groovebox: the monsters in the margins of an illuminated book play the band. Six tracks, per-step sound locks, conditions, ratchets and MIDI FX, an abbey of eight effects with a send per track, Bluetooth MIDI and USB audio. Beta: the medieval engines and art are being built in.",
+  "what": "A medieval bestiary groovebox: the monsters in an illuminated book's margins play a shawm, a hurdy-gurdy, a psaltery, bells, a tabor and a Latin chant. Six tracks, per-step sound locks, conditions, MIDI FX, an abbey of eight effects, Bluetooth MIDI and USB audio.",
   "author": "saulofilho",
-  "kinds": ["groove"],
+  "kinds": [
+    "groove"
+  ],
   "play": "https://saulofilho.github.io/medieval-monsters-sounds/try/",
   "editor": "https://saulofilho.github.io/medieval-monsters-sounds/manager/",
-  "image": "site/og.png",
+  "image": "site/img/title.png",
   "color": "#C8402A",
-  "sounds": "own: synthesized in the firmware"
+  "sounds": "none – all synthesised"
 }

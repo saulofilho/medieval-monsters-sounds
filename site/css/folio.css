@@ -79,8 +79,8 @@ body.folio {
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .status.busy::after { animation: none; } }
 #alert:empty { display: none; }
-.bar { height: 14px; max-width: 440px; border: 2px solid var(--ink); border-radius: 3px; background: var(--white); overflow: hidden; }
-.bar > i { display: block; height: 100%; width: 0;
+.bar[role="progressbar"] { height: 14px; max-width: 440px; border: 2px solid var(--ink); border-radius: 3px; background: var(--white); overflow: hidden; }
+.bar[role="progressbar"] > i { display: block; height: 100%; width: 0;
   background: repeating-linear-gradient(90deg, var(--gold) 0 12px, var(--ochre) 12px 14px); }
 
 .folio select, .folio input[type="file"] { font: 16px var(--serif); color: var(--ink); background: var(--white);

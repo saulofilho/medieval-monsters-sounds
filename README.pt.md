@@ -1,5 +1,7 @@
 # MEDIEVAL MONSTERS SOUNDS
 
+[![Disponível no FM-1 Firmware Hub](https://img.shields.io/badge/FM--1%20Firmware%20Hub-dispon%C3%ADvel-2ea44f)](https://thefirmwarehub.com/firmware/medievalmonsterssounds/)
+
 *[Read in English](README.md)*
 
 **Uma groovebox de bestiário medieval para o M-VAVE FM-1.** Os monstros das margens de um livro iluminado tocam a

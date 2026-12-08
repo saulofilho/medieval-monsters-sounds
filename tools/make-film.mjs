@@ -135,40 +135,8 @@ for (let i = 0, s = 0, g = 0; i < NF; i++) {
 }
 
 // ---------------------------------------------------------------- the sound: as it came out, one gain, a look-ahead peak limiter
-console.log(`  thumps taken out at ${declick([L, R]).join(", ") || "none"}`);
 const mixd = [new Float32Array(NF * SPF), new Float32Array(NF * SPF)];
 for (let i = 0; i < NF * SPF; i++) mixd[0][i] = L[startSample + i], mixd[1][i] = R[startSample + i];
-// the chant's thumps: as each word ends, the output jumps by a DC step that then dies away (the word is played through
-// the SID's volume register; core/voice/say/say.c). Each is found as an isolated jump that shifts the level and stays,
-// and spread out: from that sample on, the size it jumped is taken off and given back over 20 ms (a raised cosine), so
-// the level moves as a slow ramp instead of a click. The rest of the take is untouched.
-function declick(chs) {                            // found on the two channels' sum, taken out of each by its own jump
-  const n = chs[0].length, x = Float32Array.from(chs[0], (v, i) => (v + chs[1][i]) / 2);
-  const d = (i) => Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]);
-  let pk = 0;
-  for (const v of x) pk = Math.max(pk, Math.abs(v));
-  const fixed = [];
-  for (let i = 700; i < n - 9000; i++) {
-    const di = d(i);
-    if (di < 0.05 * pk) continue;
-    let m = 0;
-    for (let j = i - 660; j < i + 660; j++) if (Math.abs(j - i) >= 6) m = Math.max(m, d(j));
-    if (di < 1.5 * m) continue;
-    const J = x[i] - (2 * x[i - 1] - x[i - 2]);
-    let before = 0, after = 0;
-    for (let k = 1; k <= 8; k++) before += x[i - k] / 8, after += x[i + k - 1] / 8;   // (8 samples each side)
-    if (Math.abs(after - before) < 0.3 * Math.abs(J) || Math.sign(after - before) !== Math.sign(J)) continue;
-    for (const y of chs) {                         // the jump spread over 20 ms: a slow ramp, no click
-      const Jc = y[i] - (2 * y[i - 1] - y[i - 2]), N = Math.round(0.02 * FS);
-      for (let k = 0; k < N; k++) y[i + k] -= Jc * 0.5 * (1 + Math.cos(Math.PI * k / N));
-    }
-    for (let k = 0, N = Math.round(0.02 * FS); k < N; k++) x[i + k] -= J * 0.5 * (1 + Math.cos(Math.PI * k / N));   // (and the
-    // sum, so the jump back a moment later, which some thumps have, is found too)
-    fixed.push(`${((i - startSample) / FS).toFixed(3)} s`);
-    i += 8;
-  }
-  return fixed;
-}
 const fade = Math.round(0.6 * FS);                 // the last 0.6 s: the band faded
 for (let i = 0; i < fade; i++) for (const c of mixd) c[c.length - fade + i] *= Math.cos((i / fade) * Math.PI / 2) ** 2;
 const TAPS = 8, SINC = [0.25, 0.5, 0.75].map((ph) => Array.from({ length: 2 * TAPS }, (_, k) => {

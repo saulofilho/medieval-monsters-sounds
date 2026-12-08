@@ -113,6 +113,7 @@ The core is plain C99 with no OS calls; its tests and the screen renders need on
 make -C tools build/test_app && tools/build/test_app     # the app's checks
 make -C tools build/test_mm && tools/build/test_mm OUT     # the instruments and the chant; OUT/mm-*.wav
 make -C tools tour && tools/tour tools/mm/tour.txt OUT     # every screen as a PNG in OUT/
+node tools/make-film.mjs                                   # the 30 s promo film from the web build: build/film/*.mp4 (needs ffmpeg)
 ```
 
 The FM-1 package (Docker, JieLi's toolchain, the AC79 SDK, Pillow 11.1.0 with Raqm):

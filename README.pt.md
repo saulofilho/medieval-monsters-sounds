@@ -113,6 +113,7 @@ O núcleo é C99 puro, sem chamadas de sistema; os testes e as telas só precisa
 make -C tools build/test_app && tools/build/test_app     # os testes do app
 make -C tools build/test_mm && tools/build/test_mm OUT     # os instrumentos e o canto; OUT/mm-*.wav
 make -C tools tour && tools/tour tools/mm/tour.txt OUT     # todas as telas em PNG em OUT/
+node tools/make-film.mjs                                   # o filme promocional de 30 s a partir da build web: build/film/*.mp4 (precisa do ffmpeg)
 ```
 
 O pacote do FM-1 (Docker, toolchain da JieLi, SDK AC79, Pillow 11.1.0 com Raqm):

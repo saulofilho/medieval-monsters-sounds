@@ -22,6 +22,8 @@ art-mm/*.wav
 
 # the promo video: its takes and frames (promo/make.py)
 promo/build/
+# the promo film (tools/make-film.mjs)
+build/film/
 
 # MEDIEVAL MONSTERS SOUNDS: the build venv
 .venv/

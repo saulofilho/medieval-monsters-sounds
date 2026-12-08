@@ -197,6 +197,8 @@ struct qd_quad_voice {
     struct {                            /* VOX: the word playing */
         uint8_t on, dir, nib;
         uint8_t filt;                   /* the word goes through the filter (ROUTE's V, a mode on): the chip's EXT IN */
+        uint8_t held, glide;            /* a word ended: the volume register held at nib (its rest; no step), gliding
+                                         * back to 15 a step every few blocks when the chip plays tones */
         uint16_t word;
         const uint8_t *src;             /* the word's 4-bit samples (the stored ones, or SAM's render) and their count */
         uint32_t len;

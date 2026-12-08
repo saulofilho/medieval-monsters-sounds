@@ -7,6 +7,7 @@
  *   - natural: two notes alike differ a little (tuning, level, timbre), the same seed is the same note
  *   - the force is in the timbre: a hard note is brighter, not only louder
  *   - the cost of a voice against the SID's (the same build: the ratio is what counts)
+ *   - the chant: every word sung within its cap; a word starts and ends with no step (the 6581's volume register)
  * Writes each instrument to OUT/mm-<name>.wav (a phrase) when OUT is given.
  *   build/test_mm [OUT]                                                        (make -C tools build/test_mm) */
 #include <math.h>
@@ -300,6 +301,66 @@ int main(int argc, char **argv)
                 }
             }
         }
+    }
+    {   /* the chant's word ends (and starts) with no step: the demo's MONK-BIRD (VOX alone on the 6581, whose mixer DC
+         * the volume register scales), each word held past its end and let go before it. The largest second difference
+         * from the word's last sample on (the silence after it, the voice's end) and the level over its first 2 ms (its
+         * rest), against one 4-bit step of the register at the same gain (a thump was 7 or 15 of them: 2026-12-08) */
+        static const int WD[] = {1, 2, 9, 10};          /* KYRIE ELEISON AMEN ALLELUIA */
+        float step = 0.f;
+        int k2, hold;
+        for (k2 = 0; k2 < (int)(sizeof WD / sizeof WD[0]); k2++)
+            for (hold = 0; hold < 2; hold++) {
+                int32_t b[BLKN];
+                int n = 0, i, vend = -1, vgone = -1;
+                float worst = 0.f, first = 0.f;
+                qd_quad_preset_patch(0, patch);
+                patch[QD_QP_W1] = QD_SW_OFF, patch[QD_QP_WORD] = (int16_t)WD[k2], patch[QD_QP_ROOT] = 62;
+                patch[QD_QP_EREL] = 0, patch[QD_QP_LEVEL] = 127;
+                qd_say_reset();
+                qd_say_want(patch);
+                qd_quad_owner_init(&own);
+                own.quad_patch = patch;
+                qd_quad_voice_init(&vc, 0);
+                qd_quad_voice_start(&vc, patch, &own, 62, 112);
+                memset(A, 0, sizeof A);
+                while (n < TOTAL) {
+                    const int was = vc.vox.on;
+                    memset(b, 0, sizeof b);
+                    if (vc.gate && (hold ? n >= SRATE * 5 / 2 : n >= SRATE / 4))
+                        qd_quad_voice_release(&vc);
+                    qd_quad_owner_block(&own);
+                    qd_quad_voice_render(&vc, b);
+                    if (vend < 0 && was && !vc.vox.on)  /* (the word's last sample is in this block) */
+                        vend = n;
+                    for (i = 0; i < BLKN && n < TOTAL; i++, n++)
+                        A[n] = (float)b[i] / 32768.f;
+                    if (vgone < 0 && !vc.active)
+                        vgone = n;
+                }
+                if (!step)                              /* one register step at this gain: the word's first move off
+                                                         * its rest (a step passes the AC coupling whole) */
+                    for (i = SRATE / 500; i < vend && !step; i++)
+                        if (fabsf(A[i] - A[i - 1]) > 0.005f)
+                            step = fabsf(A[i] - A[i - 1]);
+                for (i = vend > 0 ? vend + BLKN : 1; i + 1 < TOTAL && vend > 0; i++) {
+                    const float d = fabsf(A[i + 1] - 2.f * A[i] + A[i - 1]);
+                    if (d > worst)
+                        worst = d;
+                }
+                for (i = 0; i < SRATE / 500; i++)       /* (its start: the 6581's DC step ramped in by the voice's
+                                                         * fade-in, so the level, not the second difference) */
+                    if (fabsf(A[i]) > first)
+                        first = fabsf(A[i]);
+                if (!hold)
+                    printf("  %s: after its end the largest second difference %.4f, the voice gone %.0f ms on; its "
+                           "first 2 ms at most %.4f (a register step %.4f)\n", qd_vox_word_name(WD[k2]), worst,
+                           (float)(vgone - vend) * 1000.f / SRATE, first, step);
+                CHECK(vend > 0 && vgone > vend && worst < step * 0.25f && first < step * 0.5f,
+                      "%s (%s): no step at the word's end (%.4f after it, to the voice's end at +%.0f ms) or start "
+                      "(its first 2 ms at most %.4f), a register step %.4f", qd_vox_word_name(WD[k2]), hold ? "held" : "let go early", worst,
+                      (float)(vgone - vend) * 1000.f / SRATE, first, step);
+            }
     }
     printf("test_mm: %d checks, %d failed\n", checks, fails);
     return fails != 0;

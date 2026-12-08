@@ -7,6 +7,13 @@ the Unreleased section under the new version.
 
 <!-- The next release's notes, for testers, in plain language. firmware/release.py moves them. -->
 
+- **The chant ends a word cleanly.** A word no longer thumps at its end (in the demo's A04 FULL: after ALLELUIA and
+  AMEN), nor at its start. Two causes, both fixed: each word was written a little short, so it stopped mid-sound and
+  ran into silence that was never written, and when a word ended the SID's volume register jumped back to full, which
+  on the 6581 is a step in the output. Now the word is written to its end and faded out, and the register rests at the
+  word's silence. A sound that also plays the SID's oscillators glides back to full volume over about 15 ms.
+- The vowels of every word are as long as they were meant to be (the word's length is unchanged).
+
 ## 1.0.0 (2026-11-30)
 
 The first full release: the medieval groovebox, tested on an FM-1.

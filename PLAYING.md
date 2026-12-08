@@ -122,6 +122,10 @@ and **MOUTH** shape the voice; the word is sung an octave under **ROOT** and fol
 word can be locked on a step (WORD), so one track sings a whole line. On the FM-1 a word is at most a second long:
 a long one is sung faster to fit.
 
+A word starts and ends without a click or a thump: the chant plays through the SID's volume register, and between
+words the register rests at the word's silence instead of jumping back to full. A sound that sings and also plays the
+SID's oscillators brings the register back to full over about 15 ms after the word.
+
 ## The demo song
 
 A fresh unit (or a new project) starts with an estampie at 108 BPM in D Dorian, two bars a pattern: **A01 INTRO** (the

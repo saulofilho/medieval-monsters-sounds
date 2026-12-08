@@ -51,7 +51,8 @@ banks, read as Latin is read in church: **MASS** (Kyrie, Eleison, Christe, Glori
 Credo, Amen), **HOURS** (Alleluia, Hosanna, Domine, Deus, Pater, Ave, Maria, Laudate, Oremus), **HELL** (Dies irae,
 Mors, Infernum, Diabolus, Ignis, Tenebrae, Lacrimosa, Requiem, Miserere), **BEASTS** (Draco, Leo, Basiliscus, Gryphus,
 Sirena, Centaurus, Unicornis, Serpens, Phoenix), **SAINTS** and **COUNT** (Unus .. Novem). SAY sings random words the
-same way. SPEED, PITCH, THROAT and MOUTH shape the voice; lock a word on each step and a track sings a line.
+same way. SPEED, PITCH, THROAT and MOUTH shape the voice; lock a word on each step and a track sings a line. Each word
+starts and ends cleanly, with no thump.
 
 ### The manuscript on the screen
 

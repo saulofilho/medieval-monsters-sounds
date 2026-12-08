@@ -51,7 +51,7 @@ Benedictus, Agnus Dei, Credo, Amen), **HOURS** (Alleluia, Hosanna, Domine, Deus,
 **HELL** (Dies irae, Mors, Infernum, Diabolus, Ignis, Tenebrae, Lacrimosa, Requiem, Miserere), **BEASTS** (Draco, Leo,
 Basiliscus, Gryphus, Sirena, Centaurus, Unicornis, Serpens, Phoenix), **SAINTS** e **COUNT** (Unus .. Novem). O SAY
 canta palavras aleatórias do mesmo jeito. SPEED, PITCH, THROAT e MOUTH moldam a voz; com uma palavra travada em cada
-passo, uma track canta uma frase.
+passo, uma track canta uma frase. Cada palavra começa e termina limpa, sem estalo.
 
 ### O manuscrito na tela
 

@@ -902,6 +902,8 @@ void qd_quad_voice_init(qd_quad_voice_t *v, uint32_t idx)
     sid_write(&v->chip, SID_MODE_VOL, 15);
 }
 
+static uint32_t vox_rest(const int16_t *p);
+
 static void vox_start(qd_quad_voice_t *v)
 {
     const int16_t *p = v->patch;
@@ -927,6 +929,7 @@ static void vox_start(qd_quad_voice_t *v)
         v->vox.pos = v->vox.lo;
         v->vox.dir = 0;
         v->vox.hold_acc = 0;
+        v->vox.held = 0;                                /* (the word's own now; it starts from its rest) */
         v->vox.on = 1;
     }
 }
@@ -992,6 +995,19 @@ void qd_quad_voice_start(qd_quad_voice_t *v, const int16_t *patch, qd_quad_owner
     if (mm_eng_is(v->patch[QD_QP_CHIP]))               /* MM SOUNDS: an instrument; its variation from RANDOM's seed */
         mm_eng_start(&v->eng, v->patch[QD_QP_CHIP], v->patch, note, vel, (uint32_t)v->mrnd * 2654435761u + v->idx + 1u);
     vox_start(v);
+    if (!sounding) {   /* a silent voice: its volume register goes straight to where this note wants it (a word's rest,
+                        * else 15) and the chip's AC coupling has settled there, as a chip sitting idle has; so neither
+                        * a word nor a tone after one starts with the 6581's DC step */
+        const int filt = v->vox.on && v->patch[QD_QP_FTYPE] > 0 && (v->patch[QD_QP_FROUTE] & 8);
+        const uint32_t vol = v->vox.on && !filt ? vox_rest(v->patch) : 15u;
+        v->vox.held = 0;
+        v->vox.nib = (uint8_t)vol;
+        if ((v->chip.mode_vol & 15u) != vol) {
+            sid_write(&v->chip, SID_MODE_VOL, (v->chip.mode_vol & 0xF0u) | vol);
+            v->chip.hp_x1 = v->chip.mixer_dc * (int32_t)vol * 32 >> 10;
+            v->chip.hp_y1 = 0;
+        }
+    }
 }
 
 void qd_quad_voice_release(qd_quad_voice_t *v) { v->gate = 0; }
@@ -1171,7 +1187,8 @@ static void registers(qd_quad_voice_t *v, const int32_t *d, int *vox_only)
                        (float)d[QD_D_PITCH] * (24.f / 32768.f);
     const int det = clamp(p[QD_QP_DETUNE] + (d[QD_D_DETUNE] * 127 >> 15), 0, 127);
     const int hr = v->hr_left > 0;
-    const int boost = v->vox.on && p[QD_QP_DBOOST];
+    const int digi = v->vox.on || v->vox.held;         /* (the volume register is the word's, or held at its rest) */
+    const int boost = digi && p[QD_QP_DBOOST];
     int n, on = 0, cut, res, route = 0, mode;
     for (n = 0; n < 3; n++) {
         const int w = p[QD_QP_W1 + 5 * n], o = 5 * n;
@@ -1226,7 +1243,18 @@ static void registers(qd_quad_voice_t *v, const int32_t *d, int *vox_only)
     v->gated = (uint8_t)(v->gate && !hr);
     if (v->gated)
         v->esync = 0;
-    *vox_only = !(on & 3) && !(on & 4 && !boost) && v->vox.on;
+    *vox_only = !(on & 3) && !(on & 4 && !boost) && digi;
+    if (v->vox.held && !v->vox.on) {                    /* after a word: alone, the register rests; with tones it
+                                                         * glides back to 15, a step every 3 blocks (~15 ms) */
+        const uint32_t to = *vox_only ? vox_rest(p) : 15u;
+        if (v->vox.nib != to && ++v->vox.glide >= 3u)
+            v->vox.glide = 0, v->vox.nib = (uint8_t)(v->vox.nib < to ? v->vox.nib + 1u : v->vox.nib - 1u);
+        if (v->vox.nib == 15u && to == 15u)
+            v->vox.held = 0;
+        if (*vox_only)                                  /* (the chip alone at rest is only DC: what its AC coupling
+                                                         * holds, which its integer step leaves up to 511 of, drains) */
+            c->hp_y1 -= c->hp_y1 / 16;
+    }
     /* the filter: its cutoff from the knob, the envelope, the key and the modulation */
     cut = p[QD_QP_FREQ] + (int)(((int64_t)(p[QD_QP_FDEPTH] - 64 + (d[QD_D_FENV] * 64 >> 15)) * v->fenv) >> 14) +
           (v->note - 60) * env_mod(p[QD_QP_FKTRK], d[QD_D_FKTRK], 127) / 8 + (d[QD_D_CUT] >> 4);
@@ -1247,24 +1275,34 @@ static void registers(qd_quad_voice_t *v, const int32_t *d, int *vox_only)
     sid_write(c, SID_FC_LO, (uint32_t)cut & 7u);
     sid_write(c, SID_FC_HI, (uint32_t)cut >> 3);
     sid_write(c, SID_RES_FILT, (uint32_t)(res << 4 | route));
-    sid_write(c, SID_MODE_VOL, (uint32_t)(mode | (v->vox.on && !v->vox.filt ? v->vox.nib : 15)));
+    sid_write(c, SID_MODE_VOL, (uint32_t)(mode | ((v->vox.on && !v->vox.filt) || v->vox.held ? v->vox.nib : 15)));
 }
 
-/* VOX: the nibble at the word's place, its bits and level */
-static uint32_t vox_nib(const qd_quad_voice_t *v, int32_t wpos)
+/* VOX: a stored nibble as the volume register plays it, its bits and level */
+static uint32_t vox_level(const int16_t *p, uint32_t nib)
 {
-    const int16_t *p = v->patch;
-    const uint32_t len = v->vox.len;
-    int32_t i = (int32_t)(v->vox.pos >> 16) + (int32_t)(((int64_t)wpos * (int32_t)len) >> 16);
-    uint32_t b, nib;
-    int bits = clamp(p[QD_QP_DBITS], 1, 4), x;
-    i = i < 0 ? 0 : i >= (int32_t)len ? (int32_t)len - 1 : i;
-    b = v->vox.src[(uint32_t)i / 2u];
-    nib = i & 1 ? b & 15u : b >> 4;
+    const int bits = clamp(p[QD_QP_DBITS], 1, 4);
+    int x;
     if (bits < 4)
         nib = (nib & (0xFu << (4 - bits)) & 0xFu) | (1u << (3 - bits));
     x = 8 + ((int)nib - 8) * p[QD_QP_DLVL] / 127;
     return (uint32_t)clamp(x, 0, 15);
+}
+
+/* the word's rest: its silence (the stored 8, where say.c fades every word in from and out to) as the register
+ * plays it; the register waits there before a word and stays there after one, so a word starts and ends with no
+ * step (2026-12-08: it went to 15 at the end, and on the 6581, whose mixer DC the volume scales, that was a thump) */
+static uint32_t vox_rest(const int16_t *p) { return vox_level(p, 8u); }
+
+/* VOX: the nibble at the word's place */
+static uint32_t vox_nib(const qd_quad_voice_t *v, int32_t wpos)
+{
+    const uint32_t len = v->vox.len;
+    int32_t i = (int32_t)(v->vox.pos >> 16) + (int32_t)(((int64_t)wpos * (int32_t)len) >> 16);
+    uint32_t b;
+    i = i < 0 ? 0 : i >= (int32_t)len ? (int32_t)len - 1 : i;
+    b = v->vox.src[(uint32_t)i / 2u];
+    return vox_level(v->patch, i & 1 ? b & 15u : b >> 4);
 }
 
 /* the word moves on n samples; at its end it loops (held, LOOP on) or stops */
@@ -1280,7 +1318,7 @@ static void vox_move(qd_quad_voice_t *v, uint32_t step, uint32_t n)
             else if (loop == 2)
                 v->vox.dir = 1, v->vox.pos = v->vox.hi - 1u;
             else
-                v->vox.on = 0;
+                v->vox.on = 0, v->vox.held = (uint8_t)!v->vox.filt, v->vox.glide = 0;   /* (the register stays) */
         }
     } else {
         if (v->vox.pos - v->vox.lo <= adv || !loop)
@@ -1345,7 +1383,7 @@ int qd_quad_voice_render(qd_quad_voice_t *v, int32_t *out)
                                                          * volume: 800 before it, the same loudness) */
                     v->chip.ext = v->vox.on ? ((int32_t)v->vox.nib - 8) * 800 : 0;
                 else
-                    sid_write(&v->chip, SID_MODE_VOL, mode | (v->vox.on ? v->vox.nib : 15u));
+                    sid_write(&v->chip, SID_MODE_VOL, mode | (v->vox.on || v->vox.held ? v->vox.nib : 15u));
                 v->vox.hold_acc += ival;
             }
             n = (v->vox.hold_acc + 65535u) >> 16;
@@ -1420,7 +1458,12 @@ int qd_quad_voice_render(qd_quad_voice_t *v, int32_t *out)
         for (n = 0; n < 3; n++)
             if (wave_bits(p[QD_QP_W1 + 5 * n]) && v->chip.v[n].env)
                 any = 1;
-        if (!any) {
+        if (!any && v->vox.held) {                      /* a word's chip: its DC drained first (here and registers'),
+                                                         * then out over one more block (the ramp), not a step to 0 */
+            v->chip.hp_y1 -= v->chip.hp_y1 / 16;
+            if (v->chip.hp_y1 < 16 && v->chip.hp_y1 > -16)
+                v->kill = 1;
+        } else if (!any) {
             v->env = v->env_out = 0;
             v->active = 0;
             v->level = 0;

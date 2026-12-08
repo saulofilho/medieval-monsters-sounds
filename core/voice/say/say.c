@@ -432,7 +432,10 @@ int qd_say_want(const int16_t *p)
         if (free_i < 0)
             free_i = old;
     }
-    sing(arena + arena_end, 7.4f / peak, m, m, f0, kf1, kf23, spd, key, 0);   /* the second: 4 bits into the arena */
+    /* the second: 4 bits into the arena, its m samples of the same run (n as the first pass had it: n caps the vowels'
+     * share, and a smaller n sang them shorter, the word stopping short of m, unfaded, its last samples never written:
+     * a cut and a step to whatever the arena held, 2026-12-08) */
+    sing(arena + arena_end, 7.4f / peak, m, n, f0, kf1, kf23, spd, key, 0);
     words[free_i].off = arena_end;
     words[free_i].len = m;
     arena_end += need;

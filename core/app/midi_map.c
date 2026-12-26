@@ -61,7 +61,7 @@ int qd_midi_id_cc(int id)
 
 static int mm_dest(int id) { return id >= QD_QP_LFO0 && id < QD_QP_LFO0 + 3 * 8 && (id - QD_QP_LFO0) % 8 == QD_QL_DEST; }
 static int mm_mult(int id) { return id >= QD_QP_LFO0 && id < QD_QP_LFO0 + 3 * 8 && (id - QD_QP_LFO0) % 8 == QD_QL_MULT; }
-/* the range the CC spreads over: the value's, or its list's places (the MACHINE's six in the menu order, the DESTs in
+/* the range the CC spreads over: the value's, or its list's places (the filter's modes in the menu order, the DESTs in
  * ChoralRoot's editor order), RATIO B's pair */
 static int mm_range(int id, int *lo, int *hi)
 {
@@ -72,7 +72,7 @@ static int mm_range(int id, int *lo, int *hi)
     else if (id == QD_QP_RB1)
         *hi = QD_MM_NRB - 1;
     else if (id == QD_QP_FTYPE)
-        *hi = 5;
+        *hi = QD_SND_NMACH - 1;
     else if (mm_dest(id))
         *hi = qd_quad_ndest() - 1;
     else if (qd_lock_range(id, &l, &h))
@@ -88,10 +88,8 @@ int qd_midi_cc_value(int id, int cc)
         return 0;
     cc = cc < 0 ? 0 : cc > 127 ? 127 : cc;
     p = lo + (cc * (hi - lo) + 63) / 127;
-    if (id == QD_QP_FTYPE) {                            /* (the machine's stored FTYPE: ctl_snd.c SND_MACH_FT) */
-        const int m = QD_SND_MENU[p];
-        return m ? m + 2 : QD_QF_LP12;
-    }
+    if (id == QD_QP_FTYPE)                              /* (a machine is its mode, QD_QF_*: ctl_snd.c SND_MACH_FT) */
+        return QD_SND_MENU[p];
     if (mm_mult(id))                                    /* (2026-11-14: MULT in the speed's order, as its knob) */
         return qd_quad_mult_at(p);
     if (mm_dest(id))
@@ -105,7 +103,7 @@ int qd_midi_value_cc(int id, int v)
         return 0;
     if (id == QD_QP_FTYPE) {
         const int m = qd_snd_machine(v);
-        for (v = 0; v < 5 && QD_SND_MENU[v] != m; v++)
+        for (v = 0; v < QD_SND_NMACH - 1 && QD_SND_MENU[v] != m; v++)
             ;
     } else if (mm_dest(id)) {
         v = qd_quad_dest_pos(v);

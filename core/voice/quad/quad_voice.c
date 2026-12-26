@@ -1044,9 +1044,9 @@ void qd_quad_voice_glide(qd_quad_voice_t *v, int from)
     if (!v->patch[QD_QP_PSLOPE]) {
         const int32_t n = 1 + v->patch[QD_QP_PTIM] * v->patch[QD_QP_PTIM] / 8;
         const int32_t gap = v->pitch16 - v->pitch_cur;
-        v->gstep = (gap < 0 ? -gap : gap) / n;
-        if (v->gstep < 1)
-            v->gstep = 1;
+        /* (Q20, rounded up: a long TIME moves less than 1/16 semitone a block; a gap is under 2048, so it fits) */
+        v->gstep = (int32_t)((((uint32_t)(gap < 0 ? -gap : gap) << 20) + (uint32_t)n - 1u) / (uint32_t)n);
+        v->gfrac = 0xFFFFF;                             /* (the first block moves already) */
     }
 }
 
@@ -1255,8 +1255,9 @@ static void registers(qd_quad_voice_t *v, const int32_t *d, int *vox_only)
                                                          * holds, which its integer step leaves up to 511 of, drains) */
             c->hp_y1 -= c->hp_y1 / 16;
     }
-    /* the filter: its cutoff from the knob, the envelope, the key and the modulation */
-    cut = p[QD_QP_FREQ] + (int)(((int64_t)(p[QD_QP_FDEPTH] - 64 + (d[QD_D_FENV] * 64 >> 15)) * v->fenv) >> 14) +
+    /* the filter: its cutoff from the knob, the envelope (DEPTH in full: the whole range, as CUTOFF's modulation), the
+     * key and the modulation */
+    cut = p[QD_QP_FREQ] + (int)(((int64_t)(p[QD_QP_FDEPTH] - 64 + (d[QD_D_FENV] * 64 >> 15)) * v->fenv) >> 10) +
           (v->note - 60) * env_mod(p[QD_QP_FKTRK], d[QD_D_FKTRK], 127) / 8 + (d[QD_D_CUT] >> 4);
     cut = clamp(cut, 0, 2047);
     res = clamp(p[QD_QP_RESO] + (d[QD_D_RES] * 15 >> 15), 0, 15);
@@ -1337,8 +1338,13 @@ int qd_quad_voice_render(qd_quad_voice_t *v, int32_t *out)
     if (!v->active || !o)
         return 0;
     if (v->pitch_cur != v->pitch16) {                   /* the glide */
-        int32_t st = v->gstep ? v->gstep : 1 + (127 - p[QD_QP_PTIM]) / 8;
+        int32_t st = 1 + (127 - p[QD_QP_PTIM]) / 8;
         const int32_t gap = v->pitch16 - v->pitch_cur;
+        if (v->gstep) {
+            const uint32_t at = (uint32_t)v->gfrac + (uint32_t)v->gstep;
+            st = (int32_t)(at >> 20);
+            v->gfrac = (int32_t)(at & 0xFFFFFu);
+        }
         v->pitch_cur += gap > st ? st : gap < -st ? -st : gap;
     }
     modulate(v, d);                                     /* (2026-11-15: before the filter's envelope, which its F A D S R

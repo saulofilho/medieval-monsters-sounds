@@ -14,6 +14,7 @@
 import { readImage, readLibrary, tagNames } from "./mmstore.js";
 import { backupName, soundsName, soundsFile, readSounds } from "./mmfiles.js";
 import { storeSound } from "./mmsysex.js";
+import { driveOf, soundFromPreset } from "./mmsound.js";
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const px = (s, font = "big", scale = 2, color = "white") => { const t = document.createElement("px-text"); t.setAttribute("font", font); t.setAttribute("scale", String(scale)); t.setAttribute("color", color); t.textContent = s; return t; };
@@ -251,7 +252,7 @@ export function mountCabinet(ctx) {
       const r = rows[i];
       say(`Sending ${r.name} to ${where}: ${i + 1} of ${rows.length}`, "busy");
       bar((i + 1) / rows.length);
-      const f = storeSound({ name: r.name, blob: r.blob, tags: r.tags, pan: r.pan, chorus: r.chorus, delay: r.delay, reverb: r.reverb,
+      const f = storeSound({ name: r.name, blob: r.blob, drive: driveOf(soundFromPreset(r)), tags: r.tags, pan: r.pan, chorus: r.chorus, delay: r.delay, reverb: r.reverb,
         pool: S.dest === "pool", track: S.dest === "track" ? S.track : -1, batch: i > 0 });
       const a = await ctx.link().store(f);
       if (!a || a.kind !== "store" || a.status) {

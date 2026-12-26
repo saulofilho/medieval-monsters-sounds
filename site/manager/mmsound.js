@@ -139,8 +139,10 @@ export function soundFromPreset(p) {
 }
 // the sound's 128 bytes now: its values packed (a MIDI sound: its blob as it came)
 export const blobNow = (s) => (s.midi ? s.blob : blobOf(s.values));
+// the frame's DRIVE byte: the unit takes it over the blob's own (core/app/fizz_sx.c), so it is the sound's value now
+export const driveOf = (s) => (s.midi || !s.values ? s.drive : s.values[ID.DRIVE]);
 export function storeFrameOf(s, opts = {}) {
-  return storeSound({ name: s.name, blob: blobNow(s), drive: s.drive, tags: s.tags, pan: s.pan, chorus: s.chorus,
+  return storeSound({ name: s.name, blob: blobNow(s), drive: driveOf(s), tags: s.tags, pan: s.pan, chorus: s.chorus,
     delay: s.delay, reverb: s.reverb, ...opts });
 }
 // a value of the sound by id (the mix's too)

@@ -311,21 +311,16 @@ static void t_fade(void)
     for (pi = 0; pi < (int)(sizeof presets / sizeof presets[0]); pi++)
         for (ni = 0; ni < 3; ni++) {
             int16_t pp[QD_QUAD_NP];
-            int32_t sa, sb, ss, sc, peak = 0, bound, fade_err = 0, a0 = 0, a1 = 0;
+            int32_t sa, sb, ss, sc, sj, peak = 0, bound, fade_err = 0;
             uint32_t i;
             int a;
             qd_quad_preset_patch(presets[pi], pp);
-            /* A alone (its amplitude at the end of the block before the steal's, A0, and of the steal's, A1) */
+            /* A alone */
             reset(16);
             qd_pool_set_track(&P, 0, 1, 0);
-            a = qd_pool_note_on(&P, 0, &O[0], notes[ni][0], 100, pp);
-            for (k = 0; k < FB; k++) {
+            qd_pool_note_on(&P, 0, &O[0], notes[ni][0], 100, pp);
+            for (k = 0; k < FB; k++)
                 block(cleanA + k * CTL);
-                if (k == KB - 1u)
-                    a0 = qd_quad_voice_level(&P.v[a].q);
-                if (k == KB)
-                    a1 = qd_quad_voice_level(&P.v[a].q);
-            }
             /* B alone, from where it starts in the steal (the block after the fade) */
             reset(16);
             memset(cleanB, 0, sizeof cleanB);
@@ -348,26 +343,30 @@ static void t_fade(void)
             for (i = 0; i < FB * CTL; i++)
                 cut[i] = i < KB * CTL ? cleanA[i] : cleanB[i];
             sa = maxstep(cleanA, w0, w1);
-            sb = maxstep(cleanB, (KB + 1u) * CTL, w1);
+            sb = maxstep(cleanB, (KB + 1u) * CTL, FB * CTL); /* (all of it: a saw's own fall is a step, and in the steal the
+                                                         * chip's oscillators run on, so it comes at another place) */
+            sj = abs(st[(KB + 1u) * CTL] - st[(KB + 1u) * CTL - 1u]);
             ss = maxstep(st, w0, w1);
             sc = maxstep(cut, w0, w1);
             for (i = w0; i < (KB + 1u) * CTL; i++)
                 peak = abs(cleanA[i]) > peak ? abs(cleanA[i]) : peak;
-            /* the fade: A's own samples, its amplitude ramped from A0 to 0 across the block where the clean render ramps
-             * from A0 to A1 (the engine's ramp, voice.c's m.amp1 = 0): within a few units of that */
+            /* the fade: A's own samples under a ramp from full to 0 across the block (quad_voice.c's amp0, amp1) */
             for (i = 0; i < CTL; i++) {
-                double u = (i + 1.0) / CTL, gc = a0 + (a1 - a0) * u, gs = a0 * (1.0 - u);
-                double want = gc > 0.0 ? cleanA[KB * CTL + i] * gs / gc : 0.0;
+                const double want = cleanA[KB * CTL + i] * (1.0 - (i + 1.0) / CTL);
                 int32_t e = (int32_t)fabs(st[KB * CTL + i] - want);
                 fade_err = e > fade_err ? e : fade_err;
             }
-            bound = (sa > sb ? sa : sb) + peak / (int32_t)CTL + 2;
+            bound = (sa > sb ? sa : sb) * 17 / 16 + peak / (int32_t)CTL + 2; /* (1/16: the chip's DC coupling is
+                                                         * elsewhere than in a voice that was silent) */
             printf("    %-11s %d -> %d: steal %5d, clean A %5d, B %5d, hard cut %5d (bound %5d); the fade within %d of A's"
                    " ramp\n", qd_quad_preset_name(presets[pi]), notes[ni][0], notes[ni][1], ss, sa, sb, sc, bound, fade_err);
             CHECK(ss <= bound, "fade %s: a step of %d at the steal (clean %d / %d, one block's ramp %d)",
                   qd_quad_preset_name(presets[pi]), ss, sa, sb, peak / CTL);
-            CHECK(fade_err <= 4 + peak / 1000, "fade %s: the fade block is not A's ramp to 0 (off by %d)",
+            /* (1 %: the kill lowers the gate too, so the chip's own release starts within the block) */
+            CHECK(fade_err <= 4 + peak / 100, "fade %s: the fade block is not A's ramp to 0 (off by %d)",
                   qd_quad_preset_name(presets[pi]), fade_err);
+            CHECK(sj <= 2 * peak / (int32_t)CTL + 2, "fade %s: a step of %d where the fade ends and the note starts",
+                  qd_quad_preset_name(presets[pi]), sj);
             if (ss - (sa > sb ? sa : sb) > worst_excess)
                 worst_excess = ss - (sa > sb ? sa : sb);
         }
@@ -633,8 +632,8 @@ int main(void)
     t_glide();
     t_steal8();
     t_voice();
-    CHECK(qd_pool_is_dip_id(QD_QP_FTYPE) && qd_pool_is_dip_id(QD_QP_BWPOST) && !qd_pool_is_dip_id(QD_QP_FSHAPE) &&
-          !qd_pool_is_dip_id(QD_QP_FGAIN), "E2: a machine switched, BWPOST: the dip (the morph, the gain: not)");
+    CHECK(qd_pool_is_dip_id(QD_QP_FTYPE) && qd_pool_is_dip_id(QD_QP_DRPRE) && qd_pool_is_dip_id(QD_QP_CRPOST) &&
+          !qd_pool_is_dip_id(QD_QP_FREQ), "a filter mode or a ROUTE switched: the dip (FREQ: not)");
     printf("test_pool: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

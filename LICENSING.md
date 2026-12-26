@@ -18,7 +18,6 @@ adds or changes is MPL-2.0 too.
 | Everything in `core/`, `firmware/`, `tools/` and `art-mm/` not named below | Michael P Jones (Quixotic7), FIZZ and its additions; changes by saulofilho | MPL-2.0 |
 | FM TONE and the effects (`core/voice/quad/eng_quad.c`, `quad_tables.h`, `quad_times.h`; `core/voice/fx/cr_fx.c`, `cr_ram.h`, `fz_out.c`), from ChoralRoot FM-1 v0.25.1 | Michael P Jones (ChoralRoot's author) | MPL-2.0 |
 | The building blocks, tables and voice parts that replace Felucca's (`core/voice/quad/fz_*.h`, `tools/gen_fz_tables.py`) | FIZZ, written clean-room | MPL-2.0 |
-| `core/tests/ref/cr_quad_ref.c`, `cr_fx_ref.c`: test oracles that compile ChoralRoot's own tree (Felucca code included), fetched into `tools/build/` at test time | Michael P Jones; they build GPL code | GPL-3.0-only (`LICENSES/GPL-3.0.txt`): development only, never part of the firmware |
 | `firmware/fm1-base` (submodule): the FM-1 port, the installer's library and `felucca-bsp` | fm1-base (Charles Vestal); felucca-bsp and the update protocol and loader (Leo Kuroshita, Hügelton Instruments) | MPL-2.0, each file's header kept |
 | `site/` (the manager, the try page's restyle, the site's scripts and styles), from the same author's web tools | Michael P Jones (Quixotic7); changes by saulofilho | MPL-2.0 |
 | `site/install/` (`index.html`, `install.js`, `notes.js`, `fm1lib.js`): the install page | fm1-base's web installer (Charles Vestal; Leo Kuroshita, Hügelton Instruments), changes by Michael P Jones and saulofilho | MPL-2.0, each file's header kept |

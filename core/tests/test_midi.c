@@ -191,11 +191,14 @@ static void t_map(void)
     static const struct { uint8_t cc; int16_t id; } SOME[] = {
         {7, QD_LK_LEVEL}, {10, QD_LK_PAN}, {91, QD_LK_REVERB}, {93, QD_LK_CHORUS}, {94, QD_LK_DELAY}, {95, QD_MM_DRY},
         {74, QD_QP_FREQ}, {71, QD_QP_RESO}, {5, QD_QP_PTIM}, {65, QD_QP_PORT}, {73, QD_QP_EATK}, {75, QD_QP_EDEC},
-        {72, QD_QP_EREL}, {3, QD_QP_ATRIG}, {14, QD_QP_PHRT}, {17, QD_QP_B2KEY}, {19, QD_QP_PSLOPE},
-        {20, QD_QP_VMODE}, {24, QD_QP_VPRIO}, {27, QD_QP_RB1}, {29, QD_QP_ALGO}, {33, QD_QP_FDBK}, {37, QD_QP_OFSB2},
-        {43, QD_QP_ADLY}, {48, QD_QP_BDLY}, {49, QD_QP_FTYPE}, {52, QD_QP_FGAIN}, {57, QD_QP_FDLY},
-        {61, QD_QP_BWPOST}, {62, QD_QP_ESUS}, {63, QD_QP_AMOD}, {70, QD_QP_HOLD}, {76, QD_QP_LEVEL},
-        {78, QD_QP_DRPRE}, {81, QD_QP_CRPOST}, {82, QD_QP_LFO(0, QD_QL_SPEED)}, {89, QD_QP_LFO(0, QD_QL_FADE)},
+        {72, QD_QP_EREL}, {62, QD_QP_ESUS}, {9, QD_QP_HR}, {18, QD_QP_VEL}, {19, QD_QP_PSLOPE},
+        {20, QD_QP_VMODE}, {24, QD_QP_VPRIO}, {25, QD_QP_W1}, {29, QD_QP_M1}, {30, QD_QP_W2}, {33, QD_QP_F2},
+        {36, QD_QP_W3}, {41, QD_QP_M3}, {42, QD_QP_DETUNE}, {43, QD_QP_E2A}, {47, QD_QP_E2LINK}, {48, QD_QP_E3A},
+        {3, QD_QP_E3D}, {14, QD_QP_E3LINK}, {49, QD_QP_FTYPE}, {50, QD_QP_FDEPTH}, {51, QD_QP_FROUTE},
+        {52, QD_QP_CHIP}, {53, QD_QP_FATK}, {56, QD_QP_FREL}, {60, QD_QP_FKTRK}, {76, QD_QP_LEVEL},
+        {77, QD_QP_DRIVE}, {79, QD_QP_BITS}, {80, QD_QP_SRR}, {15, QD_QP_WORD}, {57, QD_QP_VEND}, {70, QD_QP_DLVL},
+        {78, QD_QP_SAY}, {81, QD_QP_SSPD}, {118, QD_QP_SMTH}, {82, QD_QP_LFO(0, QD_QL_SPEED)},
+        {89, QD_QP_LFO(0, QD_QL_FADE)},
         {90, QD_QP_LFO(1, QD_QL_SPEED)}, {92, QD_QP_LFO(1, QD_QL_MULT)}, {102, QD_QP_LFO(1, QD_QL_DEPTH)},
         {107, QD_QP_LFO(1, QD_QL_FADE)}, {108, QD_QP_LFO(2, QD_QL_SPEED)}, {111, QD_QP_LFO(2, QD_QL_DEST)},
         {115, QD_QP_LFO(2, QD_QL_FADE)}};
@@ -217,19 +220,18 @@ static void t_map(void)
         for (c2 = c + 1; c2 < 128; c2++)
             uniq &= qd_midi_cc_id(c2) != id;
     }
-    CHECK(n == 13 + 83 && rt && uniq, "96 CCs mapped (%d), each value once, read back both ways", n);
-    CHECK(qd_midi_id_cc(QD_QP_RB2) == 27 && qd_midi_id_cc(QD_QP_MOD(0, QD_QM_DEPTH)) < 0,
-          "RATIO B's halves: CC 27; the MOD slots none");
+    CHECK(n == 13 + 86 && rt && uniq, "99 CCs mapped (%d), each value once, read back both ways", n);
+    CHECK(qd_midi_id_cc(QD_QP_MOD(0, QD_QM_DEPTH)) < 0, "the MOD slots: no CC");
     for (ok = 1, c = 0; c < 128; c++) {                 /* (a value of 128 places or more: every CC comes back) */
         ok &= qd_midi_value_cc(QD_QP_FREQ, qd_midi_cc_value(QD_QP_FREQ, c)) == c;
         ok &= qd_midi_value_cc(QD_LK_PAN, qd_midi_cc_value(QD_LK_PAN, c)) == c;
-        ok &= qd_midi_value_cc(QD_QP_RB1, qd_midi_cc_value(QD_QP_RB1, c)) == c;
+        ok &= qd_midi_value_cc(QD_QP_SAY, qd_midi_cc_value(QD_QP_SAY, c)) == c;
     }
-    CHECK(ok, "CC -> value -> CC: the same CC (FREQ, PAN, RATIO B's pair)");
+    CHECK(ok, "CC -> value -> CC: the same CC (FREQ, PAN, SAY's words)");
     CHECK(qd_midi_cc_value(QD_QP_FREQ, 0) == lo_of(QD_QP_FREQ) && qd_midi_cc_value(QD_QP_FREQ, 127) == hi_of(QD_QP_FREQ) &&
               qd_midi_cc_value(QD_LK_PAN, 0) == -64 && qd_midi_cc_value(QD_LK_PAN, 127) == 63 &&
-              qd_midi_cc_value(QD_QP_ALGO, 0) == lo_of(QD_QP_ALGO) && qd_midi_cc_value(QD_QP_ALGO, 127) == hi_of(QD_QP_ALGO),
-          "0 .. 127 over the whole range (FREQ, PAN -64..63, ALGORITHM)");
+              qd_midi_cc_value(QD_QP_WORD, 0) == lo_of(QD_QP_WORD) && qd_midi_cc_value(QD_QP_WORD, 127) == hi_of(QD_QP_WORD),
+          "0 .. 127 over the whole range (FREQ, PAN -64..63, WORD)");
 }
 
 /* ================================================================ the channels */
@@ -296,21 +298,19 @@ static void t_lists(void)
         ok &= A.model.t[0].patch[dest] == qd_quad_dest_step(first, pos);
     }
     CHECK(ok, "every DEST in the knob's order, CC -> DEST -> CC (%d of them)", n);
-    cc(1, 49, 0);
-    CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_MULTI, "MACHINE 0: MULTI (the menu's first)");
-    cc(1, 49, 127);
-    CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_EQ, "127: EQ (its last)");
-    cc(1, 49, qd_midi_value_cc(QD_QP_FTYPE, QD_QF_LP12));
-    CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_LP12, "LEGACY: LP12, its default TYPE");
-    qd_player_live_edit(&A.player, 0, QD_QP_FTYPE, QD_QF_HP12);
-    cc(1, 49, qd_midi_value_cc(QD_QP_FTYPE, QD_QF_OFF) + 1);
-    CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_HP12, "LEGACY again (another CC on its place): HP12 kept");
-    cc(1, 49, qd_midi_value_cc(QD_QP_FTYPE, QD_QF_COMBN));
-    CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_COMBN, "COMB-");
-    cc(1, 27, 127);
-    CHECK(A.model.t[0].patch[QD_QP_RB1] == 18 && A.model.t[0].patch[QD_QP_RB2] == 18, "RATIO B 127: the pair's last");
-    cc(1, 27, qd_midi_value_cc(QD_QP_RB1, 60));
-    CHECK(A.model.t[0].patch[QD_QP_RB1] * 19 + A.model.t[0].patch[QD_QP_RB2] == 60, "RATIO B: 1.00 / 1.00 (60)");
+    {   /* the filter's modes: 0 the menu's first (OFF), 127 its last (ALL), and every one reached by its own CC */
+        int m, miss = 0;
+        cc(1, 49, 0);
+        CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_OFF, "FILTER TYPE 0: OFF, the menu's first (%d)",
+              A.model.t[0].patch[QD_QP_FTYPE]);
+        cc(1, 49, 127);
+        CHECK(A.model.t[0].patch[QD_QP_FTYPE] == QD_QF_ALL, "127: ALL, its last (%d)", A.model.t[0].patch[QD_QP_FTYPE]);
+        for (m = 0; m < QD_QF_N; m++) {
+            cc(1, 49, qd_midi_value_cc(QD_QP_FTYPE, m));
+            miss |= (A.model.t[0].patch[QD_QP_FTYPE] != m) << m;
+        }
+        CHECK(!miss, "every filter mode, mode -> CC 49 -> mode (not back: bits %02x)", miss);
+    }
 }
 
 /* ================================================================ recording */
@@ -882,14 +882,14 @@ static void t_engine_side(void)
     int p0;
     start();
     A.model.t[0].patch[QD_QP_VPRIO] = 2;                /* (values the side carries: VPRIO, 74..101, a slot's) */
-    A.model.t[0].patch[QD_QP_AMOD] = 1;
+    A.model.t[0].patch[QD_QP_E2D] = 9;
     A.model.t[0].patch[QD_QP_BITS] = 77;
-    A.model.t[0].patch[QD_QP_FDBK] = 99;
+    A.model.t[0].patch[QD_QP_PW1] = 99;
     run(10);
     orig = PAT()->snd[0];
     engine_set(2);
     x = PAT()->snd[0];
-    CHECK(qd_msnd_is(x.patch) && x.patch[QD_QP_ALGO] == orig.patch[QD_QP_ALGO] &&
+    CHECK(qd_msnd_is(x.patch) && x.patch[QD_QP_W1] == orig.patch[QD_QP_W1] &&
               x.patch[QD_QP_LFO(1, QD_QL_SPEED)] == orig.patch[QD_QP_LFO(1, QD_QL_SPEED)] &&
               (x.patch[QD_MSND_CC(0)] & 0xFF) == 16 && !x.patch[QD_MSND_ID[0]] && !strcmp(x.name, "MIDI"),
           "MIDI: a new MIDI sound (untouched, CC 16) over the FM TONE one's other values");
@@ -938,7 +938,7 @@ static void t_engine_side(void)
     qd_track_load_sound(&A.model.t[1], 0, "MPRE", x.patch);
     run(10);
     CHECK(qd_msnd_is(PAT()->snd[1].patch) && PAT()->snd[1].patch[QD_MSND_ID[0]] == 55 &&
-              PAT()->snd[1].patch[QD_QP_ALGO] == o1.patch[QD_QP_ALGO] &&
+              PAT()->snd[1].patch[QD_QP_W1] == o1.patch[QD_QP_W1] &&
               PAT()->snd[1].patch[QD_QP_LFO(2, QD_QL_SPEED)] == o1.patch[QD_QP_LFO(2, QD_QL_SPEED)] &&
               !memcmp(A.model.t[1].patch, PAT()->snd[1].patch, sizeof o1.patch) && PAT()->trk[1].mout == 2,
           "a MIDI sound loaded over an FM TONE one: the FM TONE one's other values kept, FM+MIDI's mark gone");
@@ -1076,7 +1076,7 @@ int main(void)
     } G[] = {
         {"the map: the plan's numbers, both ways, 0..127", t_map},
         {"channels: a track's, 15 the selected, 16 none; the mixer", t_channels},
-        {"lists: LFO DEST, MACHINE (LEGACY's TYPE), RATIO B", t_lists},
+        {"lists: LFO DEST, FILTER TYPE", t_lists},
         {"REC + AUTOMATION: the selected track records", t_rec},
         {"MIDI CH 1..15, a stored 16", t_midi_ch},
         {"the remote: keys, buttons, encoders, faders, MASTER, CC 123", t_remote},

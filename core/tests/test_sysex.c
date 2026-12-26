@@ -68,30 +68,30 @@ static uint32_t frame(uint8_t *f, int cmd, const uint8_t *body, uint32_t n)
 static uint32_t store_msg(uint8_t *f, int flags, int slot, const char *name, const uint8_t *blob, int drive, int track,
                           int pan, int ch, int dl, int rv, int mask)
 {
-    uint8_t b[QD_SX_STORE_BODY];
+    uint8_t b[QD_SX_STORE6_BODY];
     uint32_t o = 0, i;
     b[o++] = (uint8_t)flags, b[o++] = (uint8_t)(slot >> 7), b[o++] = (uint8_t)(slot & 0x7F);
     for (i = 0; i < QD_SX_NAME; i++)
         b[o++] = (uint8_t)(i < strlen(name) ? name[i] : ' ');
     b[o++] = (uint8_t)drive, b[o++] = (uint8_t)track, b[o++] = (uint8_t)pan, b[o++] = (uint8_t)ch, b[o++] = (uint8_t)dl,
     b[o++] = (uint8_t)rv, b[o++] = (uint8_t)mask;
-    o += qd_sx_pack7(blob, QD_SX_BLOB, b + o);
-    return frame(f, QD_SX_STORE, b, o);
+    o += qd_sx_pack7(blob, QD_SX_BLOB6, b + o);
+    return frame(f, QD_SX_STORE6, b, o);
 }
 /* P1.5x: the same with the tags byte after the body */
 static uint32_t store_msg_tags(uint8_t *f, int flags, int slot, const char *name, const uint8_t *blob, int track, int pan,
                                int ch, int dl, int rv, int mask, int tags)
 {
-    uint8_t b[QD_SX_STORE_BODY + 1];
+    uint8_t b[QD_SX_STORE6_BODY + 1];
     uint32_t o = 0, i;
     b[o++] = (uint8_t)flags, b[o++] = (uint8_t)(slot >> 7), b[o++] = (uint8_t)(slot & 0x7F);
     for (i = 0; i < QD_SX_NAME; i++)
         b[o++] = (uint8_t)(i < strlen(name) ? name[i] : ' ');
     b[o++] = 0, b[o++] = (uint8_t)track, b[o++] = (uint8_t)pan, b[o++] = (uint8_t)ch, b[o++] = (uint8_t)dl,
     b[o++] = (uint8_t)rv, b[o++] = (uint8_t)mask;
-    o += qd_sx_pack7(blob, QD_SX_BLOB, b + o);
+    o += qd_sx_pack7(blob, QD_SX_BLOB6, b + o);
     b[o++] = (uint8_t)tags;
-    return frame(f, QD_SX_STORE, b, o);
+    return frame(f, QD_SX_STORE6, b, o);
 }
 static uint8_t R[QD_SX_FRAME_MAX];
 static int rn;
@@ -238,10 +238,10 @@ static int ack_v1(void) { return R[8] << 7 | R[9]; }
 static int ack_v2(void) { return R[10] << 7 | R[11]; }
 static int mine_store(const char *name, int tags)       /* a MY preset (STORE, the first free): its place (1-based) */
 {
-    uint8_t f[200], blob[QD_QUAD_BLOB5];
+    uint8_t f[200], blob[QD_QUAD_BLOB];
     int16_t p[QD_QUAD_NP];
     qd_quad_preset_patch(2, p);
-    qd_quad_pack5(p, blob);
+    qd_quad_pack(p, blob);
     send(f, store_msg_tags(f, 0, 0, name, blob, 0, 64, 0, 0, 0, 0, tags));
     return status() == QD_SX_OK ? rslot() : -1;
 }
@@ -1063,11 +1063,11 @@ static void phase1_tests(void)
           "FLUSH: a STATUS when everything is written (dirty before, not after)");
     /* STORE onto track 7: BAD TRACK, nothing stored */
     {
-        uint8_t f[200], blob[QD_QUAD_BLOB5];
+        uint8_t f[200], blob[QD_QUAD_BLOB];
         int16_t p[QD_QUAD_NP];
         const int fr = qd_lib_free_slot(&A);
         qd_quad_preset_patch(2, p);
-        qd_quad_pack5(p, blob);
+        qd_quad_pack(p, blob);
         send(f, store_msg(f, QD_SXF_LOAD, 0, "TRACK7", blob, 0, 6, 64, 0, 0, 0, 0));
         CHECK(status() == QD_SX_BAD_TRACK && qd_lib_free_slot(&A) == fr, "STORE with LOAD onto track 7: BAD TRACK, nothing stored");
     }
@@ -1161,12 +1161,12 @@ static void p2b_tests(void)
     param(1, QD_QP_UNI, 4, 0);
     CHECK(A.model.t[1].patch[QD_QP_UNI] == 4, "PARAM: the VOICE page's UNISON (4)");
     A.sel = 4;
-    param(QD_SXP_SELECTED, QD_QP_RESO, 3000, QD_SXP_ACK);
-    CHECK(ack(QD_SX_PARAM) == QD_SX_OK && ack_v1() == 5 && A.model.t[4].patch[QD_QP_RESO] == 3000, "PARAM onto track 127: the selected one (5)");
+    param(QD_SXP_SELECTED, QD_QP_RESO, 9, QD_SXP_ACK);
+    CHECK(ack(QD_SX_PARAM) == QD_SX_OK && ack_v1() == 5 && A.model.t[4].patch[QD_QP_RESO] == 9, "PARAM onto track 127: the selected one (5)");
     qd_app_play(&A);
     run(200);
-    n = param(1, QD_QP_FREQ, 4000, 0);
-    CHECK(n == 0 && A.model.t[1].patch[QD_QP_FREQ] == 4000, "PARAM while playing: taken at once (a knob's edit)");
+    n = param(1, QD_QP_FREQ, 1500, 0);
+    CHECK(n == 0 && A.model.t[1].patch[QD_QP_FREQ] == 1500, "PARAM while playing: taken at once (a knob's edit)");
     qd_app_stop(&A);
     run(800);
     CHECK(qd_undo_count(&A, -1) == u0, "PARAM: no undo level (%d -> %d)", u0, qd_undo_count(&A, -1));
@@ -1181,11 +1181,10 @@ static void p2b_tests(void)
         const uint8_t *body = R + 6, *x = body + 22 + n7 + 1;
         uint8_t blob[QD_QUAD_BLOB];
         qd_sx_unpack7(body + 22, (uint32_t)n7, blob);
-        blob[87] = body[15];
-        ok = qd_quad_unpack(blob, six ? QD_QUAD_BLOB : QD_QUAD_BLOB5, p0) && !memcmp(p0, A.model.t[2].patch, sizeof p0);
+        ok = qd_quad_unpack(blob, QD_QUAD_BLOB, p0) && !memcmp(p0, A.model.t[2].patch, sizeof p0);
         CHECK(reply_ok() && (R[6] & QD_SXF_DUMP) && (R[6] & QD_SXF_LOAD) && body[16] == 2 && ok && body[17] == 64 - 10 &&
                   body[20] == 33 && !memcmp(body + 3, A.model.t[2].sound_name, strlen(A.model.t[2].sound_name)) &&
-                  rn == 5 + 1 + (six ? QD_SX_STORE6_BODY : QD_SX_STORE_BODY) + 1 + QD_SX_XTRA + 2,
+                  rn == 5 + 1 + QD_SX_STORE6_BODY + 1 + QD_SX_XTRA + 2,
               "DUMP of track 3: a STORE frame with DUMP and LOAD, track 3, its name, patch, pan and sends, then its extras");
         CHECK((x[0] << 14 | x[1] << 7 | x[2]) == A.model.t[2].preset && (x[3] << 7 | x[4]) == A.model.t[2].sound &&
                   (x[5] & QD_SXX_EDITED) && (x[5] & QD_SXX_SELECTED) && x[7] == 2 &&
@@ -1356,7 +1355,6 @@ static void msnd_tests(void)
         const uint8_t *body = R + 6;
         uint8_t blob[QD_QUAD_BLOB];
         qd_sx_unpack7(body + 22, QD_SX_BLOB6_7, blob);
-        blob[87] = body[15];
         CHECK(reply_ok() && R[5] == QD_SX_STORE6 && qd_quad_unpack(blob, QD_QUAD_BLOB, p0) && !memcmp(p0, mp, sizeof mp) &&
                   !memcmp(blob + QD_QUAD_BLOB - 4, "MIDI", 4),
               "its DUMP: a STORE6 whose blob is the MIDI sound (\"MIDI\" in its last four bytes)");
@@ -1453,7 +1451,7 @@ static void browse_tests(void)
 
 int main(int argc, char **argv)
 {
-    static uint8_t f[256], in[256], pk[300], un[300], blob[QD_QUAD_BLOB5], blob2[QD_QUAD_BLOB5];
+    static uint8_t f[256], in[256], pk[300], un[300], blob[QD_QUAD_BLOB], blob2[QD_QUAD_BLOB];
     static int16_t p0[QD_QUAD_NP], p1[QD_QUAD_NP];
     uint32_t n, i;
     int ok, k, s0;
@@ -1491,12 +1489,11 @@ int main(int argc, char **argv)
     CHECK(reply_ok() && R[5] == QD_SX_R_IDENTITY && R[6] == 1 && rn == 7 + 16 + 2 && !memcmp(R + 7, "FIZZ 0.6.4-p1.5r", 16),
           "IDENTITY: 41, protocol 1, \"FIZZ 0.6.4-p1.5r\" (%d bytes)", rn);
 
-    fresh();                                            /* a round trip: EP with DRIVE 33 into the first free */
-    qd_quad_preset_patch(1, p0);
+    fresh();                                            /* a round trip: RING BELL with DRIVE 33 into the first free */
+    qd_quad_preset_patch(4, p0);
     p0[QD_QP_DRIVE] = 33;
-    qd_quad_pack5(p0, blob);
+    qd_quad_pack(p0, blob);
     memcpy(blob2, blob, sizeof blob2);
-    blob2[87] = 0;                                      /* (as ChoralRoot's blob: DRIVE in its own byte) */
     s0 = qd_lib_free_slot(&A);
     n = store_msg(f, 0, 0, "MY EP", blob2, 33, 0, 64, 0, 0, 0, 0);
     send(f, n);
@@ -1508,7 +1505,7 @@ int main(int argc, char **argv)
               LIB(&A, k - 1)->tags == QD_PKB(QD_PK_KEYS), "P1.5t: one of MY presets, imported, its own id, its kind (KEYS)");
     CHECK(A.ui.tk == QD_TK_IMPORT && !strcmp(A.ui.imp_name, "MY EP") && A.ui.imp_slot == k && !A.ui.imp_pool,
           "the panel: the import's takeover (its name, its slot)");
-    qd_quad_unpack(blob, QD_QUAD_BLOB5, p1);
+    qd_quad_unpack(blob, QD_QUAD_BLOB, p1);
     CHECK(!memcmp(p0, p1, sizeof p0), "(the blob as FIZZ packs it unpacks the same)");
     n = store_msg(f, 0, 7, "SEVEN", blob2, 0, 0, 64, 0, 0, 0, 0);
     send(f, n);
@@ -1559,7 +1556,7 @@ int main(int argc, char **argv)
         CHECK(status() == QD_SX_OK && LIB(&A, m)->tags == (QD_PKB(QD_PK_PAD) | QD_PKB(QD_PK_FX)) &&
                   LIB(&A, m)->pan == 10 && LIB(&A, m)->reverb == 60 && A.model.t[3].mix.pan == 10 &&
                   A.model.t[3].mix.chorus == 40 && A.model.t[3].mix.delay == 50 && A.model.t[3].mix.reverb == 60,
-              "the tags byte (133 bytes): PAD, FX; LOAD: track 4 takes its pan and sends");
+              "the tags byte (170 bytes): PAD, FX; LOAD: track 4 takes its pan and sends");
         n = store_msg_tags(f, 0, 0, "TAGS ZERO", blob2, 0, 64, 0, 0, 0, 0, 0);
         send(f, n);
         m = rslot() - 1;
@@ -1599,7 +1596,7 @@ int main(int argc, char **argv)
     n = store_msg(f, 0, 0, "NOT FM", blob2, 0, 0, 64, 0, 0, 0, 0);
     blob2[0] = blob[0];
     send(f, n);
-    CHECK(status() == QD_SX_BAD_PATCH && qd_lib_free_slot(&A) == s0, "not an FM TONE blob: BAD PATCH");
+    CHECK(status() == QD_SX_BAD_PATCH && qd_lib_free_slot(&A) == s0, "not one of this voice's blobs: BAD PATCH");
     n = frame(f, 0x2F, 0, 0);
     send(f, n);
     CHECK(reply_ok() && R[5] == QD_SX_R_ERROR && R[6] == QD_SX_BAD_COMMAND && R[7] == 0x2F, "an unknown command: 7F 07 2F");
@@ -1799,7 +1796,7 @@ int main(int argc, char **argv)
                    LIB(&A, slot - 1)->tags == want[k].tags && LIB(&A, slot - 1)->pan == want[k].pan &&
                    LIB(&A, slot - 1)->reverb == want[k].reverb && LIB(&A, slot - 1)->chorus == want[k].chorus;
         }
-        CHECK(ok3, "stored back (the flag cleared): the same places, names, patches (110 values), tags, pan, sends");
+        CHECK(ok3, "stored back (the flag cleared): the same places, names, patches (every value), tags, pan, sends");
         {   /* a factory preset: back as a new MY preset */
             const uint8_t db[3] = {QD_SXS_FACTORY, 0, 7};
             qd_sound_t fs;
@@ -1831,9 +1828,6 @@ int main(int argc, char **argv)
                 seed = seed * 1664525u + 1013904223u;
                 pp[j] = (int16_t)(lo + (int)((seed >> 8) % (uint32_t)(hi - lo + 1)));
             }
-            if (k % 3 == 0)                             /* (a third with every value 74.. at its default: STORE) */
-                for (j = 74; j < QD_QUAD_NP; j++)
-                    qd_quad_value_range(j, 0, 0, &pp[j]);
             snprintf(nm, sizeof nm, "ALL %03d", k + 1);
             qd_lib_store(&A, k, nm, pp);
             {
@@ -1857,7 +1851,7 @@ int main(int argc, char **argv)
                 }
                 run(1);
             }
-            CHECK(nd == QD_NLIB && five > 50 * QD_NLIB / 256 && six > 100 * QD_NLIB / 256, "DUMP all of MY PRESETS: %d "
+            CHECK(nd == QD_NLIB && !five && six == QD_NLIB, "DUMP all of MY PRESETS: %d "
                   "frames, paced (%d STORE, %d STORE6) in %d ms", nd, five, six, g);
         }
         fresh();

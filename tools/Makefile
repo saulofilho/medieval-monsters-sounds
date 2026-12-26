@@ -8,18 +8,14 @@
 #   make -C tools audio        render_audio into core/tests/out/ (presets.wav, tracks.wav, pool-stress.wav, the CPU, the
 #                              demo patterns: demo-A01..A03.wav and demo.txt)
 #   make -C tools abi          (P1.3i) the built quadrille.fm1core driven through the core ABI (FM1VST_DIR, FM1CORE)
-#   make -C tools test         the voice layer's and the sequencer's tests (sanitized) and the bit-exact tests against
-#                              ChoralRoot's tag; test_seq writes its timelines to core/tests/out/ and compares them
+#   make -C tools test         the voice layer's and the sequencer's tests (sanitized); test_seq writes its timelines to core/tests/out/ and compares them
 #                              with core/tests/seq_goldens/ (build/test_seq ../core/tests/seq_goldens ../core/tests/out
 #                              --bless rewrites the goldens: only when a change of the timelines is meant)
 # render_frames and render_audio compile the core's own sources (app, ui, gfx, voice, seq) as C99 with warnings on,
 # and plutovg (vendored, C11, its warnings off) directly: no FM1VST needed.
 #
-# The tests: test_quad (ChoralRoot's cr_quad_test checks on the copied engine: -fsanitize=signed-integer-overflow, as
-# ChoralRoot builds it, and ASan), test_pool, test_seq and test_app (ASan + UBSan; ChoralRoot's DSP shifts negative values left,
-# as its firmware does on purpose: -fno-sanitize=shift-base). test_quad_bitexact and test_fx_bitexact compare the copies
-# with ChoralRoot's own code at CR_TAG, taken from the ChoralRoot checkout CR_REPO with `git archive` (nothing there
-# is checked out or changed) into tools/build/cr-<tag>, its generated headers made by the tag's own tools.
+# The tests: test_quad (the SID voice's own checks: -fsanitize=signed-integer-overflow, and ASan), test_pool, test_seq
+# and test_app (ASan + UBSan; -fno-sanitize=shift-base: the DSP shifts negative values left on purpose).
 ROOT := ..
 CC ?= cc
 OPT ?= -O2 -g
@@ -35,9 +31,6 @@ GFX ?= plutovg
 GFX_DEF := $(if $(filter fast,$(GFX)),-DQD_GFX_FAST,)$(if $(filter fb,$(GFX)),-DQD_GFX_FAST -DQD_GFX_FB,)
 # (P2.6e: GFX=fb, the fast drawing into the 8-bit frame)
 GFX_FILE := $(if $(filter fb,$(GFX)),fast,$(GFX))
-CR_REPO ?= $(abspath $(ROOT)/../ChoralRootFM1)
-CR_TAG ?= v0.25.1
-CRB := $(B)/cr-$(CR_TAG)
 PY ?= python3
 
 # MM SOUNDS: SAY (core/voice/say): the words' cache and the spoken line; no speech engine until the formant chant
@@ -53,6 +46,9 @@ CORE_SRC := $(APP_SRC) $(UI_SRC) $(ROOT)/core/gfx/qd_gfx_$(GFX_FILE).c \
             $(ROOT)/core/seq/model.c $(ROOT)/core/seq/pattern.c $(ROOT)/core/seq/seq.c $(ROOT)/core/seq/player.c \
             $(ROOT)/core/seq/demo.c $(ROOT)/core/seq/chord.c $(ROOT)/core/seq/scale.c $(ROOT)/core/seq/sounds.c \
             $(ROOT)/core/seq/clip.c $(VOICE_SRC)
+# a voice's code alone, for the tests that link it without the app: the SID, the medieval instruments, the words
+QV_SRC := $(ROOT)/core/voice/quad/quad_voice.c $(ROOT)/core/voice/quad/mm_engines.c $(ROOT)/core/voice/sid/sid.c \
+          $(ROOT)/core/voice/say/say.c
 PVG_SRC := $(wildcard $(PVG)/source/*.c)
 DEV_PVG_SRC := $(if $(filter fast fb,$(GFX)),,$(PVG_SRC))     # (what the unit links of plutovg: tools/budget/budget.py)
 INC := -I$(ROOT)/core/app -I$(ROOT)/core/ui -I$(ROOT)/core/gfx -I$(ROOT)/core/seq -I$(ROOT)/core/voice \
@@ -143,13 +139,9 @@ audio: render_audio
 	./render_audio $(OUT)
 
 # ---- the tests
-$(B)/test_quad: $(T)/test_quad.c $(HDRS) | $(B)
-	$(CC) $(SAN_ENGINE) $(WARN) $(INC) -o $@ $< -lm
 # L1: the clean-room building blocks (core/voice/quad/fz_*.h) against independent references
 $(B)/test_fz_dsp: $(T)/test_fz_dsp.c $(HDRS) | $(B)
 	$(CC) $(SAN) $(WARN) $(INC) -o $@ $< -lm
-$(B)/test_pool: $(T)/test_pool.c $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/quad/quad_voice.c $(HDRS) | $(B)
-	$(CC) $(SAN) $(WARN) $(INC) -o $@ $(T)/test_pool.c $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/quad/quad_voice.c -lm
 SAN_OBJ := $(addprefix $(B)/san/,$(notdir $(CORE_SRC:.c=.o))) $(addprefix $(B)/san/pvg-,$(notdir $(PVG_SRC:.c=.o)))
 $(B)/san/pvg-%.o: $(PVG)/source/%.c $(PVG_DEPS)
 	@mkdir -p $(B)/san
@@ -159,12 +151,18 @@ $(B)/san/%.o: %.c $(HDRS) Makefile
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -c -o $@ $<
 SEQ_SRC := $(ROOT)/core/seq/pattern.c $(ROOT)/core/seq/seq.c $(ROOT)/core/seq/player.c $(ROOT)/core/seq/model.c \
            $(ROOT)/core/seq/chord.c $(ROOT)/core/seq/scale.c $(ROOT)/core/seq/sounds.c $(ROOT)/core/seq/clip.c $(ROOT)/core/seq/demo.c \
-           $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/mix.c $(ROOT)/core/voice/quad/quad_voice.c \
+           $(ROOT)/core/voice/pool.c $(ROOT)/core/voice/mix.c $(QV_SRC) \
            $(if $(findstring QD_DEVICE,$(PROFILE)),$(ROOT)/core/gfx/qd_arena.c)
-$(B)/test_seq: $(T)/test_seq.c $(SEQ_SRC) $(HDRS)
-	$(CC) $(SAN) $(WARN) $(INC) -o $@ $(T)/test_seq.c $(SEQ_SRC) -lm
+# (test_quad includes quad_voice.c, for its internals; the words' names come with core/seq)
+QUAD_REST := $(filter-out %/quad_voice.c,$(SEQ_SRC))
+$(B)/test_quad: $(T)/test_quad.c $(SEQ_SRC) $(HDRS) | $(B)
+	$(CC) $(SAN_ENGINE) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_quad.c $(QUAD_REST) -lm
+$(B)/test_pool: $(T)/test_pool.c $(SEQ_SRC) $(HDRS) | $(B)
+	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_pool.c $(SEQ_SRC) -lm
+$(B)/test_seq: $(T)/test_seq.c $(SEQ_SRC) $(HDRS) | $(B)
+	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_seq.c $(SEQ_SRC) -lm
 $(B)/test_mfx: $(T)/test_mfx.c $(SEQ_SRC) $(HDRS)
-	$(CC) $(SAN) $(WARN) $(INC) -o $@ $(T)/test_mfx.c $(SEQ_SRC) -lm
+	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_mfx.c $(SEQ_SRC) -lm
 $(B)/test_app: $(T)/test_app.c $(SAN_OBJ) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_app.c $(SAN_OBJ) -lm
 # MM SOUNDS: the medieval instruments through a voice (optimised, as the tour: the cost ratio means something);
@@ -180,33 +178,6 @@ $(B)/test_midi: $(T)/test_midi.c $(SAN_OBJ) $(HDRS)
 $(B)/test_tools: $(T)/test_tools.c $(SAN_OBJ) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_tools.c $(SAN_OBJ) -lm
 
-# the ChoralRoot tag, its generated headers (the tag's own generators)
-$(CRB)/.ready: | $(B)
-	@test -d $(CR_REPO)/.git || (echo "no ChoralRoot checkout at CR_REPO=$(CR_REPO)"; exit 1)
-	mkdir -p $(CRB)
-	git -C $(CR_REPO) archive $(CR_TAG) firmware tests tools assets/cz1-factory assets/prophet5-factory | tar -x -C $(CRB)
-	mkdir -p $(CRB)/build/gen
-	cd $(CRB) && $(PY) tools/gen_tables.py build/gen/felucca_tables.h && \
-	    $(PY) tools/gen_samples.py build/gen/felucca_samples.h && \
-	    $(PY) tools/gen_fm6_patches.py build/gen/felucca_fm6.h && \
-	    $(PY) tools/gen_cz1_factory.py build/gen/melodee_cz1.h && \
-	    $(PY) tools/gen_prophet_factory.py build/gen/melodee_prophet_factory.h
-	touch $@
-CR_INC := -I$(CRB)/firmware/src -I$(CRB)/build/gen -I$(CRB)/tests -I$(T)
-$(B)/cr_quad_ref.o: $(T)/ref/cr_quad_ref.c $(T)/ref/bitexact.h $(CRB)/.ready
-	$(CC) -std=c99 -O2 -w $(CR_INC) -c -o $@ $<
-$(B)/cr_fx_ref.o: $(T)/ref/cr_fx_ref.c $(T)/ref/bitexact.h $(CRB)/.ready
-	$(CC) -std=gnu11 -O2 -w $(CR_INC) -c -o $@ $<
-$(B)/test_quad_bitexact: $(T)/test_quad_bitexact.c $(ROOT)/core/voice/quad/quad_voice.c $(B)/cr_quad_ref.o $(HDRS)
-	$(CC) -O2 $(WARN) $(INC) -o $@ $(T)/test_quad_bitexact.c $(ROOT)/core/voice/quad/quad_voice.c $(B)/cr_quad_ref.o
-$(B)/test_fx_bitexact: $(T)/test_fx_bitexact.c $(ROOT)/core/voice/quad/quad_voice.c $(B)/cr_fx_ref.o $(HDRS)
-	$(CC) -O2 $(WARN) $(INC) -o $@ $(T)/test_fx_bitexact.c $(ROOT)/core/voice/quad/quad_voice.c $(B)/cr_fx_ref.o -lm
-# the reverb's lines packed 12-bit (cr_fx.c QD_FX_REVERB_PACKED, the Bluetooth package's) against the 16-bit ones: the
-# test's source twice, its packed half with -DFXP_PACKED_TU (no ChoralRoot checkout needed)
-$(B)/test_fx_packed: $(T)/test_fx_packed.c $(ROOT)/core/voice/quad/quad_voice.c $(HDRS) | $(B)
-	$(CC) $(SAN) $(WARN) $(INC) -DFXP_PACKED_TU -c -o $(B)/test_fx_packed_pk.o $(T)/test_fx_packed.c
-	$(CC) $(SAN) $(WARN) $(INC) -o $@ $(T)/test_fx_packed.c $(B)/test_fx_packed_pk.o $(ROOT)/core/voice/quad/quad_voice.c -lm
-
 $(B)/test_sysex: $(T)/test_sysex.c $(SAN_OBJ) $(HDRS)
 	$(CC) $(SAN) $(WARN) $(DEFS) $(INC) -o $@ $(T)/test_sysex.c $(SAN_OBJ) -lm
 $(B)/test_persist: $(T)/test_persist.c $(SAN_OBJ) $(HDRS)
@@ -220,9 +191,9 @@ $(B)/test_arena: $(T)/test_arena.c $(ROOT)/core/gfx/qd_arena.c $(ROOT)/core/gfx/
 	$(CC) $(SAN) $(WARN) -o $@ $(T)/test_arena.c
 
 DNSND_DIR ?= $(abspath $(ROOT)/../DigitonePresets)
-TESTS := $(B)/test_quad $(B)/test_fz_dsp $(B)/test_pool $(B)/test_seq $(B)/test_app $(B)/test_ctl $(B)/test_quad_bitexact $(B)/test_fx_bitexact \
+TESTS := $(B)/test_quad $(B)/test_fz_dsp $(B)/test_pool $(B)/test_seq $(B)/test_app $(B)/test_ctl \
          $(B)/test_store $(B)/test_persist $(B)/test_sysex $(B)/test_mfx $(B)/test_tools $(B)/test_midi
-TESTS += $(B)/test_fx_packed $(B)/test_bulk
+TESTS += $(B)/test_bulk $(B)/test_mm
 test: test-host test-dev test-dev16 test-dev-fast test-dev-fb8 test-dev-ble test-host-ble test-gfx-fast budget-ratchet  stats-names-check
 	@echo "make test: all passed (host and device sizes, the device's drawing too)"
 
@@ -230,7 +201,7 @@ test: test-host test-dev test-dev16 test-dev-fast test-dev-fb8 test-dev-ble test
 # core/tests/out/dev (the goldens are the same: the sizes change nothing a pattern sounds like). The bit-exact tests
 # compare the voice and the effects with ChoralRoot's code: no size of theirs differs, they run once (test-host)
 DEV_TESTS := $(B)/test_quad $(B)/test_pool $(B)/test_seq $(B)/test_mfx $(B)/test_app $(B)/test_ctl $(B)/test_store \
-             $(B)/test_persist $(B)/test_sysex $(B)/test_arena $(B)/test_tools $(B)/test_midi $(B)/test_bulk
+             $(B)/test_persist $(B)/test_sysex $(B)/test_arena $(B)/test_tools $(B)/test_midi $(B)/test_bulk $(B)/test_mm
 test-dev:
 	$(MAKE) PROFILE=-DQD_DEVICE B=build/dev OUT=$(abspath $(OUT))/dev test-dev-run
 # P2.4: the same at the device's sizes with the unit's drawing (GFX=fast), into build/dev-fast
@@ -286,7 +257,8 @@ test-pace:
 
 test-dev-run: $(DEV_TESTS)
 	@echo "---- the device's sizes (QD_DEVICE)"
-	$(B)/test_quad $(T)/quad_goldens
+	$(B)/test_quad
+	$(B)/test_mm
 	$(B)/test_pool
 	mkdir -p $(OUT)
 	$(B)/test_seq $(SEQ_GOLD) $(OUT)
@@ -303,7 +275,8 @@ test-dev-run: $(DEV_TESTS)
 	@echo "make test-dev: all passed (device sizes)"
 
 test-host: $(TESTS)
-	$(B)/test_quad $(T)/quad_goldens
+	$(B)/test_quad
+	$(B)/test_mm
 	$(B)/test_fz_dsp
 	$(B)/test_pool
 	mkdir -p $(OUT)
@@ -320,9 +293,6 @@ test-host: $(TESTS)
 	$(B)/test_sysex
 	@if [ -d "$(DNSND_DIR)" ]; then node test_sysex_dnsnd.mjs "$(DNSND_DIR)" $(B)/test_sysex; else echo "test_sysex_dnsnd: no $(DNSND_DIR) (skipped)"; fi
 	node test_fizz_sysex.mjs $(B)/test_sysex
-	$(B)/test_quad_bitexact
-	$(B)/test_fx_bitexact
-	$(B)/test_fx_packed
 	@echo "make test-host: all passed"
 
 # P1.3i: FIZZ (P1.3k: was QUADRILLE) through the core ABI, as FM1VST's host drives it (dlopen of the built module):

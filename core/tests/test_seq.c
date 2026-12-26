@@ -668,32 +668,41 @@ static uint32_t r_fnv(const int16_t *p)
 typedef struct { int id, v; } rkv_t;
 static int R_POOL_CLAMPED;                              /* (a drum value outside its range: none should be) */
 #define R_N(a) ((int)(sizeof(a) / sizeof((a)[0])))
+#define R_L1(f) QD_QP_LFO(0, QD_QL_##f)
 static void r_pool_patch(int k, int16_t *p)
 {
     static const rkv_t KICK[] = {
-        {QD_QP_EDEC, 32}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 20}, {QD_QP_LFO(0, QD_QL_SPEED), 4000},
-        {QD_QP_LFO(0, QD_QL_MULT), 18}, {QD_QP_LFO(0, QD_QL_DEST), 1}, {QD_QP_LFO(0, QD_QL_WAVE), 5},
-        {QD_QP_LFO(0, QD_QL_TRIG), 4}, {QD_QP_LFO(0, QD_QL_DEPTH), 6399}, {QD_QP_ALEV, 60}, {QD_QP_ADEC, 4},
-        {QD_QP_AEND, 0}, {QD_QP_RA, 8}, {QD_QP_LEVEL, 127}};
-    static const rkv_t SNARE[] = {{QD_QP_FTYPE, QD_QF_LP12}, {QD_QP_FREQ, 9500}, {QD_QP_RESO, 1000}, {QD_QP_FDBK, 110},
-                                  {QD_QP_EDEC, 24}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 18}, {QD_QP_LEVEL, 120}};
-    static const rkv_t CLAP[] = {{QD_QP_FTYPE, QD_QF_LP12}, {QD_QP_FREQ, 10500}, {QD_QP_RESO, 3000}, {QD_QP_FDBK, 120},
-                                 {QD_QP_EDEC, 14}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 12}};
-    static const rkv_t GHOST[] = {{QD_QP_FTYPE, QD_QF_LP12}, {QD_QP_FREQ, 8000}, {QD_QP_RESO, 0}, {QD_QP_FDBK, 110},
-                                  {QD_QP_EDEC, 16}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 12}, {QD_QP_LEVEL, 70}};
-    static const rkv_t HAT[] = {{QD_QP_FREQ, 9500}, {QD_QP_RESO, 1000}, {QD_QP_EDEC, 10}, {QD_QP_ESUS, 0},
-                                {QD_QP_EREL, 8}};
-    static const rkv_t OHAT[] = {{QD_QP_FREQ, 9000}, {QD_QP_RESO, 1000}, {QD_QP_EDEC, 32}, {QD_QP_ESUS, 0},
-                                 {QD_QP_EREL, 26}};
+        {QD_QP_W1, QD_SW_TRI}, {QD_QP_C1, -12}, {QD_QP_W2, QD_SW_NOI}, {QD_QP_C2, 24}, {QD_QP_EDEC, 8}, {QD_QP_ESUS, 0},
+        {QD_QP_EREL, 6}, {QD_QP_E2LINK, 0}, {QD_QP_E2A, 0}, {QD_QP_E2D, 2}, {QD_QP_E2S, 0}, {QD_QP_E2R, 1},
+        {QD_QP_HR, 3}, {R_L1(SPEED), 72}, {R_L1(DEST), QD_D_P1}, {R_L1(WAVE), QD_LW_EXP}, {R_L1(TRIG), QD_LT_ONE},
+        {R_L1(DEPTH), 127}, {QD_QP_LEVEL, 127}};
+    static const rkv_t SNARE[] = {
+        {QD_QP_W1, QD_SW_NOI}, {QD_QP_C1, 12}, {QD_QP_W2, QD_SW_TRI}, {QD_QP_C2, 7}, {QD_QP_EDEC, 7}, {QD_QP_ESUS, 0},
+        {QD_QP_EREL, 6}, {QD_QP_E2LINK, 0}, {QD_QP_E2D, 5}, {QD_QP_E2S, 0}, {QD_QP_E2R, 4}, {QD_QP_HR, 3},
+        {QD_QP_FTYPE, QD_QF_HP}, {QD_QP_FREQ, 500}, {QD_QP_FROUTE, 1}, {R_L1(SPEED), 80}, {R_L1(DEST), QD_D_P2},
+        {R_L1(WAVE), QD_LW_EXP}, {R_L1(TRIG), QD_LT_ONE}, {R_L1(DEPTH), 100}, {QD_QP_LEVEL, 120}};
+    static const rkv_t CLAP[] = {
+        {QD_QP_W1, QD_SW_NOI}, {QD_QP_C1, 10}, {QD_QP_EDEC, 5}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 5},
+        {QD_QP_FTYPE, QD_QF_BP}, {QD_QP_FREQ, 900}, {QD_QP_RESO, 8}, {R_L1(MULT), 1}, {R_L1(DEST), QD_D_LEVEL},
+        {R_L1(WAVE), QD_LW_SAW}, {R_L1(TRIG), QD_LT_TRIG}, {R_L1(DEPTH), 100}, {R_L1(FADE), 80}, {QD_QP_LEVEL, 120}};
+    static const rkv_t GHOST[] = {                      /* (the snare, shorter and quieter) */
+        {QD_QP_W1, QD_SW_NOI}, {QD_QP_C1, 12}, {QD_QP_W2, QD_SW_TRI}, {QD_QP_C2, 7}, {QD_QP_EDEC, 5}, {QD_QP_ESUS, 0},
+        {QD_QP_EREL, 4}, {QD_QP_E2LINK, 0}, {QD_QP_E2D, 5}, {QD_QP_E2S, 0}, {QD_QP_E2R, 4}, {QD_QP_HR, 3},
+        {QD_QP_FTYPE, QD_QF_HP}, {QD_QP_FREQ, 500}, {QD_QP_FROUTE, 1}, {R_L1(SPEED), 80}, {R_L1(DEST), QD_D_P2},
+        {R_L1(WAVE), QD_LW_EXP}, {R_L1(TRIG), QD_LT_ONE}, {R_L1(DEPTH), 100}, {QD_QP_LEVEL, 70}};
+    static const rkv_t HAT[] = {{QD_QP_W1, QD_SW_NOI}, {QD_QP_C1, 24}, {QD_QP_EDEC, 3}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 2},
+                                {QD_QP_FTYPE, QD_QF_HP}, {QD_QP_FREQ, 1700}, {QD_QP_RESO, 4}};
+    static const rkv_t OHAT[] = {{QD_QP_W1, QD_SW_NOI}, {QD_QP_C1, 24}, {QD_QP_EDEC, 7}, {QD_QP_ESUS, 0}, {QD_QP_EREL, 7},
+                                 {QD_QP_FTYPE, QD_QF_HP}, {QD_QP_FREQ, 1600}, {QD_QP_RESO, 4}};
     const rkv_t *kv = 0;
     int n = 0, i, preset = k - 1;
     switch (k) {
     case 18: preset = 0, kv = KICK, n = R_N(KICK); break;
-    case 19: preset = 16, kv = SNARE, n = R_N(SNARE); break;
-    case 20: preset = 16, kv = CLAP, n = R_N(CLAP); break;
-    case 21: preset = 16, kv = GHOST, n = R_N(GHOST); break;
-    case 22: preset = 16, kv = HAT, n = R_N(HAT); break;
-    case 23: preset = 16, kv = OHAT, n = R_N(OHAT); break;
+    case 19: preset = 0, kv = SNARE, n = R_N(SNARE); break;
+    case 20: preset = 0, kv = CLAP, n = R_N(CLAP); break;
+    case 21: preset = 0, kv = GHOST, n = R_N(GHOST); break;
+    case 22: preset = 0, kv = HAT, n = R_N(HAT); break;
+    case 23: preset = 0, kv = OHAT, n = R_N(OHAT); break;
     default: break;
     }
     qd_quad_preset_patch(preset, p);
@@ -1260,7 +1269,7 @@ static void r_replay(int64_t end_sample)
                         qd_lock_range(id, &lo, &hi);
                         v = v < lo ? lo : v > hi ? hi : v;
                         if (id < QD_QUAD_NP) {
-                            const int routing = id == QD_QP_ALGO || id == QD_QP_FTYPE || id == QD_QP_PHRT ||
+                            const int routing = id == QD_QP_FTYPE || id == QD_QP_DRPRE || id == QD_QP_CRPOST ||
                                                 id == QD_QP_LFO(0, QD_QL_WAVE) || id == QD_QP_LFO(1, QD_QL_WAVE) ||
                                                 id == QD_QP_LFO(2, QD_QL_WAVE) || id == QD_QP_LFO(0, QD_QL_TRIG) ||
                                                 id == QD_QP_LFO(1, QD_QL_TRIG) || id == QD_QP_LFO(2, QD_QL_TRIG);
@@ -1673,11 +1682,11 @@ static void p_plocks(void)
     TP *p = tp_new(0, 120);
     TS *st;
     st = S(p, 0, 0, QD_TRIG_NOTE, 48, 0, 0, 0);
-    LK(st, QD_QP_FREQ, 4000);
-    LK(st, QD_QP_EDEC, 20);
+    LK(st, QD_QP_FREQ, 1400);
+    LK(st, QD_QP_EDEC, 11);
     st = S(p, 0, 4, QD_TRIG_NOTE, 48, 0, 0, 0);         /* a sound lock and p-locks: the p-locks win */
     st->sound = 9;
-    LK(st, QD_QP_HARM, -1200);
+    LK(st, QD_QP_C1, -12);
     LK(st, QD_QP_LEVEL, 80);
     st = S(p, 0, 8, QD_TRIG_NOTE, 55, 0, 0, 0);         /* the mix: pan, the three sends, the level */
     LK(st, QD_LK_PAN, -40);
@@ -1686,14 +1695,14 @@ static void p_plocks(void)
     LK(st, QD_LK_CHORUS, 30);
     LK(st, QD_LK_LEVEL, 70);
     st = S(p, 0, 12, QD_TRIG_NOTE, 60, 64, 0, 0);       /* a chord with an ALGO and FTYPE lock: from the trig, no dip */
-    LK(st, QD_QP_ALGO, 5);
+    LK(st, QD_QP_DRPRE, 1);
     LK(st, QD_QP_FTYPE, QD_QF_HP12);
-    LK(st, QD_QP_FREQ, 99999);                          /* (clamped to 127.00) */
+    LK(st, QD_QP_FREQ, 99999);                          /* (clamped to 2047) */
     st = S(p, 0, 14, QD_TRIG_NOTE, 62, 0, 0, 0);        /* LFO locks */
-    LK(st, QD_QP_LFO(0, QD_QL_DEPTH), 3000);
+    LK(st, QD_QP_LFO(0, QD_QL_DEPTH), 110);
     LK(st, QD_QP_LFO(0, QD_QL_DEST), 25);
-    pattern_test("p11-plocks", "p-locks: FREQ and AMP DEC; a sound lock with HARM and LEVEL over it; the mix (pan, "
-                 "delay, reverb, chorus, level); ALGO and TYPE on a chord; an LFO", 4.0, 1);
+    pattern_test("p11-plocks", "p-locks: FREQ and AMP DEC; a sound lock with OSC 1 COARSE and LEVEL over it; the mix (pan, "
+                 "delay, reverb, chorus, level); DRIVE's ROUTE and TYPE on a chord; an LFO", 4.0, 1);
 }
 
 static void p_lockstep(void)
@@ -1703,27 +1712,27 @@ static void p_lockstep(void)
     p->trk[2].length = 32;
     st = S(p, 2, 0, QD_TRIG_NOTE, 60, 64, 67, 0);       /* KEYS (EP): a chord held 8 steps */
     st->len = 10;
-    st = S(p, 2, 2, QD_TRIG_LOCK, 0, 0, 0, 0);          /* trigless: FREQ and AMP DEC into the held voices */
+    st = S(p, 2, 2, QD_TRIG_LOCK, 0, 0, 0, 0);          /* trigless: AMP DEC, FREQ and TYPE into the held voices */
+    LK(st, QD_QP_EDEC, 11);                             /* (in the ids' order, as the pool keeps them) */
+    LK(st, QD_QP_FREQ, 970);
     LK(st, QD_QP_FTYPE, QD_QF_LP12);
-    LK(st, QD_QP_FREQ, 6000);
-    LK(st, QD_QP_EDEC, 60);
-    st = S(p, 2, 4, QD_TRIG_LOCK, 0, 0, 0, 0);          /* ALGO and the filter TYPE: the dip */
-    LK(st, QD_QP_ALGO, 7);
+    st = S(p, 2, 4, QD_TRIG_LOCK, 0, 0, 0, 0);          /* DRIVE's ROUTE and the filter TYPE: the dip */
     LK(st, QD_QP_FTYPE, QD_QF_HP12);
+    LK(st, QD_QP_DRPRE, 1);
     st = S(p, 2, 5, QD_TRIG_LOCK, 0, 0, 0, 0);          /* an LFO's WAVE and TRIG, the pan */
     LK(st, QD_QP_LFO(1, QD_QL_WAVE), 3);
     LK(st, QD_QP_LFO(1, QD_QL_TRIG), 1);
     LK(st, QD_LK_PAN, 30);
-    st = S(p, 2, 6, QD_TRIG_LOCK, 0, 0, 0, 0);          /* the same ALGO again: no change, no dip */
-    LK(st, QD_QP_ALGO, 7);
+    st = S(p, 2, 6, QD_TRIG_LOCK, 0, 0, 0, 0);          /* the same ROUTE again: no change, no dip */
+    LK(st, QD_QP_DRPRE, 1);
     st = S(p, 2, 14, QD_TRIG_LOCK, 0, 0, 0, 0);         /* nothing sounding: nothing to lock */
-    LK(st, QD_QP_FREQ, 3000);
+    LK(st, QD_QP_FREQ, 480);
     st = S(p, 2, 16, QD_TRIG_NOTE, 62, 65, 0, 0);       /* a new chord: the track's sound again (no own values) */
     st->len = 9;                                        /* 6 steps */
     st = S(p, 2, 18, QD_TRIG_LOCK, 0, 0, 0, 0);
-    LK(st, QD_QP_PHRT, 0);
-    pattern_test("p12-lockstep", "LOCK (trigless) steps into a held chord: FREQ, AMP DEC; ALGO and TYPE (dips); an "
-                 "LFO's WAVE and TRIG (dips), PAN; the same ALGO (no dip); none sounding; PHRT", 4.0, 1);
+    LK(st, QD_QP_CRPOST, 0);
+    pattern_test("p12-lockstep", "LOCK (trigless) steps into a held chord: FREQ, AMP DEC; DRIVE's ROUTE and TYPE (dips); an "
+                 "LFO's WAVE and TRIG (dips), PAN; the same ROUTE (no dip); none sounding; CRUSH's ROUTE", 4.0, 1);
 }
 
 static void p_tie(void)
@@ -1737,7 +1746,7 @@ static void p_tie(void)
     st = S(p, 1, 2, QD_TRIG_TIE, 41, 0, 0, 0);          /* legato, with a lock and a higher velocity */
     st->vel = 120;
     st->len = 4;
-    LK(st, QD_QP_FREQ, 5000);
+    LK(st, QD_QP_FREQ, 800);
     S(p, 1, 4, QD_TRIG_NOTE, 38, 0, 0, 0)->len = 1;     /* a NOTE: a new attack (the choke) */
     S(p, 1, 8, QD_TRIG_TIE, 40, 0, 0, 0)->len = 2;      /* nothing held (released 3 steps before): a NOTE */
     st = S(p, 1, 12, QD_TRIG_NOTE, 36, 0, 0, 0);
@@ -1885,11 +1894,11 @@ static void p_mix(void)
     p->trk[0].length = 3;
     st = S(p, 0, 0, QD_TRIG_NOTE, 36, 0, 0, 0);
     st->sound = 4;
-    LK(st, QD_QP_EDEC, 10);
+    LK(st, QD_QP_EDEC, 3);
     LK(st, QD_LK_REVERB, 0);
     st = S(p, 0, 1, QD_TRIG_NOTE, 84, 0, 0, 0);
     st->sound = 17;
-    LK(st, QD_QP_FREQ, 9000);
+    LK(st, QD_QP_FREQ, 1450);
     LK(st, QD_LK_PAN, 25);
     p->trk[4].transpose = 12;                           /* transpose */
     p->trk[4].rate = QD_RATE_3_4;
@@ -2057,8 +2066,8 @@ static void p_defaults(void)
     NOTES(st, 60, 64, 67, 0);
     OV(st, QD_PM_LEN, 10);
     st = D(p, 3, 2);
-    LK(st, QD_QP_FREQ, 6000);
-    LK(st, QD_QP_EDEC, 60);
+    LK(st, QD_QP_FREQ, 970);
+    LK(st, QD_QP_EDEC, 11);
     st = D(p, 3, 4);
     LK(st, QD_LK_PAN, -30);
     D(p, 3, 6);                                         /* (a LOCK with no locks) */
@@ -2095,7 +2104,7 @@ static void p_pool(void)
     OV(D(p, 1, 4), QD_PM_SOUND, QD_SND_SNARE);
     st = D(p, 1, 12);
     OV(st, QD_PM_SOUND, QD_SND_SNARE);
-    LK(st, QD_QP_FREQ, 7000);
+    LK(st, QD_QP_FREQ, 1130);
     LK(st, QD_LK_PAN, -20);
     OV(D(p, 1, 10), QD_PM_SOUND, QD_SND_GHOST);
     st = D(p, 1, 14);
@@ -2123,7 +2132,7 @@ static void p_pool(void)
     D(p, 3, 8);
     st = D(p, 3, 12);
     OV(st, QD_PM_SOUND, QD_SND_NOISE);
-    LK(st, QD_QP_RESO, 4000);
+    LK(st, QD_QP_RESO, 9);
     pattern_test("p20-pool", "sound locks to the pool: KICK (one with LEVEL locked), SNARE (one with FREQ and PAN), "
                  "GHOST, CLAP strummed, HAT on 6 steps, OPEN HAT (reverb), factory sounds 2, 9, 17 (RESO), INIT, the "
                  "track's own", 4.0, 1);
@@ -2232,12 +2241,12 @@ static void u_lockpool(void)
     CHECK(qd_lock_set(&P, 0, 0, QD_QP_UNI, 3) == QD_EARG, "the VOICE page's values: never a lock");
     /* the same lock again: replaced, not added */
     {
-        const int had = qd_lock_get(&P, 0, 0, 34, 0);
+        const int had = qd_lock_get(&P, 0, 0, QD_QP_FREQ, 0);
         k = P.nlock;
-        qd_lock_set(&P, 0, 0, 34, 5000);
-        qd_lock_set(&P, 0, 0, 34, 6000);
+        qd_lock_set(&P, 0, 0, QD_QP_FREQ, 1500);
+        qd_lock_set(&P, 0, 0, QD_QP_FREQ, 1600);
         CHECK(P.nlock == k + !had, "a lock set twice is one");
-        CHECK(qd_lock_get(&P, 0, 0, 34, &v) && v == 6000, "the newer value (%d)", v);
+        CHECK(qd_lock_get(&P, 0, 0, QD_QP_FREQ, &v) && v == 1600, "the newer value (%d)", v);
     }
     /* fill the pool: one more is refused, nothing changes */
     for (t = 0; P.nlock < QD_NLOCK; t++)
@@ -2280,7 +2289,7 @@ static void u_lockpool(void)
     qd_lock_set(&P, 0, 3, QD_QP_FREQ, 4000);
     qd_lock_set(&P, 0, 3, QD_LK_PAN, -10);
     qd_step_set_trig(&P, 0, 9, QD_TRIG_LOCK);
-    qd_lock_set(&P, 0, 9, QD_QP_ALGO, 3);
+    qd_lock_set(&P, 0, 9, QD_QP_DRPRE, 1);
     r = qd_step_copy(&Q, 4, 100, &P, 0, 3);
     CHECK(r == QD_OK && qd_lock_count(&Q, 4, 100) == 2 && qd_pat_check(&Q), "step copy with its two locks");
     r = qd_page_copy(&Q, 5, 7, &P, 0, 0);
@@ -2438,43 +2447,46 @@ static void u_patch(void)
     int i, n0 = fails, v = -1;
     TP *p = tp_new(0, 120);
     TS *st = S(p, 0, 0, QD_TRIG_NOTE, 50, 0, 0, 0);
-    st->sound = 7;                                      /* GLASS PAD (preset 6) */
-    LK(st, QD_QP_FREQ, 4321);
-    LK(st, QD_QP_ADEC, 12);
+    st->sound = 7;                                      /* P+S ORGAN (preset 6) */
+    LK(st, QD_QP_FREQ, 1321);
+    LK(st, QD_QP_E2D, 12);
     LK(st, QD_LK_REVERB, 99);
     st = S(p, 0, 2, QD_TRIG_NOTE, 52, 0, 0, 0);         /* no sound lock: the track's sound and two locks */
-    LK(st, QD_QP_HARM, 750);
-    LK(st, QD_QP_MIX, 10);
-    run_pattern(0.3, 1);
+    LK(st, QD_QP_C1, 7);
+    LK(st, QD_QP_PW1, 10);
+    run_pattern(0.2, 1);                                /* (before step 3: its note may take this one's voice) */
     qd_quad_preset_patch(6, want);
-    want[QD_QP_FREQ] = 4321;
-    want[QD_QP_ADEC] = 12;
+    want[QD_QP_FREQ] = 1321;
+    want[QD_QP_E2D] = 12;
     for (i = 0; i < NENG && ENG[i].kind != QD_LOG_ON; i++)
         ;
     if (i < NENG) {
         v = ENG[i].voice;
-        CHECK(!memcmp(POOL.v[v].q.patch, want, sizeof want), "sound lock + p-locks = GLASS PAD with FREQ 43.21, A DEC 12");
+        CHECK(!memcmp(POOL.v[v].q.patch, want, sizeof want), "sound lock + p-locks = P+S ORGAN with FREQ 1321, ENV 2's D 12");
         CHECK(!strcmp(ENG[i].own, "all") && !strcmp(ENG[i].mix, "r99"), "own all, reverb 99 (%s, %s)", ENG[i].own,
               ENG[i].mix);
     }
     CHECK(v >= 0, "the trig sounded");
     rig_run_to((uint64_t)(0.3 * 44100) + 11025 / 2);
     memcpy(want, MODEL.t[0].patch, sizeof want);
-    want[QD_QP_HARM] = 750;
-    want[QD_QP_MIX] = 10;
+    want[QD_QP_C1] = 7;
+    want[QD_QP_PW1] = 10;
     for (i = 0, v = -1; i < NENG; i++)
         if (ENG[i].kind == QD_LOG_ON && ENG[i].note == 52)
             v = ENG[i].voice;
     CHECK(v >= 0 && !memcmp(POOL.v[v].q.patch, want, sizeof want), "the track's sound + 2 locks");
-    CHECK(v >= 0 && POOL.v[v].at.own[0] == ((1u << QD_QP_HARM) | (1u << QD_QP_MIX)) && !POOL.v[v].at.own[1] &&
-          !POOL.v[v].at.own[2], "own: HARM and MIX");
+    {
+        uint32_t own[3] = {0, 0, 0};
+        own[QD_QP_C1 / 32] |= 1u << (QD_QP_C1 % 32), own[QD_QP_PW1 / 32] |= 1u << (QD_QP_PW1 % 32);
+        CHECK(v >= 0 && !memcmp(POOL.v[v].at.own, own, sizeof own), "own: OSC 1's COARSE and PW");
+    }
     /* a live edit reaches the voice's other values and not its own; a waiting trig too */
     if (v >= 0) {
-        qd_player_live_edit(&PL, 0, QD_QP_FREQ, 2222);
-        qd_player_live_edit(&PL, 0, QD_QP_HARM, -500);
-        CHECK(POOL.v[v].q.patch[QD_QP_FREQ] == 2222 && POOL.v[v].q.patch[QD_QP_HARM] == 750,
-              "live: FREQ reaches the voice, its own HARM stays");
-        CHECK(MODEL.t[0].patch[QD_QP_HARM] == -500, "live: the track's sound changed");
+        qd_player_live_edit(&PL, 0, QD_QP_FREQ, 1222);
+        qd_player_live_edit(&PL, 0, QD_QP_C1, -5);
+        CHECK(POOL.v[v].q.patch[QD_QP_FREQ] == 1222 && POOL.v[v].q.patch[QD_QP_C1] == 7,
+              "live: FREQ reaches the voice, its own COARSE stays");
+        CHECK(MODEL.t[0].patch[QD_QP_C1] == -5, "live: the track's sound changed");
     }
     printf("  %-4s patch resolution  sound lock + p-locks = the patch built by hand; the track's sound + locks; own "
            "masks; live edits pass own values by\n", fails == n0 ? "ok" : "FAIL");
@@ -2612,8 +2624,7 @@ static void u_port(void)
 /* the dip: a routing change on a sounding voice, with and without it. The measure: the largest step between two
  * samples in the four blocks from the change, against the held tone's own largest step before and after the change
  * and its peak (the dip's ramp to 0 and back over 32 samples each steps by peak / 32 at most, on top of the tone's) */
-static double dip_measure(int on, int preset, int note, int id, int from, int to, double *base_out, double *peak_out,
-                          int both)
+static double dip_measure(int on, int preset, int note, int id, int from, int to, double *base_out, double *peak_out)
 {
     static qd_pool_t P;
     static qd_quad_owner_t O;
@@ -2626,17 +2637,11 @@ static double dip_measure(int on, int preset, int note, int id, int from, int to
     qd_quad_owner_init(&O);
     qd_quad_preset_patch(preset, patch);
     patch[QD_QP_EATK] = 0;
-    patch[QD_QP_EDEC] = 127;                            /* (held: AMP DEC INF) */
-    patch[QD_QP_ADEC] = patch[QD_QP_BDEC] = 127;
-    patch[QD_QP_AEND] = patch[QD_QP_BEND] = 127;
+    patch[QD_QP_W1] = QD_SW_TRI;                        /* (a triangle: no step of its own to hide the change's) */
+    patch[QD_QP_ESUS] = 15;                             /* (held at full) */
     patch[id] = (int16_t)from;
-    if (both) {                                         /* X and Y both heard, B1 at full: the carriers move */
-        patch[QD_QP_MIX] = 0;
-        patch[QD_QP_BLEV] = 43;
-        patch[QD_QP_ALEV] = 0;
-    }
     if (id == QD_QP_FTYPE)
-        patch[QD_QP_FREQ] = 4000;
+        patch[QD_QP_FREQ] = 640, patch[QD_QP_FROUTE] = 7;
     O.quad_patch = patch;
     qd_pool_note_on(&P, 0, &O, note, 110, patch);
     for (b = 0; b < 400; b++) {
@@ -2664,22 +2669,20 @@ static double dip_measure(int on, int preset, int note, int id, int from, int to
 
 static void u_dip(void)
 {
-    static const struct { int preset, note, id, from, to, both; const char *what; } C[] = {
-        {0, 45, QD_QP_FTYPE, QD_QF_LP12, QD_QF_HP12, 0, "INIT A2, TYPE LP12 -> HP12"},
-        {0, 45, QD_QP_FTYPE, QD_QF_HP12, QD_QF_LP24, 0, "INIT A2, TYPE HP12 -> LP24"},
-        {0, 45, QD_QP_ALGO, 1, 3, 1, "INIT+B1 A2, ALGO 1 -> 3"},
-        {0, 45, QD_QP_ALGO, 1, 5, 1, "INIT+B1 A2, ALGO 1 -> 5"},
-        {0, 45, QD_QP_ALGO, 1, 8, 1, "INIT+B1 A2, ALGO 1 -> 8"},
-        {2, 45, QD_QP_ALGO, 2, 4, 0, "BELL A2, ALGO 2 -> 4"},
-        {1, 57, QD_QP_ALGO, 2, 6, 0, "EP A3, ALGO 2 -> 6"},
-        {7, 45, QD_QP_PHRT, 1, 0, 0, "HOLLOW A2, PHRT ALL -> OFF"},
+    static const struct { int preset, note, id, from, to; const char *what; } C[] = {
+        {0, 45, QD_QP_FTYPE, QD_QF_LP, QD_QF_HP, "INIT A2, TYPE LP -> HP"},
+        {0, 45, QD_QP_FTYPE, QD_QF_HP, QD_QF_BP, "INIT A2, TYPE HP -> BP"},
+        {0, 45, QD_QP_FTYPE, QD_QF_OFF, QD_QF_HP, "INIT A2, TYPE OFF -> HP"},
+        {6, 45, QD_QP_FTYPE, QD_QF_LP, QD_QF_NOTCH, "P+S ORGAN A2, TYPE LP -> NOTCH"},
+        {5, 57, QD_QP_FTYPE, QD_QF_LP, QD_QF_ALL, "RESO PAD A3, TYPE LP -> ALL"},
+        {5, 57, QD_QP_LFO(0, QD_QL_WAVE), 0, QD_LW_SAW, "RESO PAD A3, LFO 1 WAVE -> SAW"},
     };
     unsigned k;
     int n0 = fails;
     for (k = 0; k < sizeof C / sizeof C[0]; k++) {
         double b0, b1, p0, p1;
-        const double w0 = dip_measure(0, C[k].preset, C[k].note, C[k].id, C[k].from, C[k].to, &b0, &p0, C[k].both);
-        const double w1 = dip_measure(1, C[k].preset, C[k].note, C[k].id, C[k].from, C[k].to, &b1, &p1, C[k].both);
+        const double w0 = dip_measure(0, C[k].preset, C[k].note, C[k].id, C[k].from, C[k].to, &b0, &p0);
+        const double w1 = dip_measure(1, C[k].preset, C[k].note, C[k].id, C[k].from, C[k].to, &b1, &p1);
         const double lim = (b0 + p0 / 32.0) * 1.1 + 2.0;
         printf("       dip  %-28s the tones (before, after): largest step %6.0f, peak %6.0f; at the change: without "
                "the dip %6.0f, with it %6.0f\n", C[k].what, b0, p0, w0, w1);
@@ -2706,7 +2709,7 @@ static void u_determinism(void)
         st->ratch = 1 + s % 3;
         st->micro = s % 5 - 2;
         if (s % 4 == 0)
-            LK(st, QD_QP_FREQ, 2000 + s * 300);
+            LK(st, QD_QP_FREQ, 320 + s * 48);
     }
     AUDIO = a;
     run_pattern(4.0, 777);
@@ -2840,14 +2843,14 @@ static void u_clip(void)
     /* a step with a chord, its own velocity and two locks: copied to another track, pasted twice */
     qd_step_set_notes(&P, 0, 3, ch, 3);
     qd_step_set_vel(&P, 0, 3, 77);
-    qd_lock_set(&P, 0, 3, QD_QP_FREQ, 4000);
+    qd_lock_set(&P, 0, 3, QD_QP_FREQ, 1400);
     qd_lock_set(&P, 0, 3, QD_LK_PAN, -20);
     r = qd_clip_copy_step(&C, &P, 0, 3);
     CHECK(r == QD_OK && C.st.valid && C.st.nlk == 2, "copy a step: its two locks (%d)", C.st.nlk);
     for (s = 20; s <= 21; s++) {
         r = qd_clip_paste_step(&C, &P, 0, 5, s);
         CHECK(r == QD_OK && !memcmp(qd_step(&P, 5, s), qd_step(&P, 0, 3), sizeof(qd_step_t)) &&
-                  qd_lock_count(&P, 5, s) == 2 && qd_lock_get(&P, 5, s, QD_QP_FREQ, &v) && v == 4000 &&
+                  qd_lock_count(&P, 5, s) == 2 && qd_lock_get(&P, 5, s, QD_QP_FREQ, &v) && v == 1400 &&
                   qd_lock_get(&P, 5, s, QD_LK_PAN, &v) && v == -20 && qd_pat_check(&P),
               "paste onto track 6 step %d: the step, its overrides and its locks", s + 1);
     }
@@ -2950,7 +2953,7 @@ static void u_clip(void)
         qd_pat_init(&G);
         qd_step_set_vel(&G, 3, 1, 33);
         qd_step_on(&G, 3, 5);
-        qd_lock_set(&G, 3, 5, QD_QP_HARM, 200);
+        qd_lock_set(&G, 3, 5, QD_QP_FREQ, 200);
         memcpy(&G0, &G, sizeof G0);
         qd_clip_group(&C, 1);
         qd_clip_cut_step(&C, &G, 7, 3, 1);
@@ -2983,7 +2986,7 @@ static void u_clip(void)
                 qd_step_on(&H, t, st);
                 qd_step_set_vel(&H, t, st, 1 + (t * 31 + st * 7) % 127);
                 if (st % 4 == t % 4)
-                    qd_lock_set(&H, t, st, QD_QP_HARM, 100 + t * 64 + st);
+                    qd_lock_set(&H, t, st, QD_QP_FREQ, 100 + t * 64 + st);
             }
         memcpy(&H0, &H, sizeof H0);
         for (t = 0; t < QD_PAT_NTRACK; t++)
@@ -3226,12 +3229,12 @@ static void u_sounds(void)
 {
     static const char *const DRUM[6] = {"KICK", "SNARE", "CLAP", "GHOST", "HAT", "OPEN HAT"};
     int16_t want[QD_QUAD_NP], init[QD_QUAD_NP];
-    int k, i, bad = 0, n0 = fails;
+    int k, bad = 0, n0 = fails;
     rig_reset();
     CHECK(PROJ.nsound == 23 && QD_SND_FIRST_FREE == 24 && QD_SND_KICK == 18 && QD_SND_OHAT == 23 &&
               QD_SND_NOISE == 17, "23 sounds; KICK 18 .. OPEN HAT 23 (%d)", PROJ.nsound);
-    CHECK(!strcmp(qd_sound_name(&PROJ, 1), "INIT") && !strcmp(qd_sound_name(&PROJ, 2), "EP") &&
-              !strcmp(qd_sound_name(&PROJ, 17), "NOISE-ISH"), "1 INIT, 2 EP, 17 NOISE-ISH");
+    CHECK(!strcmp(qd_sound_name(&PROJ, 1), "INIT") && !strcmp(qd_sound_name(&PROJ, 2), "SAW LEAD") &&
+              !strcmp(qd_sound_name(&PROJ, 17), "HURDY DRONE"), "1 INIT, 2 SAW LEAD, 17 HURDY DRONE");
     for (k = 1; k <= 17; k++)
         bad += strcmp(qd_sound_name(&PROJ, k), qd_quad_preset_name(k - 1)) != 0;
     for (k = 0; k < 6; k++)
@@ -3242,25 +3245,19 @@ static void u_sounds(void)
         if (memcmp(qd_sound_patch(&PROJ, k), want, sizeof want) && bad++ < 3)
             printf("    sound %d (%s): its patch is not the test's\n", k, qd_sound_name(&PROJ, k));
     }
-    CHECK(!bad, "every patch: 1..17 the presets, 18..23 a preset with sounds.c's values (%d differ)", bad);
+    CHECK(!bad, "every patch: 1..17 the presets, 18..23 INIT with sounds.c's values (%d differ)", bad);
     CHECK(!R_POOL_CLAMPED, "the drums' values are within their ranges (%d clamped)", R_POOL_CLAMPED);
     qd_quad_preset_patch(0, init);
     memcpy(want, qd_sound_patch(&PROJ, QD_SND_KICK), sizeof want);
-    for (i = 0, bad = 0; i < QD_QUAD_NP; i++) {
-        const int listed = i == QD_QP_EDEC || i == QD_QP_ESUS || i == QD_QP_EREL || i == QD_QP_ALEV ||
-                           i == QD_QP_ADEC || i == QD_QP_AEND || i == QD_QP_RA || i == QD_QP_LEVEL ||
-                           (i >= QD_QP_LFO(0, 0) && i < QD_QP_LFO(1, 0));
-        bad += !listed && want[i] != init[i];
-    }
-    CHECK(!bad && want[QD_QP_EDEC] == 32 && want[QD_QP_ESUS] == 0 && want[QD_QP_LEVEL] == 127 &&
-              want[QD_QP_LFO(0, QD_QL_DEST)] == 1 && want[QD_QP_LFO(0, QD_QL_WAVE)] == 5 && want[QD_QP_RA] == 8,
-          "KICK: INIT with AMP DEC 32 SUS 0, the pitch LFO (EXP, HALF), A LEV 60, RATIO A 2.00, LEVEL 127 (%d others)",
-          bad);
+    CHECK(want[QD_QP_W1] == QD_SW_TRI && want[QD_QP_W2] == QD_SW_NOI && want[QD_QP_ESUS] == 0 && want[QD_QP_LEVEL] == 127 &&
+              want[QD_QP_LFO(0, QD_QL_DEST)] == QD_D_P1 && want[QD_QP_LFO(0, QD_QL_WAVE)] == QD_LW_EXP &&
+              want[QD_QP_FTYPE] == init[QD_QP_FTYPE],
+          "KICK: a triangle its pitch falls (LFO 1, EXP, to OSC 1's pitch) and a noise, SUS 0, LEVEL 127");
     {
         const int16_t *sn = qd_sound_patch(&PROJ, QD_SND_SNARE), *hat = qd_sound_patch(&PROJ, QD_SND_HAT);
-        qd_quad_preset_patch(QD_SND_NOISE - 1, init);
-        CHECK(sn[QD_QP_FTYPE] == QD_QF_LP12 && sn[QD_QP_LEVEL] == 120 && hat[QD_QP_FTYPE] == init[QD_QP_FTYPE] &&
-                  hat[QD_QP_FREQ] == 9500, "SNARE: NOISE-ISH through LP12, LEVEL 120; HAT: NOISE-ISH's own filter type");
+        CHECK(sn[QD_QP_FTYPE] == QD_QF_HP && sn[QD_QP_LEVEL] == 120 && hat[QD_QP_W1] == QD_SW_NOI &&
+                  hat[QD_QP_FTYPE] == QD_QF_HP && hat[QD_QP_FREQ] > sn[QD_QP_FREQ],
+              "SNARE and HAT: noise through a high-pass, the hat's the higher");
     }
     qd_quad_preset_patch(0, init);
     CHECK(!strcmp(qd_sound_name(&PROJ, 0), "") && !strcmp(qd_sound_name(&PROJ, 24), "") &&

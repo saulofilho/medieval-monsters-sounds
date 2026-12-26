@@ -283,18 +283,22 @@ static void f_cond(const ui_held_t *v, const pal_t *p, int top, int bot)
     const int mid = (top + bot) / 2;
     ui_itoa(s, v->chance);
     cat(s, "%");
+    if (p->nobig)                                       /* (the knob band over the top: the value small, under it) */
+        px_ctext(60, top + 14, chance_big ? s : v->cond_name, p->k, PX_FS, 1);
     if (chance_big) {
-        big_val(s, 60 - px_text_w(s, PX_FB, 2) / 2, top + 2, 112, cc, 0);
+        if (!p->nobig)
+            big_val(s, 60 - px_text_w(s, PX_FB, 2) / 2, top + 2, 112, cc, 0);
         lights(v, cc, 40, mid - 6);
         px_ctext(60, bot - 9, v->cond_name, kc, PX_FS, 1);
         passes(v, kc, 60, bot - 2 > mid + 26 ? bot - 2 - 0 : bot - 2);
     } else {
-        big_val(v->cond_name, 60 - px_text_w(v->cond_name, PX_FB, 2) / 2, top + 2, 112, kc, 0);
+        if (!p->nobig)
+            big_val(v->cond_name, 60 - px_text_w(v->cond_name, PX_FB, 2) / 2, top + 2, 112, kc, 0);
         passes(v, kc, 60, top + 22);
         if (v->cond_text)
-            px_ctext(60, top + 32, v->cond_text, UI_G1, PX_FS, 1);
-        lights(v, cc, 40, bot - 34);
-        px_ctext(60, bot - 6, s, cc, PX_FS, 1);
+            px_ctext(60, top + 30, v->cond_text, UI_G1, PX_FS, 1);
+        lights(v, cc, 40, bot - 37);
+        px_ctext(60, bot - 5, s, cc, PX_FS, 1);
     }
 }
 
@@ -349,6 +353,8 @@ static void f_trig(const ui_held_t *v, const pal_t *p, int top, int bot)
     static const char *const W[3] = {"NOTE", "LOCK", "TIE"};
     int i;
     (void)bot;
+    if (p->nobig)                                       /* (the knob band over the top: all of it under the band) */
+        top += 8;
     for (i = 0; i < 3; i++)
         terminal(14 + i * 34, top + 6, W[i], v->type == i + 1, i, p->k);
     {

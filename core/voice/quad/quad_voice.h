@@ -176,7 +176,8 @@ struct qd_quad_voice {
     int16_t patch[QD_QUAD_NP];
     qd_quad_owner_t *owner;
     uint8_t dip;
-    int32_t gstep;                      /* the glide's step a block (1/16 semitone; 0: by its RATE) */
+    int32_t gstep;                      /* the glide's step a block (1/16 semitone, Q20; 0: by its RATE) */
+    int32_t gfrac;                      /* .. what the blocks so far left under 1/16 semitone (Q20) */
     int16_t mrnd;                       /* the RANDOM source's value for this note (Q15) */
     int8_t nx_pan, nx_fx[4];
     uint8_t nx_ok;

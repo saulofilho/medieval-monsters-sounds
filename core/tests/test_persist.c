@@ -106,13 +106,13 @@ static void knob(int k, int d) { qd_app_knob(G, k, d); p_run(5); }
 
 static void pages_test(void)
 {
+    /* (the kinds the classifier hears in the SID's sounds: at least one of each of its eleven) */
     static const struct { const char *name; int kind; } NAMES[] = {
-        {"EP", QD_SK_KEYS}, {"BELL", QD_SK_BELL}, {"BASS", QD_SK_BASS}, {"PLUCK", QD_SK_PLUCK}, {"BRASS", QD_SK_LEAD},
-        {"GLASS PAD", QD_SK_PAD}, {"HOLLOW", QD_SK_LEAD}, {"SQUARE LEAD", QD_SK_LEAD}, {"METAL", QD_SK_BELL},
-        {"WOBBLE", QD_SK_BASS}, {"CLAV", QD_SK_PLUCK}, {"STRINGS", QD_SK_PAD}, {"MARIMBA", QD_SK_PLUCK},
-        {"DRONE", QD_SK_PAD}, {"FEEDBACK", QD_SK_LEAD}, {"NOISE-ISH", QD_SK_NOISE}, {"KICK", QD_SK_KICK},
-        {"SNARE", QD_SK_SNARE}, {"CLAP", QD_SK_CLAP}, {"GHOST", QD_SK_SNARE}, {"HAT", QD_SK_HAT},
-        {"OPEN HAT", QD_SK_HAT}};
+        {"INIT", QD_SK_LEAD}, {"WOBBLE", QD_SK_BASS}, {"TRI SUB", QD_SK_BASS}, {"RING BELL", QD_SK_BELL},
+        {"GLASS CHIME", QD_SK_BELL}, {"MIN7 CASCADE", QD_SK_KEYS}, {"TRI MARIMBA", QD_SK_PLUCK},
+        {"CLAVI PULSE", QD_SK_PLUCK}, {"RESO PAD", QD_SK_PAD}, {"CATHEDRAL", QD_SK_PAD}, {"WIND", QD_SK_NOISE},
+        {"RING SOLO", QD_SK_LEAD}, {"KICK", QD_SK_KICK}, {"SNARE", QD_SK_SNARE}, {"CLAP", QD_SK_CLAP},
+        {"GHOST", QD_SK_SNARE}, {"HAT", QD_SK_HAT}, {"OPEN HAT", QD_SK_HAT}};
     char nm[QD_SOUND_NAME], nm2[QD_SOUND_NAME];
     int k, ok = 0, okn = 0;
     G = &A;
@@ -122,36 +122,57 @@ static void pages_test(void)
     btap(QD_B_HOME);                                    /* (2026-11-13: the press that wakes does nothing else) */
     /* the names from the sound:the factory sounds' and the drums' kinds, twelve letters, the same each time */
     for (k = 0; k < (int)(sizeof NAMES / sizeof NAMES[0]); k++) {
+        qd_sound_t f;
         int j;
-        for (j = 1; j <= G->proj.nsound && strcmp(POOL(&G->proj, j)->name, NAMES[k].name); j++)
-            ;
-        ok += qd_sound_kind(POOL(&G->proj, j)->patch) == NAMES[k].kind;
-        qd_sound_autoname(POOL(&G->proj, j)->patch, 0, nm);
-        qd_sound_autoname(POOL(&G->proj, j)->patch, 0, nm2);
+        for (j = 0; j < QD_NFACTORY; j++) {
+            qd_factory_preset(j, &f);
+            if (!strcmp(f.name, NAMES[k].name))
+                break;
+        }
+        ok += j < QD_NFACTORY && qd_sound_kind(f.patch) == NAMES[k].kind;
+        qd_sound_autoname(f.patch, 0, nm);
+        qd_sound_autoname(f.patch, 0, nm2);
         okn += !strcmp(nm, nm2) && strlen(nm) <= 12 && strstr(nm, NAMES[k].kind == QD_SK_HAT ? "HAT" : qd_sound_kind_name(NAMES[k].kind));
-        qd_sound_autoname(POOL(&G->proj, j)->patch, 1, nm2);
+        qd_sound_autoname(f.patch, 1, nm2);
         okn += strcmp(nm, nm2) != 0;
     }
     CHECK(ok == (int)(sizeof NAMES / sizeof NAMES[0]) && okn == 2 * (int)(sizeof NAMES / sizeof NAMES[0]),
-          "the classifier: the 16 factory sounds' and the 6 drums' kinds (%d), names of 12 letters at most with the "
+          "the classifier: 12 factory sounds' and the 6 drums' kinds (%d), names of 12 letters at most with the "
           "kind, the same each time, another with the dice (%d)", ok, okn);
 
-    {   /* P1.5t: the seven kinds of the factory presets (the browser's filters) */
-        static const int PK[QD_NFACTORY] = {QD_PK_LEAD, QD_PK_KEYS, QD_PK_KEYS, QD_PK_BASS, QD_PK_PLUCK, QD_PK_LEAD,
-                                            QD_PK_PAD, QD_PK_LEAD, QD_PK_LEAD, QD_PK_FX, QD_PK_BASS, QD_PK_PLUCK,
-                                            QD_PK_PAD, QD_PK_PLUCK, QD_PK_PAD, QD_PK_FX, QD_PK_FX, QD_PK_DRUMS,
-                                            QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS};
+    {   /* the medieval instruments: the classifier hears what each factory preset of them is tagged */
+        int m = 0, same = 0;
+        for (k = 0; k < QD_NFACTORY; k++) {
+            qd_sound_t f;
+            qd_factory_preset(k, &f);
+            if (!mm_eng_is(f.patch[QD_QP_CHIP]))
+                continue;
+            m++;
+            if (qd_preset_tags(f.patch) == f.tags)
+                same++;
+            else
+                printf("  (%s: heard as %s)\n", f.name, qd_preset_kind_name(qd_preset_kind(f.patch)));
+        }
+        CHECK(m >= 12 && same == m, "the medieval instruments' kinds by the classifier, as their presets' tags (%d of %d)",
+              same, m);
+    }
+
+    {   /* P1.5t: the seven kinds of the factory presets (the browser's filters): the first set and the kit */
+        static const int PK[QD_NPOOL0] = {QD_PK_LEAD, QD_PK_LEAD, QD_PK_BASS, QD_PK_LEAD, QD_PK_KEYS, QD_PK_PAD,
+                                          QD_PK_KEYS, QD_PK_LEAD, QD_PK_DRUMS, QD_PK_BASS, QD_PK_PAD, QD_PK_BASS,
+                                          QD_PK_FX, QD_PK_LEAD, QD_PK_BASS, QD_PK_LEAD, QD_PK_PAD, QD_PK_DRUMS,
+                                          QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS, QD_PK_DRUMS};
         int seen[QD_NPK] = {0};
         for (ok = 0, k = 0; k < QD_NFACTORY; k++) {
             qd_sound_t f;
             qd_factory_preset(k, &f);
-            ok += f.tags == QD_PKB(PK[k]) && f.preset == k + 1;
+            ok += (k >= QD_NPOOL0 || f.tags == QD_PKB(PK[k])) && f.preset == k + 1;
             seen[qd_tags_first(f.tags)]++;
         }
         for (k = 0; k < QD_NPK; k++)
             ok += seen[k] > 0;
-        CHECK(ok == QD_NFACTORY + QD_NPK, "the factory presets' kinds (METAL, FEEDBACK, NOISE-ISH FX; the drums DRUMS; "
-              "BELL KEYS ..), every one of the seven used (%d)", ok);
+        CHECK(ok == QD_NFACTORY + QD_NPK, "the factory presets' kinds (WIND FX; ZAP and the drums DRUMS; RING BELL "
+              "KEYS ..), every one of the seven used (%d)", ok);
     }
 
     /* P1.5t: SAVE PRESET: the track's sound into MY presets */
@@ -168,7 +189,7 @@ static void pages_test(void)
               LIB(G, 0)->preset >= QD_PRESET_MINE0 && G->model.t[3].preset == LIB(G, 0)->preset &&
               !G->model.t[3].edited && !G->ui.latch && G->ui.tk == QD_TK_SAVED,
           "F2: a NEW MY preset (place 1, its own id), the track plays it, not edited; SAVED");
-    G->model.t[3].patch[QD_QP_HARM] = 900;              /* edited, then SAVE: REPLACE offered */
+    G->model.t[3].patch[QD_QP_FREQ] = 900;              /* edited, then SAVE: REPLACE offered */
     G->model.t[3].edited = 1;
     p_run(20);
     btap(QD_B_SAVE);
@@ -176,7 +197,7 @@ static void pages_test(void)
           "name kept)");
     knob(QD_K_PRESETS, 1);                              /* (2026-11-13: PRESETS chooses REPLACE, F2 does it) */
     btap(QD_B_OCTUP);
-    CHECK(LIB(G, 0)->patch[QD_QP_HARM] == 900 && LIB(G, 0)->preset == G->model.t[3].preset &&
+    CHECK(LIB(G, 0)->patch[QD_QP_FREQ] == 900 && LIB(G, 0)->preset == G->model.t[3].preset &&
               !G->model.t[3].edited && !LIB(G, 1)->name[0], "F2: replaced (the same id), nothing new");
     /* the browser on MY presets: load it onto another track */
     qd_ctl_select_track(G, 1);
@@ -186,7 +207,7 @@ static void pages_test(void)
     black(8);                                           /* B9: MY PRESETS */
     knob(QD_K_PRESETS, 1);
     btap(QD_B_OCTUP);
-    CHECK(G->model.t[1].preset == LIB(G, 0)->preset && G->model.t[1].patch[QD_QP_HARM] == 900 &&
+    CHECK(G->model.t[1].preset == LIB(G, 0)->preset && G->model.t[1].patch[QD_QP_FREQ] == 900 &&
               qd_proj_pat(&G->proj, G->seq.cur)->snd[1].preset == LIB(G, 0)->preset, "B9, a turn, F2: MY preset loaded on track 2");
 
     /* the project pages */
@@ -226,7 +247,7 @@ static void pages_test(void)
     /* 2026-11-13 (owner): SAVE held: the project written now, PROJECT SAVED; playing: SAVING until it is written */
     p_run(3000);
     qd_step_on(qd_proj_pat(&G->proj, G->seq.cur), 5, 3);
-    G->model.t[0].patch[QD_QP_HARM] = 333;
+    G->model.t[0].patch[QD_QP_FREQ] = 333;
     G->model.t[0].edited = 1;
     p_run(60);
     CHECK(qd_persist_dirty(G), "(an edit, not written yet)");
@@ -239,7 +260,7 @@ static void pages_test(void)
     qd_app_play(G);
     p_run(200);
     qd_step_on(qd_proj_pat(&G->proj, G->seq.cur), 6, 3);
-    G->model.t[0].patch[QD_QP_HARM] = 444;
+    G->model.t[0].patch[QD_QP_FREQ] = 444;
     p_run(60);
     bt(QD_B_SAVE, 1);
     p_run(QD_SAVE_HOLD_MS + 5);
@@ -255,21 +276,23 @@ static void pages_test(void)
     p_run(QD_CONFIRM_MS + 20);
 }
 
-/* P1.5t: a 0.6 flash: its library slots become MY presets (ids, kinds), its pool stays as it was (its factory copies
- * knowing their factory preset), its track sounds learn their preset from their pool source; its absent pool records
- * are still the old starting pool (its header has no pool byte) */
+/* P1.5t: a 0.6 flash: its library slots become MY presets (ids), its track sounds learn their preset from their pool
+ * source; its absent pool records are still the old starting pool (its header has no pool byte). Its sounds are 96-byte
+ * blobs (another voice's: this one packs 128 bytes and takes no less), so each reads as INIT, under its own name in the
+ * library; a pool slot is then the reference to INIT it amounts to */
 static void migration_test(void)
 {
     static uint8_t b[QDS_MAXREC * 256];
     uint8_t blob[QD_QUAD_BLOB5];
-    int16_t p[QD_QUAD_NP];
+    int16_t p[QD_QUAD_NP], init[QD_QUAD_NP];
     int len, t, n;
+    qd_quad_preset_patch(0, init);
     G = &A;
     memset(FL, 0xFF, sizeof FL);
     boot(&A);                                           /* (an erased flash: the demo project, written) */
     run(&A, 20);
     qd_persist_flush(&A);
-    /* 0.6's records: a library slot, a pool slot (EP's copy), the pattern's track sounds, the header */
+    /* 0.6's records: a library slot, a pool slot (INIT's copy), the pattern's track sounds, the header */
     qd_quad_preset_patch(3, p);                         /* (BASS) */
     qd_quad_pack5(p, blob);
     b[0] = 'S', b[1] = 1;
@@ -278,15 +301,18 @@ static void migration_test(void)
     memcpy(b + 2 + QD_SOUND_NAME, blob, QD_QUAD_BLOB5);
     qd_store_put(&A.per.lib_st, QD_RKEY(QD_RK_LIB, 0, 7), b, 2 + QD_SOUND_NAME + QD_QUAD_BLOB5);
     qd_store_flush(&A.per.lib_st);
-    qd_quad_preset_patch(1, p);                         /* (EP, as the 0.6 pool had it) */
+    qd_quad_preset_patch(0, p);                         /* (INIT, as the 0.6 pool had it) */
     qd_quad_pack5(p, blob);
     memset(b + 2, 0, QD_SOUND_NAME);
-    strcpy((char *)b + 2, "EP");
+    strcpy((char *)b + 2, "INIT");
     memcpy(b + 2 + QD_SOUND_NAME, blob, QD_QUAD_BLOB5);
     qd_store_put(&A.per.prj_st, QD_RKEY(QD_RK_SND, 0, 40), b, 2 + QD_SOUND_NAME + QD_QUAD_BLOB5);
     qd_store_flush(&A.per.prj_st);
     qd_proj_pat(&A.proj, QD_PAT_START)->snd[3].sound = 40;         /* (track 4, SQUARE LEAD's place, from pool 40) */
     qd_proj_pat(&A.proj, QD_PAT_START)->snd[3].preset = 0;
+    strcpy(qd_proj_pat(&A.proj, QD_PAT_START)->snd[0].name, "INIT");   /* (track 1: a factory sound, no pool source) */
+    qd_proj_pat(&A.proj, QD_PAT_START)->snd[0].sound = 0;
+    qd_proj_pat(&A.proj, QD_PAT_START)->snd[0].preset = 0;
     qd_proj_pat(&A.proj, QD_PAT_START)->used = 1;
     qd_proj_pat(&A.proj, QD_PAT_START)->trk[2].mfx = 3;            /* (P1.6c: cut off below: OFF when read) */
     qd_persist_write_v4 = 1;                            /* (P2.1: a 'P' 4 record, made older below) */
@@ -324,22 +350,22 @@ static void migration_test(void)
     qd_store_flush(&A.per.prj_st);
     boot(&B);
     CHECK(!strcmp(LIB(&B, 7)->name, "OLD LIB") && LIB(&B, 7)->preset == QD_PRESET_MINE0 + 7 &&
-              LIB(&B, 7)->tags == QD_PKB(QD_PK_BASS) && !LIB(&B, 7)->flags,
-          "a 0.6 library slot: one of MY presets (its id %d, its kind BASS, saved)", LIB(&B, 7)->preset);
-    CHECK(!strcmp(POOL(&B.proj, 40)->name, "EP") && POOL(&B.proj, 40)->preset == 2 && POOL(&B.proj, 40)->tags == QD_PKB(QD_PK_KEYS),
-          "a 0.6 pool sound: kept, knowing its factory preset (EP: 2), its kind");
-    for (n = 0, t = 1; t <= QD_NFACTORY; t++)
+              LIB(&B, 7)->tags == QD_PKB(QD_PK_LEAD) && !LIB(&B, 7)->flags && !memcmp(LIB(&B, 7)->patch, init, sizeof init),
+          "a 0.6 library slot: one of MY presets (its id %d, its name kept, INIT's sound and kind)", LIB(&B, 7)->preset);
+    CHECK(!strcmp(POOL(&B.proj, 40)->name, "INIT") && POOL(&B.proj, 40)->preset == 1 &&
+              !memcmp(POOL(&B.proj, 40)->patch, init, sizeof init), "a 0.6 pool sound: a reference to INIT (1)");
+    for (n = 0, t = 1; t <= QD_NPOOL0; t++)
         n += qd_sound_used(&B.proj, t) && POOL(&B.proj, t)->preset == t;
-    CHECK(n == QD_NFACTORY && !B.proj.pool_empty, "its absent pool records: the old starting pool, as before (%d)", n);
+    CHECK(n == QD_NPOOL0 && !B.proj.pool_empty, "its absent pool records: the old starting pool, as before (%d)", n);
     CHECK(qd_proj_pat(&B.proj, QD_PAT_START)->trk[2].mfx == 0 && qd_proj_pat(&B.proj, QD_PAT_START)->trk[2].limit ==
               qd_proj_pat(&A.proj, QD_PAT_START)->trk[2].limit, "P1.6c: an older pattern record (42-byte track settings): its tracks' "
           "MIDI FX OFF, the rest as it was");
-    CHECK(qd_proj_pat(&B.proj, QD_PAT_START)->snd[3].preset == 2 && qd_proj_pat(&B.proj, QD_PAT_START)->snd[0].preset > 0,
-          "its track sounds: their presets from their pool source (4: EP) or their factory sound (%d)",
+    CHECK(qd_proj_pat(&B.proj, QD_PAT_START)->snd[3].preset == 1 && qd_proj_pat(&B.proj, QD_PAT_START)->snd[0].preset == 1,
+          "its track sounds: their presets from their pool source (4: INIT) or their factory sound (%d)",
           qd_proj_pat(&B.proj, QD_PAT_START)->snd[0].preset);
     qd_persist_flush(&B);
     boot(&A);
-    CHECK(LIB(&A, 7)->preset == QD_PRESET_MINE0 + 7 && qd_proj_pat(&A.proj, QD_PAT_START)->snd[3].preset == 2,
+    CHECK(LIB(&A, 7)->preset == QD_PRESET_MINE0 + 7 && qd_proj_pat(&A.proj, QD_PAT_START)->snd[3].preset == 1,
           "written back as 0.7's records: the same after another restart");
 }
 
@@ -487,7 +513,7 @@ static void refs_test(void)
     boot(&A);
     run(&A, 20);
     qd_quad_preset_patch(5, p);
-    p[QD_QP_HARM] = 100;
+    p[QD_QP_FREQ] = 100;
     qd_lib_store(&A, 0, "LEAD X", p);
     id = LIB(&A, 0)->preset;
     k0 = qd_pool_add_sound(&A, LIB(&A, 0));          /* project 1: a reference, two locks (two patterns) */
@@ -495,7 +521,7 @@ static void refs_test(void)
     qd_step_set_sound(qd_proj_pat(&A.proj, A.seq.cur), 1, 2, k0);
     qd_step_on(qd_proj_pat(&A.proj, 40), 3, 7);
     qd_step_set_sound(qd_proj_pat(&A.proj, 40), 3, 7, k0);
-    CHECK(k0 > 0 && POOL(&A.proj, k0)->preset == id && POOL(&A.proj, k0)->patch[QD_QP_HARM] == 100,
+    CHECK(k0 > 0 && POOL(&A.proj, k0)->preset == id && POOL(&A.proj, k0)->patch[QD_QP_FREQ] == 100,
           "+ POOL: a reference to LEAD X (its id), its sound the preset's");
     {   /* track 3: loaded from it (its own copy, not edited) */
         qd_track_t *t = &A.model.t[2];
@@ -503,7 +529,7 @@ static void refs_test(void)
         t->preset = (uint16_t)id;
         t->edited = 0;
         run(&A, 5);
-        harm0 = t->patch[QD_QP_HARM];
+        harm0 = t->patch[QD_QP_FREQ];
     }
     CHECK(qd_persist_flush(&A), "flushed");
     qd_proj_new(&A, 1);                                 /* project 2: a reference too, a lock */
@@ -511,24 +537,24 @@ static void refs_test(void)
     qd_step_on(qd_proj_pat(&A.proj, A.seq.cur), 0, 5);
     qd_step_set_sound(qd_proj_pat(&A.proj, A.seq.cur), 0, 5, k1);
     run(&A, 5);
-    p[QD_QP_HARM] = 1234;                               /* REPLACE (in project 2) */
+    p[QD_QP_FREQ] = 1234;                               /* REPLACE (in project 2) */
     qd_lib_replace(&A, 0, "LEAD X", p);
-    CHECK(POOL(&A.proj, k1)->patch[QD_QP_HARM] == 1234 && qd_sound_patch(&A.proj, k1)[QD_QP_HARM] == 1234,
+    CHECK(POOL(&A.proj, k1)->patch[QD_QP_FREQ] == 1234 && qd_sound_patch(&A.proj, k1)[QD_QP_FREQ] == 1234,
           "REPLACE: project 2's reference (and its locked step) plays the new LEAD X");
     CHECK(qd_persist_flush(&A) && qd_proj_load(&A, 0), "flushed; project 1 loaded");
     qd_seq_select(&A.seq, QD_PAT_START, 1);              /* (a load opens on A01: back to A02, where the edits are) */
-    CHECK(POOL(&A.proj, k0)->preset == id && POOL(&A.proj, k0)->patch[QD_QP_HARM] == 1234 &&
+    CHECK(POOL(&A.proj, k0)->preset == id && POOL(&A.proj, k0)->patch[QD_QP_FREQ] == 1234 &&
               qd_proj_pat(&A.proj, A.seq.cur)->step[1][2].sound == k0,
           "project 1's reference plays the new LEAD X too, its lock as it was");
     run(&A, 5);
-    CHECK(A.model.t[2].patch[QD_QP_HARM] == harm0 && A.model.t[2].preset == id && !A.model.t[2].edited,
-          "a track's own sound (loaded from it, not edited): its copy as it was (%d)", A.model.t[2].patch[QD_QP_HARM]);
+    CHECK(A.model.t[2].patch[QD_QP_FREQ] == harm0 && A.model.t[2].preset == id && !A.model.t[2].edited,
+          "a track's own sound (loaded from it, not edited): its copy as it was (%d)", A.model.t[2].patch[QD_QP_FREQ]);
     qd_preset_usage(&A, id, &np, &ns);
     CHECK(np == 2 && ns == 3, "its use: 2 projects, 3 steps (%d, %d)", np, ns);
     CHECK(qd_persist_flush(&A), "flushed");
     boot(&B);                                           /* a restart */
     G = &B;
-    CHECK(B.per.proj == 0 && POOL(&B.proj, k0)->preset == id && POOL(&B.proj, k0)->patch[QD_QP_HARM] == 1234 &&
+    CHECK(B.per.proj == 0 && POOL(&B.proj, k0)->preset == id && POOL(&B.proj, k0)->patch[QD_QP_FREQ] == 1234 &&
               !strcmp(POOL(&B.proj, k0)->name, "LEAD X"), "a restart: the reference, resolved");
     {
         uint8_t b[8];
@@ -542,7 +568,7 @@ static void refs_test(void)
     qd_undo_close(&B);
     qd_undo_step(&B, -1);
     CHECK(qd_lib_find(&B, id) == 0 && POOL(&B.proj, k0)->preset == id && lock_n(&B, k0) == 2 &&
-              (qd_proj_pat(&B.proj, 40)->step[3][7].ovr & QD_OV(QD_PM_SOUND)) && POOL(&B.proj, k0)->patch[QD_QP_HARM] == 1234,
+              (qd_proj_pat(&B.proj, 40)->step[3][7].ovr & QD_OV(QD_PM_SOUND)) && POOL(&B.proj, k0)->patch[QD_QP_FREQ] == 1234,
           "undo: the preset, its reference, both locks (the other pattern's too) back");
     qd_undo_step(&B, 1);
     CHECK(qd_lib_find(&B, id) < 0 && !qd_sound_used(&B.proj, k0) && !lock_n(&B, k0), "redo: deleted again");
@@ -562,21 +588,21 @@ static void refs_test(void)
     CHECK(qd_persist_flush(&B), "flushed");
 }
 
-/* P1.5w: a 0.7.2 flash's pools (copies, 'S' 3) become references as their project loads: a copy of a factory sound
+/* P1.5w: a flash's pool copies ('S' 5 records, no reference) become references as their project loads: a copy of a factory sound
  * references it, one of a MY preset's references that, another becomes a new MY preset (its name made unique, its
  * tags kept); again: nothing new (the same references) */
 static void put_copy(qd_app_t *a, int p, int k, const char *name, const int16_t *patch, int preset, int tags)
 {
-    uint8_t b[2 + QD_SOUND_NAME + QD_QUAD_BLOB5 + 4];
-    uint32_t o = 2 + QD_SOUND_NAME + QD_QUAD_BLOB5;
+    uint8_t b[2 + QD_SOUND_NAME + QD_QUAD_BLOB + 8];
+    uint32_t o = 2 + QD_SOUND_NAME + QD_QUAD_BLOB;
     uint16_t pr = (uint16_t)preset;
-    b[0] = 'S', b[1] = 3;
-    memset(b + 2, 0, QD_SOUND_NAME);
+    memset(b, 0, sizeof b);
+    b[0] = 'S', b[1] = 5;
     strcpy((char *)b + 2, name);
-    qd_quad_pack5(patch, b + 2 + QD_SOUND_NAME);
+    qd_quad_pack(patch, b + 2 + QD_SOUND_NAME);
     memcpy(b + o, &pr, 2);
-    b[o + 2] = (uint8_t)tags, b[o + 3] = 0;
-    qd_store_put(&a->per.prj_st, QD_RKEY(QD_RK_SND, p, k), b, o + 4);
+    b[o + 2] = (uint8_t)tags;
+    qd_store_put(&a->per.prj_st, QD_RKEY(QD_RK_SND, p, k), b, o + 8);
     qd_store_flush(&a->per.prj_st);
 }
 static void migrate72_test(void)
@@ -594,7 +620,7 @@ static void migrate72_test(void)
     qd_factory_get(&A, 3, &f);
     put_copy(&A, 0, 30, "MY BASS", f.patch, 0, 0);      /* a factory sound's copy (another name) */
     put_copy(&A, 0, 31, "A COPY", LIB(&A, 0)->patch, LIB(&A, 0)->preset, QD_PKB(QD_PK_PAD));   /* MINE A's */
-    p[QD_QP_HARM] = 777;
+    p[QD_QP_FREQ] = 777;
     put_copy(&A, 0, 32, "MINE A", p, LIB(&A, 0)->preset, QD_PKB(QD_PK_PAD) | QD_PKB(QD_PK_FX));   /* an edited copy */
     qd_step_on(qd_proj_pat(&A.proj, A.seq.cur), 0, 0);
     qd_step_set_sound(qd_proj_pat(&A.proj, A.seq.cur), 0, 0, 32);
@@ -606,15 +632,15 @@ static void migrate72_test(void)
     CHECK(POOL(&B.proj, 30)->preset == 4 && !strcmp(POOL(&B.proj, 30)->name, f.name), "a factory sound's copy: a reference "
           "to it (%s)", POOL(&B.proj, 30)->name);
     CHECK(POOL(&B.proj, 31)->preset == LIB(&B, 0)->preset, "a MY preset's copy: a reference to it");
-    CHECK(m > 0 && !strcmp(LIB(&B, m)->name, "MINE A 2") && LIB(&B, m)->patch[QD_QP_HARM] == 777 &&
+    CHECK(m > 0 && !strcmp(LIB(&B, m)->name, "MINE A 2") && LIB(&B, m)->patch[QD_QP_FREQ] == 777 &&
               LIB(&B, m)->tags == (QD_PKB(QD_PK_PAD) | QD_PKB(QD_PK_FX)) && count_lib(&B) == nlib + 1 &&
               qd_proj_pat(&B.proj, B.seq.cur)->step[0][0].sound == 32,
           "another sound: a new MY preset (%s, its tags kept), referenced; its lock as it was", m > 0 ? LIB(&B, m)->name : "-");
     {
         int n, k;
-        for (n = 0, k = 1; k <= QD_NFACTORY; k++)
+        for (n = 0, k = 1; k <= QD_NPOOL0; k++)
             n += POOL(&B.proj, k)->preset == k;
-        CHECK(n == QD_NFACTORY, "the demo's starting pool: references to the factory presets (%d)", n);
+        CHECK(n == QD_NPOOL0, "the demo's starting pool: references to the factory presets (%d)", n);
     }
     qd_persist_flush(&B);
     boot(&A);
@@ -780,8 +806,8 @@ static void usbh_test(void)
 #endif
 
 /* FIZZ MIDI (e): a MIDI sound (quad_voice.h QD_MSND_*) through the records: a pattern's track sound as a copy and by
- * reference ('P' 6), MY PRESETS ('S' 5), its slots' locks (0..127); the FM TONE sounds around it stay FM TONE; a blob
- * of an older FIZZ (version 5, version 6 without the mark) reads FM TONE; a bad MIDI blob reads as no blob (INIT);
+ * reference ('P' 6), MY PRESETS ('S' 5), its slots' locks (0..127); the FM TONE sounds around it stay FM TONE; a
+ * version-1 blob reads the same sound, a 96-byte one is refused; a bad MIDI blob reads as no blob (INIT);
  * ENGINE back to FM TONE: INIT */
 static int msame(const int16_t *x, const int16_t *y)    /* (2026-11-10: the MIDI sound's own values, as stored: the
                                                          * others are the sound it replaced, never stored) */
@@ -844,25 +870,27 @@ static void msnd_test(void)
     }
     CHECK(!qd_msnd_is(P->snd[0].patch) && !qd_msnd_is(P->snd[1].patch) && !qd_msnd_is(B.model.t[0].patch),
           "the other tracks: FM TONE");
-    qd_quad_preset_patch(3, q);                         /* (an older FIZZ's blobs: version 5, version 6) */
-    qd_quad_pack5(q, blob);
-    CHECK(qd_quad_unpack(blob, QD_QUAD_BLOB5, init) && !qd_msnd_is(init) && !memcmp(init, q, sizeof q),
-          "a version-5 blob: FM TONE");
+    qd_quad_preset_patch(0, init);
+    qd_quad_preset_patch(3, q);                         /* (the voice's own blobs) */
     qd_quad_pack(q, blob);
     CHECK(qd_quad_unpack(blob, QD_QUAD_BLOB, init) && !qd_msnd_is(init) && !memcmp(init, q, sizeof q) &&
-              !blob[124] && !blob[125] && !blob[126] && !blob[127], "a version-6 FM TONE blob: no mark, FM TONE");
+              !blob[124] && !blob[125] && !blob[126] && !blob[127], "a sound's blob: no MIDI mark, the sound back exactly");
+    qd_quad_preset_patch(0, init);
+    CHECK(!qd_quad_unpack(blob, QD_QUAD_BLOB5, q) && !memcmp(q, init, sizeof q),
+          "its first 96 bytes (the older size): refused, INIT");
+    qd_quad_preset_patch(3, q);
+    blob[1] = 1;                                        /* (version 1, before SAY: the same values, SAY's their defaults) */
+    CHECK(qd_quad_unpack(blob, QD_QUAD_BLOB, init) && !memcmp(init, q, sizeof q), "a version-1 blob: the same sound");
     qd_quad_pack(mp, blob);
     blob[2 + QD_MSND_N] = 0x80;                         /* (a CC number past 127) */
     qd_quad_preset_patch(0, init);
-    CHECK(!qd_quad_unpack(blob, QD_QUAD_BLOB, q) && !qd_msnd_is(q), "a bad MIDI blob: no blob (INIT)");
-    qd_quad_pack5(mp, blob);
-    CHECK(qd_quad_unpack(blob, QD_QUAD_BLOB5, q) && !memcmp(q, init, sizeof q), "a MIDI sound as version 5: INIT's");
+    CHECK(!qd_quad_unpack(blob, QD_QUAD_BLOB, q) && !qd_msnd_is(q) && !memcmp(q, init, sizeof q), "a bad MIDI blob: no blob (INIT)");
     B.sel = 2;
     qd_msnd_engine(&B, 2, 0);
     CHECK(!qd_msnd_is(B.model.t[2].patch) && !memcmp(B.model.t[2].patch, init, sizeof init) &&
               !memcmp(qd_proj_pat(&B.proj, B.seq.cur)->snd[2].patch, init, sizeof init) && B.model.t[2].preset == 1,
           "ENGINE back to FM TONE: INIT (the MIDI values gone)");
-    printf("  MIDI sounds: copy, reference, MY PRESETS, locks; older blobs FM TONE; ENGINE back INIT\n");
+    printf("  MIDI sounds: copy, reference, MY PRESETS, locks; version 1, 96 bytes; ENGINE back INIT\n");
 }
 
 /* P1.6d: the tracks' kinds and names, AUTOMATION, kept across a restart; a 0.9.0 header (none of them): the default
@@ -880,7 +908,7 @@ static void old_format_test(void)
     boot(&A);
     run(&A, 20);
     qd_quad_preset_patch(3, p);
-    p[QD_QP_HARM] = 321;
+    p[QD_QP_FREQ] = 321;
     qd_lib_store(&A, 7, "OLD MINE", p);
     id = LIB(&A, 7)->preset;
     qd_step_on(qd_proj_pat(&A.proj, A.seq.cur), 2, 9);  /* the project's own content */
@@ -892,7 +920,7 @@ static void old_format_test(void)
     qd_store_put(&A.per.prj_st, QD_RKEY(QD_RK_SET, 0, 0), b, (uint32_t)len);
     qd_store_flush(&A.per.prj_st);
     boot(&B);
-    ok_lib = !strcmp(LIB(&B, 7)->name, "OLD MINE") && LIB(&B, 7)->preset == id && LIB(&B, 7)->patch[QD_QP_HARM] == 321;
+    ok_lib = !strcmp(LIB(&B, 7)->name, "OLD MINE") && LIB(&B, 7)->preset == id && LIB(&B, 7)->patch[QD_QP_FREQ] == 321;
     CHECK(len > 2 && B.per.on && B.per.prj_wiped == 1 && ok_lib,
           "an eight-track store ('G' 1): the projects' store erased once at the mount, MY PRESETS kept (%s, id %d)",
           LIB(&B, 7)->name, LIB(&B, 7)->preset);
@@ -936,7 +964,7 @@ static void names_test(void)
               !strcmp(B.model.t[1].name, "BASS") && !B.proj.rec_auto,
           "a restart: the names, the kinds, typed or not, AUTOMATION OFF");
     len = qd_store_get(&B.per.prj_st, QD_RKEY(QD_RK_HDR, 0, 0), b, sizeof b);
-    CHECK(len == (int)(base + 3u + QD_NTRACK * (QD_TRACK_NAME + 1) + QD_NTRACK), "the header: %d bytes (2026-10-26: + the tracks' DRY)", len);
+    CHECK(len == (int)(base + 3u + QD_NTRACK * (QD_TRACK_NAME + 1) + QD_NTRACK + QD_NTRACK * QD_NROOM), "the header: %d bytes (+ the tracks' DRY, their sends into the rooms)", len);
     qd_store_put(&B.per.prj_st, QD_RKEY(QD_RK_HDR, 0, 0), b, base + 2u);   /* (0.9.0's) */
     qd_store_flush(&B.per.prj_st);
     boot(&A);
@@ -977,7 +1005,7 @@ static int pat_sig_ok(qd_project_t *pr, int k)
 {
     const qd_pattern_t *P = qd_proj_cpat(pr, k);
     int16_t v;
-    return qd_step_is_on(qd_step(P, k % QD_PAT_NTRACK, k)) && qd_lock_get(P, k % QD_PAT_NTRACK, k, QD_QP_HARM, &v) && v == 100 + k &&
+    return qd_step_is_on(qd_step(P, k % QD_PAT_NTRACK, k)) && qd_lock_get(P, k % QD_PAT_NTRACK, k, QD_QP_FREQ, &v) && v == 100 + k &&
            P->used;
 }
 static void run_audio(qd_app_t *a, uint32_t ms)       /* (ticks and the sound: the sequencer runs on it) */
@@ -997,7 +1025,7 @@ static void paging_test(void)
     for (k = 0; k < QD_NPAT; k++) {
         qd_pattern_t *P = qd_proj_pat(&A.proj, k);
         qd_step_on(P, k % QD_PAT_NTRACK, k);
-        qd_lock_set(P, k % QD_PAT_NTRACK, k, QD_QP_HARM, 100 + k);
+        qd_lock_set(P, k % QD_PAT_NTRACK, k, QD_QP_FREQ, 100 + k);
     }
     for (ok = 0, k = QD_NPAT - 1; k >= 0; k -= 2)
         ok += pat_sig_ok(&A.proj, k);
@@ -1016,7 +1044,7 @@ static void paging_test(void)
     for (k = 0; k < QD_NPAT; k++) {
         qd_pattern_t *P = qd_proj_pat(&B.proj, k);
         qd_step_on(P, k % QD_PAT_NTRACK, k);
-        qd_lock_set(P, k % QD_PAT_NTRACK, k, QD_QP_HARM, 100 + k);
+        qd_lock_set(P, k % QD_PAT_NTRACK, k, QD_QP_FREQ, 100 + k);
     }
     for (ok = 0, k = QD_NPAT - 1; k >= 0; k--)
         ok += pat_sig_ok(&B.proj, k);
@@ -1126,7 +1154,7 @@ static void sound_paging_test(void)
         int16_t p[QD_QUAD_NP];
         char nm[QD_SOUND_NAME];
         qd_quad_preset_patch(k % 17, p);
-        p[QD_QP_HARM] = (int16_t)(10 + k);
+        p[QD_QP_FREQ] = (int16_t)(10 + k);
         snprintf(nm, sizeof nm, "PG %03d", k);
         qd_lib_store(&A, k, nm, p);
     }
@@ -1140,7 +1168,7 @@ static void sound_paging_test(void)
     {
         int16_t p[QD_QUAD_NP];
         qd_quad_preset_patch(9, p);
-        p[QD_QP_HARM] = 1234;
+        p[QD_QP_FREQ] = 1234;
         qd_lib_replace(&A, PG_N - 10, "PG REPL", p);    /* (pool slot n0 + 10 references it) */
     }
     qd_preset_delete(&A, PG_N - 20);                    /* (.. and n0 + 20 this one: gone with it) */
@@ -1153,7 +1181,7 @@ static void sound_paging_test(void)
         ok += !memcmp(POOL(&A.proj, k), &want_pool[k - 1], sizeof want_pool[0]);
     for (k = QD_NLIB - 1; k >= 0; k--)
         ok += !memcmp(LIB(&A, k), &want_lib[k], sizeof want_lib[0]);
-    CHECK(ok == QD_NSOUND + QD_NLIB && n0 > 0 && POOL(&A.proj, n0 + 10)->patch[QD_QP_HARM] == 1234 &&
+    CHECK(ok == QD_NSOUND + QD_NLIB && n0 > 0 && POOL(&A.proj, n0 + 10)->patch[QD_QP_FREQ] == 1234 &&
               !strcmp(POOL(&A.proj, n0 + 10)->name, "PG REPL") && !qd_sound_used(&A.proj, n0 + 20) &&
               !qd_lib_used(&A, PG_N - 20) && LIB(&A, 7)->tags == (QD_PKB(7 % QD_NPK) | QD_PKB(QD_PK_FX)),
           "P2.1: %d presets, 100 pool references, tags, a REPLACE, a delete: read back in another order, each as it "
@@ -1349,6 +1377,7 @@ static void foreign_test(void)
         now = 0;
         ok_mount += fr_erases <= 1u && A.per.on;        /* (one: the first project's header needs a sector) */
         qd_persist_own_step(&A, 1);
+        qd_app_tick(&A, ++now);                         /* (the tracks take the pattern's sounds on a tick) */
         ok_model += model_sig(&A) == want;
         for (ms = 0; ms < 14000u; ms++) {               /* (quiet after 10 s untouched: one sector a step) */
             qd_app_tick(&A, ++now);
@@ -1363,6 +1392,7 @@ static void foreign_test(void)
         ok_done += !qd_store_pending(&A.per.prj_st) && !qd_store_pending(&A.per.lib_st) && !qd_persist_dirty(&A);
         qd_persist_flush(&A);
         boot(&B);
+        run(&B, 1);
         ok_again += model_sig(&B) == want;
         if (model_sig(&B) != want || model_sig(&A) != want)
             printf("  (%s: the model differs)\n", KIND[kind]);
@@ -1384,8 +1414,8 @@ static void foreign_test(void)
 static uint32_t pk_get32(const uint8_t *b) { return b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24; }
 static void package_test(void)
 {
-    const uint32_t other = QDS_MAGIC == 0x5346325au ? 0x4246325au : 0x5346325au;   /* ("Z2FS" the USB package's, "Z2FB" the
-                                                         * Bluetooth package's) */
+    const uint32_t other = QDS_MAGIC == 0x32534745u ? 0x32424D4Du : 0x32534745u;   /* (the USB package's, the Bluetooth
+                                                         * package's: store.h QDS_MAGIC) */
     const uint32_t lo = QD_FLASH_LIB, hi = QD_FLASH_PRJ + QD_FLASH_PRJ_SEC * 4096u;
     uint32_t o, own = 0, mine = 0, theirs = 0, low = 0, ms;
     uint64_t want;
@@ -1419,6 +1449,7 @@ static void package_test(void)
     qd_app_tick(&B, 0);
     qd_persist_attach(&B, &FLASH);
     now = 0;
+    qd_app_tick(&B, ++now);                             /* (the tracks take the pattern's sounds on a tick) */
     CHECK(B.per.on && !qd_lib_used(&B, 3) && strcmp(B.per.pname[0], "PKG SONG") && model_sig(&B) == want &&
               qd_store_pending(&B.per.lib_st) + qd_store_pending(&B.per.prj_st) >= (int)own - 1,
           "the other package's sectors (%08X): nothing of them read (a blank flash's project), %d to erase",
@@ -1471,9 +1502,9 @@ static void pref_test(void)
     boot(&A);
     run(&A, 20);
     qd_quad_preset_patch(5, p);
-    p[QD_QP_HARM] = 321;
+    p[QD_QP_FREQ] = 321;
     qd_lib_store(&A, 3, "REF ME", p);
-    p[QD_QP_HARM] = 654;
+    p[QD_QP_FREQ] = 654;
     qd_lib_store(&A, 4, "REF TWO", p);
     id = LIB(&A, 3)->preset, id2 = LIB(&A, 4)->preset;
     qd_proj_new(&A, 1);                                 /* project 2, pattern 1: MY preset REF ME on track 1 */
@@ -1507,7 +1538,7 @@ static void pref_test(void)
         ok += !memcmp(&qd_proj_cpat(&B.proj, 10)->snd[t], &want[t], sizeof want[t]);
     CHECK(ok == 3, "P2.1: a restart: the three track sounds exactly as they were (%d)", ok);
     boot(&A);                                           /* (A again: B may have written) */
-    p[QD_QP_HARM] = 999;
+    p[QD_QP_FREQ] = 999;
     qd_lib_replace(&A, 3, "REF ME", p);                /* REPLACE: the references to it copies first */
     qd_undo_close(&A);
     CHECK(rec_ref(&A, 0, 10, 0) == 0 && rec_ref(&A, 1, 0, 0) == 0 && rec_ref(&A, 0, 10, 1) == 2,
@@ -1515,22 +1546,22 @@ static void pref_test(void)
     qd_undo_step(&A, -1);                               /* UNDO the REPLACE, a write, REDO */
     qd_proj_pat(&A.proj, 10)->swing = 4;                /* (pattern 11 written again: by reference again) */
     qd_persist_flush(&A);
-    CHECK(LIB(&A, 3)->patch[QD_QP_HARM] == 321 && rec_ref(&A, 0, 10, 0) == id,
+    CHECK(LIB(&A, 3)->patch[QD_QP_FREQ] == 321 && rec_ref(&A, 0, 10, 0) == id,
           "P2.1: UNDO: the preset as it was, the track a reference to it again");
     qd_undo_step(&A, 1);
     qd_persist_flush(&A);
     boot(&B);
-    CHECK(LIB(&B, 3)->patch[QD_QP_HARM] == 999 && qd_proj_cpat(&B.proj, 10)->snd[0].patch[QD_QP_HARM] == 321 &&
+    CHECK(LIB(&B, 3)->patch[QD_QP_FREQ] == 999 && qd_proj_cpat(&B.proj, 10)->snd[0].patch[QD_QP_FREQ] == 321 &&
               !memcmp(&qd_proj_cpat(&B.proj, 10)->snd[0], &want[0], sizeof want[0]),
           "P2.1: REDO, a restart: the preset the new one (999), the track keeps the sound it loaded (321)");
     qd_proj_load(&B, 1);
-    CHECK(qd_proj_cpat(&B.proj, 0)->snd[0].patch[QD_QP_HARM] == 321, "P2.1: .. in the other project too");
+    CHECK(qd_proj_cpat(&B.proj, 0)->snd[0].patch[QD_QP_FREQ] == 321, "P2.1: .. in the other project too");
     boot(&A);
     qd_preset_delete(&A, 4);                            /* a delete: its references copies first */
     qd_undo_close(&A);
     qd_persist_flush(&A);
     boot(&B);
-    CHECK(!qd_lib_used(&B, 4) && qd_proj_cpat(&B.proj, 11)->snd[0].patch[QD_QP_HARM] == 654 &&
+    CHECK(!qd_lib_used(&B, 4) && qd_proj_cpat(&B.proj, 11)->snd[0].patch[QD_QP_FREQ] == 654 &&
               !strcmp(qd_proj_cpat(&B.proj, 11)->snd[0].name, "REF TWO") &&
               qd_proj_cpat(&B.proj, 11)->snd[0].preset == id2,
           "P2.1: a delete: the track keeps its sound, its name and where it came from");
@@ -1547,25 +1578,25 @@ static void replace_rule_test(void)
     boot(&A);
     run(&A, 20);
     qd_quad_preset_patch(5, p);
-    p[QD_QP_HARM] = 111;
+    p[QD_QP_FREQ] = 111;
     qd_lib_store(&A, slot, "KICK", p);
     k = qd_pool_add_sound(&A, LIB(&A, slot));
     tsound_of(&qd_proj_pat(&A.proj, 0)->snd[0], LIB(&A, slot), 0);
     tsound_of(&qd_proj_pat(&A.proj, 1)->snd[0], LIB(&A, slot), 0);
     qd_proj_pat(&A.proj, 0)->used = qd_proj_pat(&A.proj, 1)->used = 1;
     qd_persist_flush(&A);
-    qd_proj_pat(&A.proj, 1)->snd[0].patch[QD_QP_HARM] = 222;   /* A02: edited, REPLACE */
+    qd_proj_pat(&A.proj, 1)->snd[0].patch[QD_QP_FREQ] = 222;   /* A02: edited, REPLACE */
     qd_proj_pat(&A.proj, 1)->snd[0].edited = 1;
     qd_lib_replace(&A, slot, "KICK", qd_proj_cpat(&A.proj, 1)->snd[0].patch);
     qd_undo_close(&A);
-    CHECK(qd_proj_cpat(&A.proj, 0)->snd[0].patch[QD_QP_HARM] == 111 && k > 0 &&
-              qd_sound_patch(&A.proj, k)[QD_QP_HARM] == 222,
+    CHECK(qd_proj_cpat(&A.proj, 0)->snd[0].patch[QD_QP_FREQ] == 111 && k > 0 &&
+              qd_sound_patch(&A.proj, k)[QD_QP_FREQ] == 222,
           "REPLACE: A01's track keeps the old version (in RAM), the pool's reference plays the new one");
     qd_persist_flush(&A);
     boot(&B);
-    CHECK(qd_proj_cpat(&B.proj, 0)->snd[0].patch[QD_QP_HARM] == 111 &&
-              qd_proj_cpat(&B.proj, 1)->snd[0].patch[QD_QP_HARM] == 222 &&
-              qd_sound_patch(&B.proj, k)[QD_QP_HARM] == 222 && LIB(&B, slot)->patch[QD_QP_HARM] == 222,
+    CHECK(qd_proj_cpat(&B.proj, 0)->snd[0].patch[QD_QP_FREQ] == 111 &&
+              qd_proj_cpat(&B.proj, 1)->snd[0].patch[QD_QP_FREQ] == 222 &&
+              qd_sound_patch(&B.proj, k)[QD_QP_FREQ] == 222 && LIB(&B, slot)->patch[QD_QP_FREQ] == 222,
           "REPLACE, a restart: A01 the old version, A02 and the pool the new one");
 }
 
@@ -1584,7 +1615,7 @@ static void p5_migration_test(void)
     boot(&A);
     run(&A, 20);
     qd_quad_preset_patch(9, p);
-    p[QD_QP_HARM] = 444;
+    p[QD_QP_FREQ] = 444;
     qd_lib_store(&A, 0, "MIGRATE ME", p);
     for (j = 0; j < 2; j++) {
         if (j)
@@ -1760,16 +1791,16 @@ int main(void)
 
     /* the tracks' sounds are the pattern's */
     run(&A, 5);
-    A.model.t[0].patch[QD_QP_HARM] = 777;
+    A.model.t[0].patch[QD_QP_FREQ] = 777;
     A.model.t[0].edited = 1;
     run(&A, 2);
-    CHECK(qd_proj_pat(&A.proj, QD_PAT_START)->snd[0].patch[QD_QP_HARM] == 777, "a track's sound edited: its pattern's copy");
+    CHECK(qd_proj_pat(&A.proj, QD_PAT_START)->snd[0].patch[QD_QP_FREQ] == 777, "a track's sound edited: its pattern's copy");
     qd_seq_select(&A.seq, 7, 1);
     run(&A, 2);
-    CHECK(A.model.t[0].patch[QD_QP_HARM] != 777, "another pattern: its own track sounds");
+    CHECK(A.model.t[0].patch[QD_QP_FREQ] != 777, "another pattern: its own track sounds");
     qd_seq_select(&A.seq, QD_PAT_START, 1);
     run(&A, 2);
-    CHECK(A.model.t[0].patch[QD_QP_HARM] == 777 && A.model.t[0].edited, "back: the edited one");
+    CHECK(A.model.t[0].patch[QD_QP_FREQ] == 777 && A.model.t[0].edited, "back: the edited one");
 
     /* written by itself; §7 while playing */
     qd_app_play(&A);
@@ -1787,7 +1818,13 @@ int main(void)
     /* a full project: 64 patterns (two full: 1024 steps, 1024 locks), 128 pool sounds, the mix, the settings. P2.4: at
      * the device's sizes the projects' store is the unit's 51 sectors (615 pages for records): one full pattern, the
      * others lighter, so the copies below find room too */
-#ifdef QD_DEVICE
+#if QD_PKG_BLE
+    /* (the Bluetooth package's 38 sectors: 420 pages for records. A pattern with its six sounds takes six pages with
+     * hardly a step in it, so the 64 filled as below need 432: the last ones left nearly empty here) */
+    for (k = 0; k < QD_NPAT; k++)
+        if (k < 40)
+            fill_pattern(qd_proj_pat(&A.proj, k), k == 9 ? 1024 : (int)(2 + rnd() % 5u), k == 9 ? 1000 : (int)(rnd() % 3u));
+#elif defined(QD_DEVICE)
     for (k = 0; k < QD_NPAT; k++)
         fill_pattern(qd_proj_pat(&A.proj, k), k == 9 ? 1024 : (int)(4 + rnd() % 12u), k == 9 ? 1000 : (int)(rnd() % 8u));
 #else
@@ -1902,7 +1939,8 @@ int main(void)
     {
         int16_t p[QD_QUAD_NP];
         int id9;
-        qd_quad_preset_patch(10, p);
+        qd_quad_preset_patch(11, p);                    /* (WOBBLE) */
+        p[QD_QP_DRIVE] = 10;
         for (k = 0; k < QD_NLIB; k++) {
             qd_sound_t z;
             memset(&z, 0, sizeof z);
@@ -1911,7 +1949,7 @@ int main(void)
         CHECK(qd_lib_free_slot(&B) == 0 && qd_lib_store(&B, 0, "WOB BASS", p), "MY presets: the first free place (1)");
         qd_lib_store(&B, 9, "WOB TWO", p);
         id9 = LIB(&B, 9)->preset;
-        p[QD_QP_HARM] = 500;
+        p[QD_QP_FREQ] = 500;
         qd_lib_replace(&B, 9, "WOB REPL", p);
         qd_lib_store(&B, 2, "GONE", p);
         qd_lib_delete(&B, 2);
@@ -1919,7 +1957,7 @@ int main(void)
         CHECK(qd_persist_flush(&B), "flushed");
         boot(&A);
         CHECK(!strcmp(LIB(&A, 0)->name, "WOB BASS") && !strcmp(LIB(&A, 9)->name, "WOB REPL") &&
-                  LIB(&A, 9)->preset == id9 && LIB(&A, 9)->patch[QD_QP_HARM] == 500 && !LIB(&A, 2)->name[0] &&
+                  LIB(&A, 9)->preset == id9 && LIB(&A, 9)->patch[QD_QP_FREQ] == 500 && !LIB(&A, 2)->name[0] &&
                   !strcmp(LIB(&A, QD_NLIB - 1)->name, "THE LAST") && LIB(&A, 0)->patch[QD_QP_DRIVE] == 10 &&
                   LIB(&A, 0)->tags == QD_PKB(QD_PK_BASS) && LIB(&A, 0)->preset >= QD_PRESET_MINE0 &&
                   LIB(&A, 0)->preset != LIB(&A, 9)->preset && !strcmp(POOL(&A.proj, 31)->name, POOL(&A.proj, 5)->name),
@@ -1955,17 +1993,17 @@ int main(void)
     CHECK(qd_proj_load(&A, 0) && A.per.proj == 0 && !memcmp(&keep_pat[9], qd_proj_cpat(&A.proj, 9), sizeof keep_pat[9]),
           "load 1 again: as it was");
     {   /* P1.5r: a sound imported over SysEx into LIBRARY 100: autosaved like any other */
-        uint8_t f[160], blob[QD_QUAD_BLOB5];
+        uint8_t f[200], blob[QD_QUAD_BLOB];
         int16_t p[QD_QUAD_NP];
-        uint32_t i, n = 0, sum = QD_SX_STORE;
+        uint32_t i, n = 0, sum = QD_SX_STORE6;
         qd_quad_preset_patch(3, p);
-        qd_quad_pack5(p, blob);
-        f[n++] = 0x7D, f[n++] = 0x46, f[n++] = 0x5A, f[n++] = 0x01, f[n++] = QD_SX_STORE;
+        qd_quad_pack(p, blob);
+        f[n++] = QD_SX_ID0, f[n++] = QD_SX_ID1, f[n++] = QD_SX_ID2, f[n++] = 0x01, f[n++] = QD_SX_STORE6;
         f[n++] = 0, f[n++] = 0, f[n++] = 100;
         for (i = 0; i < QD_SX_NAME; i++)
             f[n++] = (uint8_t)("SX KEEP     "[i]);
         f[n++] = 0, f[n++] = 0, f[n++] = 64, f[n++] = 0, f[n++] = 0, f[n++] = 0, f[n++] = 0;
-        n += qd_sx_pack7(blob, QD_QUAD_BLOB5, f + n);
+        n += qd_sx_pack7(blob, QD_QUAD_BLOB, f + n);
         for (i = 4; i < n; i++)
             sum += i > 4 ? f[i] : 0;
         f[n++] = (uint8_t)((0x80u - (sum & 0x7Fu)) & 0x7Fu);
@@ -1992,8 +2030,8 @@ int main(void)
         boot(&A);
         len = qd_store_get(&A.per.prj_st, QD_RKEY(QD_RK_SET, 0, 0), b, sizeof b);
         CHECK(A.ui.home_lock && A.ui.view == QD_VIEW_EDIT && A.ui.hview == QD_VIEW_EDIT && len > 0 &&
-                  b[6] == QD_VIEW_EDIT && b[len - 1] == 3,
-              "a restart on the roll: the Home view (EDIT) and its LOCK kept (the last byte %d)", len > 0 ? b[len - 1] : -1);
+                  b[6] == QD_VIEW_EDIT && (b[len - 1] & 3) == 3 && b[len - 1] >> 2 == A.ui.voice_lvl + 1,
+              "a restart on the roll: the Home view (EDIT) and its LOCK kept (the last byte %d, THE VOICE's level over it)", len > 0 ? b[len - 1] : -1);
         b[len - 1] = 1;
         qd_store_put(&A.per.prj_st, QD_RKEY(QD_RK_SET, 0, 0), b, (uint32_t)len);
         qd_store_flush(&A.per.prj_st);

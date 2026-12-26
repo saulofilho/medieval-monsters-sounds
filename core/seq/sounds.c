@@ -491,6 +491,15 @@ int qd_sound_kind(const int16_t *p)
     const int lp = p[QD_QP_FTYPE] == QD_QF_LP;
     const int drop = p[QD_QP_LFO(0, QD_QL_TRIG)] == QD_LT_ONE && p[QD_QP_LFO(0, QD_QL_WAVE)] == QD_LW_EXP &&
                      (p[QD_QP_LFO(0, QD_QL_DEST)] == QD_D_PITCH || p[QD_QP_LFO(0, QD_QL_DEST)] == QD_D_P1);
+    switch (p[QD_QP_CHIP]) {                            /* a medieval instrument is its own kind, whatever its envelope */
+    case MM_ENG_PSALTERY: return QD_SK_PLUCK;
+    case MM_ENG_BELLS: return QD_SK_BELL;
+    case MM_ENG_TABOR: return p[QD_QP_PW2] >= 100 ? QD_SK_SNARE : QD_SK_KICK;   /* (AIR up: the snares) */
+    case MM_ENG_SHAWM:
+    case MM_ENG_HURDY:                                  /* (a drone holds in full, or swells in) */
+        return p[QD_QP_ESUS] >= 15 || p[QD_QP_EATK] >= 6 ? QD_SK_PAD : p[QD_QP_C1] <= -12 ? QD_SK_BASS : QD_SK_LEAD;
+    default: break;                                     /* (the SID's two chips) */
+    }
     if (noise && perc) {
         if (p[QD_QP_FTYPE] == QD_QF_HP && p[QD_QP_W2] == QD_SW_OFF)
             return QD_SK_HAT;

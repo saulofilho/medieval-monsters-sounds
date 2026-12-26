@@ -670,8 +670,15 @@ static void g_algo(void)
     qd_ctl_set_page(&A, 0);
     mkturn(M_TRIG, QD_K_ALGO, 1);
     CHECK(PAT()->trk[0].def.type == QD_TRIG_LOCK && R(0, 2).type == QD_TRIG_LOCK, "TRIG: the default LOCK");
-    mkturn(M_SOUND, QD_K_ALGO, 1);
-    CHECK(A.model.t[0].sound == 15, "SOUND: the track's own sound from the pool (15)");
+    {
+        int snd0 = A.model.t[0].sound, k;               /* (not from the pool: from the pool's sound of its preset) */
+        for (k = 1; k <= A.proj.nsound && !snd0; k++)
+            if (qd_sound_used(&A.proj, k) && A.model.t[0].preset && qd_sound_preset(&A.proj, k) == A.model.t[0].preset)
+                snd0 = k;
+        mkturn(M_SOUND, QD_K_ALGO, 1);
+        CHECK(snd0 && A.model.t[0].sound == snd0 + 1, "SOUND: the track's own sound from the pool (%d, then %d)", snd0,
+              A.model.t[0].sound);
+    }
     mode(M_MICRO);
     whold(2);
     bdown(SHIFT);
@@ -980,7 +987,7 @@ static void g_f1_steps(void)
     whold(0);
     black(B4);                                          /* step 1: vel 51 */
     wrel(0);
-    qd_lock_set(PAT(), 0, 0, QD_QP_FREQ, 4000);
+    qd_lock_set(PAT(), 0, 0, QD_QP_FREQ, 1400);
     wtap(9);
     bdown(F1);
     run(70);
@@ -989,7 +996,7 @@ static void g_f1_steps(void)
     wtap(3);
     wtap(7);
     wtap(9);
-    CHECK(R(0, 3).vel == 51 && R(0, 7).vel == 51 && R(0, 9).vel == 51 && LK(0, 7, QD_QP_FREQ) == 4000,
+    CHECK(R(0, 3).vel == 51 && R(0, 7).vel == 51 && R(0, 9).vel == 51 && LK(0, 7, QD_QP_FREQ) == 1400,
           "W4, W8, W10: pasted each (with its lock, over a trig too)");
     bup(F1);
     run(10);
@@ -1641,7 +1648,8 @@ static void g_rec(void)
     while (track_pos0() < 14.5)
         run(1);
     turn(QD_K_3, 2);
-    CHECK(LK(0, 14, QD_QP_HARM) == 2 && R(0, 14).type == QD_TRIG_LOCK, "a knob turned while recording: a lock on "
+    CHECK(LK(0, 14, qd_step_quick_id(2)) == A.model.t[0].patch[qd_step_quick_id(2)] + 2 &&   /* (KNOB 3: PW) */
+              R(0, 14).type == QD_TRIG_LOCK, "a knob turned while recording: a lock on "
           "the step playing (step 15)");
     btap(QD_B_PLAY);
     run(10);
@@ -1790,7 +1798,7 @@ static void g_capture(void)
                                                          * cut */
     qd_step_on(PAT(), 0, 20);
     qd_step_on(PAT(), 0, 40);
-    qd_lock_set(PAT(), 0, 2, QD_QP_HARM, 300);
+    qd_lock_set(PAT(), 0, 2, QD_QP_FREQ, 300);
     qd_track_set_length(PAT(), 0, 48);
     PAT()->trk[0].pend[1] = 9;
     CHECK(A.proj.rec_dub == QD_TAKE_OVERDUB, "2026-11-13: the TAKE is OVERDUB at first (stopped, an arm is a CAPTURE)");
@@ -1806,7 +1814,7 @@ static void g_capture(void)
     kup(16);
     run(5);
     CHECK(A.seq.playing && A.ui.cap == 2 && R(0, 0).on && R(0, 0).notes[0] == 69 && R(0, 0).micro == 0 &&
-              !R(0, 2).on && !R(0, 20).on && !R(0, 40).on && LK(0, 2, QD_QP_HARM) == -99999,
+              !R(0, 2).on && !R(0, 20).on && !R(0, 40).on && LK(0, 2, QD_QP_FREQ) == -99999,
           "the first note: playing, on step 1 (micro %d), the old steps and locks gone", R(0, 0).micro);
     CHECK(qd_track_loop(&PAT()->trk[0]) == 1 && pages_full(0, 0) && PAT()->trk[0].rbase == 3,
           "the track reset: page 1 only, every page 16, its rate (1/8) kept");
@@ -2178,7 +2186,7 @@ static void g_track_keys(void)
 static void g_tracks_screen(void)
 {
     qd_tset_t *ts;
-    int v0;
+    int v0, v1;
     start();
     ts = &PAT()->trk[0];
     trkset();
@@ -2207,12 +2215,12 @@ static void g_tracks_screen(void)
     CHECK(!A.ui.latch, "OCT-: closed");
     /* the mix */
     btap(QD_B_PAGE);
-    v0 = A.model.t[2].mix.level;
+    v0 = A.model.t[2].mix.level, v1 = A.model.t[2].mix.pan;
     turn(QD_K_1, -10);
     turn(QD_K_2, 5);
     turn(QD_K_3, 7);
     turn(QD_K_4, 3);
-    CHECK(A.ui.latch == QD_LATCH_MIX && A.model.t[2].mix.level == v0 - 10 && A.model.t[2].mix.pan == 5,
+    CHECK(A.ui.latch == QD_LATCH_MIX && A.model.t[2].mix.level == v0 - 10 && A.model.t[2].mix.pan == v1 + 5,
           "ENV: the mix; track 3's LEVEL -10, PAN +5 (%d)", A.model.t[2].mix.pan);
     black(B2);
     btap(QD_B_PAGE);
@@ -2225,8 +2233,8 @@ static void g_tracks_screen(void)
         A.seq.mute = A.seq.solo = 0;
         turn(QD_K_SELECT, -1);
         CHECK(A.ui.mix_page == 0 && A.sel == 1, "the mix: SELECT the page (the faders), the track kept");
-        turn(QD_K_ALGO, 2);
-        CHECK(A.sel == 3 && !A.ui.mix_page, "the mix: ALGORITHM the track");
+        turn(QD_K_PRESETS, 2);
+        CHECK(A.sel == 3 && !A.ui.mix_page && !A.seq.mute, "the mix: PRESETS the track (2026-11-14), no mute");
         black(B3);
         run(300);
         CHECK(A.sel == 2 && !A.seq.mute && !A.seq.solo, "the mix: B3 tapped, track 3");
@@ -2244,7 +2252,7 @@ static void g_tracks_screen(void)
         CHECK(A.seq.solo == 0x02u && A.sel == 1, "the mix: B2 double-tapped, track 2 soloed (%x)", A.seq.solo);
         l = leds();
         CHECK(l.key[BK(B5)] == QD_LED_DIM && l.key[BK(B3)] == QD_LED_MID && l.key[BK(B11)] == QD_LED_FAINT &&
-                  l.key[BK(B7)] == QD_LED_OFF,
+                  l.key[BK(B9)] == QD_LED_OFF,
               "the mix's LEDs: muted dim, playing mid, B11 the hold key (2026-11-10: faint)");
         {
             int on = 0, off = 0, k;
@@ -2258,9 +2266,9 @@ static void g_tracks_screen(void)
         l = leds();
         CHECK(l.key[BK(B2)] == QD_LED_LIT, "the mix's LEDs: the selected brightest");
         turn(QD_K_PRESETS, -1);
-        CHECK(A.seq.mute == 0x12u, "the mix: PRESETS left mutes the selected track");
+        CHECK(A.sel == 0 && A.seq.mute == 0x10u, "the mix: PRESETS left the track before, the mutes kept");
         turn(QD_K_PRESETS, 1);
-        CHECK(A.seq.mute == 0x10u, "the mix: PRESETS right unmutes it");
+        CHECK(A.sel == 1 && A.seq.mute == 0x10u, "the mix: PRESETS right: back");
         A.seq.solo = 4;
         black(B11);
         CHECK(A.seq.mute && A.seq.solo && !A.ui.b11, "the mix: B11 alone the hold key (2026-11-10), no clear");
@@ -2282,7 +2290,7 @@ static void g_tracks_screen(void)
     CHECK(A.ui.latch == QD_LATCH_FX && A.ui.fx_page == 0 && !strcmp(QD_FX_PAGES[0].name, "SENDS"),
           "FX tapped: the effects, SENDS first (2026-10-26; P1.5b's OVERVIEW)");
     black(B3);                                          /* (2026-10-26: B2 CHORUS, B3 DELAY, B4 REVERB) */
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "DELAY"), "B3: DELAY");
+    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "CRYPT"), "B3: CRYPT (the echo)");
     v0 = qd_fx_get(QD_FXP_DDIV);
     turn(QD_K_1, 1);
     CHECK(qd_fx_get(QD_FXP_DSYNC) && qd_fx_get(QD_FXP_DDIV) == v0 + 1, "DELAY, KNOB 1: TIME (synced: the division) +1");
@@ -2290,7 +2298,7 @@ static void g_tracks_screen(void)
     turn(QD_K_4, 4);
     CHECK(A.model.t[1].mix.delay == v0 + 4, "KNOB 4: SEND, track 2's delay send +4");
     black(B4), black(B4);
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "REVERB 2"), "B4 twice: REVERB 2");
+    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "NAVE 2"), "B4 twice: NAVE 2 (the room's second page)");
     v0 = qd_fx_get(QD_FXP_RLOW);
     turn(QD_K_3, 5);
     CHECK(qd_fx_get(QD_FXP_RLOW) == v0 + 5, "KNOB 3: LOW CUT +5");
@@ -2298,12 +2306,18 @@ static void g_tracks_screen(void)
     v0 = qd_fx_get(QD_FXP_CRATE);
     turn(QD_K_1, -3);
     CHECK(qd_fx_get(QD_FXP_CRATE) == v0 - 3, "B2 CHORUS, KNOB 1: RATE -3");
-    black(B5);
-    turn(QD_K_4, 1);
-    CHECK(qd_fx_get(QD_FXP_FON) == 1 && !strcmp(QD_FX_PAGES[A.ui.fx_page].name, "MASTER"), "B5 MASTER, KNOB 4: ON");
-    turn(QD_K_4, -1);
-    black(B6);
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "ROUTING"), "B6: ROUTING");
+    {   /* the five rooms on B5..B9, each one's KNOB 4 the track's send into it */
+        static const char *const ROOM[QD_NROOM] = {"MOTH", "BRAZEN", "WYRM", "PALIMPSEST", "CANDLE"};
+        int k, ok = 1;
+        for (k = 0; k < QD_NROOM; k++) {
+            black(B5 + k);
+            v0 = A.model.t[1].mix.room[k];
+            turn(QD_K_4, v0 > 100 ? -3 : 3);
+            ok &= !strcmp(QD_FX_PAGES[A.ui.fx_page].name, ROOM[k]) &&
+                  A.model.t[1].mix.room[k] == v0 + (v0 > 100 ? -3 : 3);
+        }
+        CHECK(ok, "B5..B9: MOTH BRAZEN WYRM PALIMPSEST CANDLE, KNOB 4 track 2's send into each");
+    }
     btap(QD_B_TRACKS);
     CHECK(A.ui.fx_page == 0, "FX again on the last page: round to SENDS");
     bdown(QD_B_TRACKS);
@@ -2855,7 +2869,7 @@ static void g_preview(void)
     CHECK(!sounding(60) && !A.ui.pvs_n, "released with the key");
     /* the sound lock, a p-lock, a mix lock, the track's limit */
     qd_step_set_sound(PAT(), 0, 4, QD_SND_KICK);
-    qd_lock_set(PAT(), 0, 4, QD_QP_HARM, 300);
+    qd_lock_set(PAT(), 0, 4, QD_QP_FREQ, 300);
     qd_lock_set(PAT(), 0, 4, QD_LK_PAN, -30);
     qd_step_set_vel(PAT(), 0, 4, 90);
     PAT()->trk[0].limit = 3;
@@ -2868,11 +2882,11 @@ static void g_preview(void)
         int ok = v != 0;
         if (v) {
             qd_player_voice_patch(&A.pool, (int)(v - A.pool.v), patch);
-            ok = patch[QD_QP_HARM] == 300 && patch[QD_QP_FREQ] == qd_sound_patch(&A.proj, QD_SND_KICK)[QD_QP_FREQ] &&
-                 patch[QD_QP_ALGO] == qd_sound_patch(&A.proj, QD_SND_KICK)[QD_QP_ALGO] && v->q.vel == 90 &&
+            ok = patch[QD_QP_FREQ] == 300 && patch[QD_QP_W1] == qd_sound_patch(&A.proj, QD_SND_KICK)[QD_QP_W1] &&
+                 patch[QD_QP_C1] == qd_sound_patch(&A.proj, QD_SND_KICK)[QD_QP_C1] && v->q.vel == 90 &&
                  (v->at.mixm & 1u) && v->at.mixv[0] == -30;
         }
-        CHECK(ok && A.pool.limit[0] == 3, "step 5: the KICK, its HARM lock, its pan lock, velocity 90, the track's "
+        CHECK(ok && A.pool.limit[0] == 3, "step 5: the KICK, its FREQ lock, its pan lock, velocity 90, the track's "
               "limit 3");
     }
     run(500);
@@ -3343,27 +3357,6 @@ static void g_steps_kinds(void)
           ui_steps_fill(UI_C_ON | UI_C_OWN) == QD_NONE, "no fill for a ghost, an off step, a step out of range");
 }
 
-/* 2026-11-13: the FUNC grid's arrows: the box a JUMP / LEAP lands in */
-static void g_jump_to(void)
-{
-    static ui_lane_t l;
-    memset(&l, 0, sizeof l);
-    l.page = 1;
-    l.loop = 2;                                          /* page 2 alone in the loop */
-    l.col[3].on = l.col[4].on = l.col[5].on = l.col[6].on = l.col[7].on = 1;
-    l.col[3].func = UI_FN_JUMP + 16 + 9;                /* JUMP 26: box 9 of page 2 */
-    l.col[4].func = UI_FN_JUMP + 2;                     /* JUMP 3: on page 1, no arrow */
-    l.col[5].func = UI_FN_LEAP + 15 + 13;               /* LEAP +13 from box 5: round to box 2 */
-    l.col[6].func = UI_FN_LEAP + 15 - 2;                /* LEAP -2: box 4 */
-    l.col[7].func = 1;                                  /* RESTART: none */
-    l.col[8].func = UI_FN_JUMP + 16;                    /* (not a trig: none) */
-    CHECK(ui_lane_jump_to(&l, 3) == 9 && ui_lane_jump_to(&l, 4) == -1 && ui_lane_jump_to(&l, 5) == 2 &&
-          ui_lane_jump_to(&l, 6) == 4 && ui_lane_jump_to(&l, 7) == -1 && ui_lane_jump_to(&l, 8) == -1,
-          "the jumps' boxes: %d %d %d %d %d %d", ui_lane_jump_to(&l, 3), ui_lane_jump_to(&l, 4),
-          ui_lane_jump_to(&l, 5), ui_lane_jump_to(&l, 6), ui_lane_jump_to(&l, 7), ui_lane_jump_to(&l, 8));
-    l.loop = 3;                                          /* two pages in the loop: a LEAP off the page has no box */
-    CHECK(ui_lane_jump_to(&l, 5) == -1 && ui_lane_jump_to(&l, 6) == 4, "a LEAP past the page, two pages looping");
-}
 
 /* P1.3s: playing, the playhead outlines no cell (only the selection is outlined): STEPS' open row while step 6
  * pops, the gap left of its cell dark; selected by the cursor, the outline there */
@@ -3380,7 +3373,7 @@ static void g_play_outline(void)
         run(1);
     run(20);
     qd_app_frame(&A, lcd_q);
-    x0 = 20 + 5 * 13 + 2 - 1;                           /* the pixel left of step 6's cell (ui_lane.c's ov_x - 1) */
+    x0 = 2 * (10 + 5 * 6 + 2 - 1);                      /* the pixel left of step 6's cell (ui_lane.c's ov_x - 1, x 2) */
     CHECK(A.ui.nheld == 0 && px(x0, 66) == 0 && px(x0, 50) == 0,
           "playing, nothing selected: no outline round the playing step (%04x %04x)", px(x0, 66), px(x0, 50));
     btap(QD_B_PLAY);
@@ -4059,71 +4052,67 @@ static void g_snd(void)
         const int nids = qd_snd_page_all_ids(i, ids);
         for (k = 0; k < nids; k++) {
             seen[ids[k]]++;
-            if (ids[k] == QD_QP_RB1)                    /* (P1.5i: RATIO B, the pair: B1 and B2 in one) */
-                seen[QD_QP_RB2]++;
-            if (ids[k] == QD_QP_MIX && !strcmp(QD_SND_PAGES[i].name, "TONE"))
-                seen[QD_QP_MIX]--;                      /* (P1.5n: the one exception: MIX on RATIO and on TONE) */
         }
     }
     for (i = 0; i < QD_QUAD_NP; i++)
-        ok &= seen[i] == 1;
-    CHECK(ok, "every one of the sound's %d values on exactly one page (RATIO B the pair B1 / B2; E4: MOD's slots)",
-          QD_QUAD_NP);
+        ok &= seen[i] == (i != QD_QP_DRPRE && i != QD_QP_CRPOST);   /* (the two ROUTEs: the SID's voice has none) */
+    CHECK(ok, "every one of the sound's %d values on exactly one page (MOD's: its eight slots), DRIVE's and CRUSH's ROUTE "
+          "on none", QD_QUAD_NP);
     start();
     wtap(0);
     btap(QD_B_SOUND);
     CHECK(qd_view_screen(&A) == QD_SCR_SOUND && A.ui.latch == QD_LATCH_SND && leds().button[QD_B_SOUND] == QD_LED_LIT &&
               leds().key[BK(B2)] == QD_LED_LIT && leds().key[BK(B1)] == QD_LED_DIM && leds().key[BK(B8)] == QD_LED_DIM &&
-              !strcmp(QD_SND_PAGES[A.ui.snd_page].name, "RATIO"),
+              !strcmp(QD_SND_PAGES[A.ui.snd_page].name, "OSC 1"),
           "EDIT: the sound editor (latched, EDIT lit), on RATIO (P1.5l): B2 OPERATORS lit, the other groups dim");
     black(B3);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV A"), "B3: OP ENVELOPES, ENV A");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV 1"), "B3: ENVELOPES, ENV 1");
     black(B3);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV B"), "B3 again: its next page, ENV B");
-    black(B3), black(B3), black(B3);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV A"), "B3 x3 more: round to ENV A");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV 2"), "B3 again: its next page, ENV 2");
+    black(B3), black(B3);
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "ENV 1"), "B3 twice more: round to ENV 1");
     turn(QD_K_SELECT, -1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "OFFSET"), "SELECT -1: the page before (OFFSET)");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "OSC 3"), "SELECT -1: the page before (OSC 3)");
     turn(QD_K_SELECT, 1);
-    d0 = A.model.t[0].patch[QD_QP_ADEC];
+    d0 = A.model.t[0].patch[QD_QP_EDEC];
     turn(QD_K_2, 3);
-    CHECK(A.model.t[0].patch[QD_QP_ADEC] == d0 + 3 && A.model.t[0].edited && qd_view_screen(&A) == QD_SCR_SOUND,
-          "nothing held, KNOB 2 on ENV A: the track's A DEC +3 (live), the editor stays");
+    CHECK(A.model.t[0].patch[QD_QP_EDEC] == d0 + 3 && A.model.t[0].edited && qd_view_screen(&A) == QD_SCR_SOUND,
+          "nothing held, KNOB 2 on ENV 1: the track's D +3 (live), the editor stays");
     black(B2);
-    a0 = A.model.t[0].patch[QD_QP_ALGO];
+    a0 = A.model.t[0].patch[QD_QP_W1];
     turn(QD_K_1, 1);
-    CHECK(A.model.t[0].patch[QD_QP_ALGO] == a0 + 1 && !A.ui.slatch,
-          "OPERATORS (RATIO): KNOB 1 the algorithm (%d) (2026-11-13: ALGORITHM the steps)", a0 + 1);
-    {   /* 2026-11-13 (owner): MIX on PRESETS; ALGORITHM selects steps (fully left: LIVE) */
-        const int m0 = A.model.t[0].patch[QD_QP_MIX];
+    CHECK(A.model.t[0].patch[QD_QP_W1] == a0 + 1 && !A.ui.slatch,
+          "OSCILLATORS (OSC 1): KNOB 1 the wave (%d) (2026-11-13: ALGORITHM the steps)", a0 + 1);
+    {   /* 2026-11-13 (owner): the fifth value (SYNC / RING) on PRESETS; ALGORITHM selects steps (fully left: LIVE) */
+        const int m0 = A.model.t[0].patch[QD_QP_M1];
         turn(QD_K_PRESETS, 2);
-        ok = A.model.t[0].patch[QD_QP_MIX] == m0 + 2;
+        ok = A.model.t[0].patch[QD_QP_M1] == m0 + 2;
         turn(QD_K_ALGO, 2);
         ok &= A.ui.slatch && A.ui.nheld == 1 && A.ui.held[0] == 1 && qd_snd_open(&A);
         turn(QD_K_ALGO, -5);
-        CHECK(ok && !A.ui.slatch && qd_snd_open(&A), "RATIO: PRESETS the MIX; ALGORITHM step 2, fully left LIVE");
+        CHECK(ok && !A.ui.slatch && qd_snd_open(&A), "OSC 1: PRESETS its MOD; ALGORITHM step 2, fully left LIVE");
     }
-    black(B5), black(B5);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "LEVEL"), "B5 twice: LEVEL (and DRIVE)");
-    turn(QD_K_2, 40);
-    CHECK(A.model.t[0].patch[QD_QP_DRIVE] == 40, "KNOB 2: the track's DRIVE 40");
+    A.ui.snd_page = qd_snd_page_of("AMP");
+    d0 = A.model.t[0].patch[QD_QP_DRIVE];
+    turn(QD_K_3, 40 - d0);
+    CHECK(A.model.t[0].patch[QD_QP_DRIVE] == 40, "AMP, KNOB 3: the track's DRIVE 40");
     {   /* 2026-11-13 (owner): no fifth value: PRESETS turns KNOB 1's (LEVEL), never the preset */
         const int l0 = A.model.t[0].patch[QD_QP_LEVEL], p0 = A.model.t[0].preset;
         turn(QD_K_PRESETS, -2);
         CHECK(A.model.t[0].patch[QD_QP_LEVEL] == l0 - 2 && A.model.t[0].preset == p0 && qd_snd_open(&A),
-              "LEVEL: PRESETS turns LEVEL (KNOB 1's), the preset kept");
+              "AMP: PRESETS turns LEVEL (KNOB 1's), the preset kept");
     }
     /* a finger on a step: p-locks */
     whold(0);
-    turn(QD_K_2, 20);
+    turn(QD_K_3, 20);
     qd_view_snd(&A, &sv);
-    CHECK(LK(0, 0, QD_QP_DRIVE) == 60 && A.model.t[0].patch[QD_QP_DRIVE] == 40 && sv.locked[1] && sv.step == 1 &&
-              sv.v[1] == 60 && sv.tv[1] == 40 && qd_view_screen(&A) == QD_SCR_SOUND,
-          "step 1 held, KNOB 2: DRIVE locked at 60 on it (the track's 40 stays), marked locked, the editor stays");
+    CHECK(LK(0, 0, QD_QP_DRIVE) == 60 && A.model.t[0].patch[QD_QP_DRIVE] == 40 && sv.locked[2] && sv.step == 1 &&
+              sv.v[2] == 60 && sv.tv[2] == 40 && qd_view_screen(&A) == QD_SCR_SOUND,
+          "step 1 held, KNOB 3: DRIVE locked at 60 on it (the track's 40 stays), marked locked, the editor stays");
     black(B4);
     turn(QD_K_1, -3);
-    CHECK(LK(0, 0, QD_QP_FREQ) == A.model.t[0].patch[QD_QP_FREQ] - 3, "FILTER, KNOB 1: FREQ locked 0.03 down "
-          "(a hundredth a detent)");
+    CHECK(LK(0, 0, QD_QP_FREQ) == A.model.t[0].patch[QD_QP_FREQ] - 3, "FILTER, KNOB 1: FREQ locked 3 down "
+          "(one a detent)");
     bdown(SHIFT);
     turn(QD_K_1, -2);
     bup(SHIFT);
@@ -4135,10 +4124,11 @@ static void g_snd(void)
     /* the latch: the selection's turns are locks too, the editor stays */
     btap(LFO);
     CHECK(A.ui.slatch && qd_snd_open(&A), "LFO: the step latch, the editor still open");
-    black(B5);
-    turn(QD_K_1, -5);
-    CHECK(LK(0, A.ui.held[0], QD_QP_EATK) == A.model.t[0].patch[QD_QP_EATK] - 5 || A.model.t[0].patch[QD_QP_EATK] < 5,
-          "the latch's step (%d), AMP's KNOB 1: a lock", A.ui.held[0] + 1);
+    black(B3);
+    d0 = A.model.t[0].patch[QD_QP_ESUS] > 0 ? -1 : 1;
+    turn(QD_K_3, d0);
+    CHECK(LK(0, A.ui.held[0], QD_QP_ESUS) == A.model.t[0].patch[QD_QP_ESUS] + d0,
+          "the latch's step (%d), ENV 1's KNOB 3: a lock", A.ui.held[0] + 1);
     btap(LFO);
     /* closing */
     btap(QD_B_OCTDN);
@@ -4148,21 +4138,19 @@ static void g_snd(void)
     btap(QD_B_SOUND);
     btap(QD_B_SOUND);
     CHECK(!A.ui.latch, "EDIT again: closed");
-    /* DRIVE is the sound's: WOBBLE's 10 comes with it; a voice plays its patch's drive */
-    for (k = 1; k <= A.proj.nsound && strcmp(qd_sound_name(&A.proj, k), "WOBBLE"); k++)
-        ;
-    CHECK(k <= A.proj.nsound && qd_sound_patch(&A.proj, k)[QD_QP_DRIVE] == 10, "the pool's WOBBLE (%d): DRIVE 10", k);
-    turn(QD_K_PRESETS, 1);                              /* (P1.5t: the browser, then on to WOBBLE, F2; 2026-11-13: from
+    /* DRIVE is the sound's: DIRTY PULSE's 70 comes with it; a voice plays its patch's drive */
+    turn(QD_K_PRESETS, 1);                              /* (P1.5t: the browser, then on to DIRTY PULSE, F2; 2026-11-13: from
                                                          * the Home view: the editor's PRESETS is a value) */
     {
         int list[QD_BR_LIST], n = qd_br_list(&A, QD_BR_ALL, 0, list), i;
-        for (i = 0; i < n && list[i] != 10; i++)        /* (WOBBLE: factory preset 10, id 11) */
+        for (i = 0; i < n && list[i] != 30; i++)        /* (DIRTY PULSE: factory preset 30, id 31) */
             ;
         turn(QD_K_PRESETS, i - A.ui.br.pos);
     }
     btap(F2);
-    CHECK(A.model.t[0].preset == 11 && A.model.t[0].patch[QD_QP_DRIVE] == 10,
-          "PRESETS: the browser, WOBBLE loaded (F2), its DRIVE 10 with it");
+    CHECK(A.model.t[0].preset == 31 && A.model.t[0].patch[QD_QP_DRIVE] == 70 &&
+              !strcmp(A.model.t[0].sound_name, "DIRTY PULSE"),
+          "PRESETS: the browser, DIRTY PULSE loaded (F2), its DRIVE 70 with it");
 }
 
 /* P1.3i: the tempo and MIDI clock: a turn after a START and STOP works; a running clock shows EXT CLOCK and a turn says
@@ -4745,12 +4733,12 @@ static void g_p15b_keys(void)
     turn(QD_K_PRESETS, 3);
     CHECK(PAT()->trk[0].scale == QD_SCALE_MAJOR + 1 && PAT()->trk[0].root == 5 && A.ui.tk == UI_TK_ROOT,
           "the keyboard on, SHIFT + ALGORITHM the scale (+1), SHIFT + PRESETS the root (D + 3 = F)");
-    A.ui.snd_page = qd_snd_page_of("ENV A");            /* ENV A: KNOB 2 A DEC */
-    d0 = A.model.t[0].patch[QD_QP_ADEC];
+    A.ui.snd_page = qd_snd_page_of("ENV 1");            /* ENV 1: KNOB 2 D */
+    d0 = A.model.t[0].patch[QD_QP_EDEC];
     turn(QD_K_2, 1);
     bup(SHIFT);
     run(5);
-    CHECK(A.model.t[0].patch[QD_QP_ADEC] == d0 + 1, "SHIFT + KNOB 2: the fine step (A DEC +1)");
+    CHECK(A.model.t[0].patch[QD_QP_EDEC] == d0 + 1, "SHIFT + KNOB 2: the fine step (D +1)");
     /* EDIT again: back to the keyboard; EDIT from the keyboard: the editor with it */
     btap(QD_B_SOUND);
     CHECK(A.ui.mode == QD_MODE_STEP && !A.ui.latch && qd_snd_keys(&A),
@@ -4846,10 +4834,10 @@ static void g_p15b_fx(void)
     CHECK(!qd_snd_keys(&A) && A.ui.latch == QD_LATCH_FX, "B11 again: the steps");
     black(B3);
     black(B11);
-    CHECK(qd_snd_keys(&A) && A.ui.latch == QD_LATCH_FX && !strcmp(QD_FX_PAGES[A.ui.fx_page].name, "DELAY"),
-          "DELAY page, B11: the keyboard there too, the effects stay (the owner, 2026-10-26)");
+    CHECK(qd_snd_keys(&A) && A.ui.latch == QD_LATCH_FX && !strcmp(QD_FX_PAGES[A.ui.fx_page].name, "CRYPT"),
+          "CRYPT page, B11: the keyboard there too, the effects stay (the owner, 2026-10-26)");
     black(B11);
-    CHECK(!qd_snd_keys(&A) && A.ui.latch == QD_LATCH_FX, "B11 again: the steps, still DELAY");
+    CHECK(!qd_snd_keys(&A) && A.ui.latch == QD_LATCH_FX, "B11 again: the steps, still CRYPT");
     black(B1);
     whold(4);
     turn(QD_K_2, 5);
@@ -4863,69 +4851,7 @@ static void g_p15b_fx(void)
           "KNOB 1..3: track 3's CHORUS +4, DELAY +3, REVERB -2");
     CHECK(qd_fx_get(QD_FXP_RMODE) == 0 && qd_fx_get(QD_FXP_ORDER) == 0 && A.model.t[2].mix.dry == QD_MIX_DRY_DEFAULT,
           "the routing at power-on: PARALLEL, CHORUS DELAY REVERB FILTER, the track's DRY at the middle");
-    black(B6);
-    l = leds();
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "ROUTING") && l.key[BK(B6)] == QD_LED_LIT && l.key[BK(B2)] == QD_LED_MID &&
-              l.key[BK(B5)] == QD_LED_MID && l.key[BK(B1)] == QD_LED_DIM, "B6: ROUTING (the four blocks' keys glow)");
-    turn(QD_K_1, 1);
-    CHECK(qd_fx_get(QD_FXP_RMODE) == 1, "KNOB 1: CHAIN");
-    turn(QD_K_2, 3);
-    CHECK(A.model.t[2].mix.dry == 67 && A.model.t[0].mix.dry == 64, "KNOB 2 +3: track 3's DRY 67 (per track)");
-    turn(QD_K_2, -17);
-    CHECK(A.model.t[2].mix.dry == 50, "KNOB 2 -17: DRY 50");
-    turn(QD_K_2, 14);
-    CHECK(A.model.t[2].mix.dry == 64, "back to the middle");
-    turn(QD_K_ALGO, 3);
-    CHECK(A.model.t[2].mix.dry == 64 && A.ui.slatch && A.ui.nheld == 1 && A.ui.held[0] % 16 == 2,
-          "2026-11-13 (owner): ALGORITHM the step cursor, as on the Home views (step 3), DRY untouched");
-    btap(LFO);
-    CHECK(!A.ui.slatch && !A.ui.nheld, ".. LFO: unlocked, LIVE");
-    btap(LFO);
-    CHECK(A.ui.slatch && A.ui.nheld == 1 && A.ui.held[0] % 16 == 2, ".. LFO again: step 3 back");
-    turn(QD_K_ALGO, -5);
-    CHECK(!A.ui.slatch && !A.ui.nheld, ".. ALGORITHM fully left: LIVE");
-    kdown(BK(B3));
-    run(50);
-    CHECK(A.ui.fx_bheld == 3 && leds().key[BK(B3)] == QD_LED_LIT, "B3 (DELAY's page key) held: its block lifts, the key lit");
-    turn(QD_K_1, 1);
-    CHECK(qd_fx_route_block(1) == QD_RT_REVERB && qd_fx_route_block(2) == QD_RT_DELAY && qd_fx_get(QD_FXP_RMODE) == 1,
-          "KNOB 1 while held: DELAY one place on, after REVERB (the mode untouched)");
-    run(500);
-    kup(BK(B3));
-    run(10);
-    CHECK(!A.ui.fx_bheld && !strcmp(QD_FX_PAGES[A.ui.fx_page].name, "ROUTING"), "let go: it lands, still ROUTING");
-    kdown(BK(B2));
-    run(50);
-    turn(QD_K_1, -1);
-    kup(BK(B2));
-    run(10);
-    CHECK(qd_fx_route_block(0) == QD_RT_CHORUS, "CHORUS at the front: KNOB 1 left clamps");
-    kdown(BK(B3));
-    run(50);
-    kup(BK(B3));
-    run(10);
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "DELAY"), "B3 tapped: the DELAY page");
-    black(B6);
-    turn(QD_K_1, -1);
-    kdown(BK(B5));
-    run(50);
-    turn(QD_K_1, -1);
-    kup(BK(B5));
-    run(10);
-    CHECK(qd_fx_get(QD_FXP_RMODE) == 0 && qd_fx_route_block(0) == QD_RT_FILTER, "PARALLEL: FILTER held, KNOB 1 left: first");
-    kdown(BK(B5));
-    run(50);
-    turn(QD_K_1, 1);
-    kup(BK(B5));
-    run(10);
-    CHECK(qd_fx_route_block(3) == QD_RT_FILTER && qd_fx_route_block(0) == QD_RT_CHORUS && qd_fx_route_block(1) == QD_RT_REVERB,
-          "KNOB 1 right: after the buses again, the effects' order kept");
-    kdown(BK(B3));
-    run(50);
-    turn(QD_K_1, 1);
-    kup(BK(B3));
-    run(10);
-    CHECK(qd_fx_route_block(2) == QD_RT_DELAY, "PARALLEL: an effect held does not move");
+    black(B3);
     {
         const int pg = A.ui.fx_page;
         btap(QD_B_HOME);
@@ -4958,7 +4884,7 @@ static void g_p15b_fx(void)
                         e[r] += (double)out[k] * out[k];
             }
         }
-        CHECK(e[0] * 1000. < e[1] && e[1] > 1e6, "PARALLEL, nothing sent: next to nothing after the burst; CHAIN, the delay sent: echoes (%g %g)",
+        CHECK(e[0] * 1000. < e[1] && e[1] > 1e6, "nothing sent: next to nothing after the burst; the delay sent: echoes (%g %g)",
               e[0], e[1]);
         qd_fx_init();
     }
@@ -4993,32 +4919,33 @@ static void g_p15b_accel(void)
     }
     CHECK(A.model.t[0].mix.level < v0 - 25, "spun: far further (%d -> %d)", v0, A.model.t[0].mix.level);
     btap(QD_B_HOME);
-    btap(QD_B_SOUND);                                   /* the editor: FREQ (hundredths, a unit a detent) */
+    btap(QD_B_SOUND);                                   /* the editor: FREQ */
     A.ui.snd_page = qd_snd_page_of("FILTER");
     v0 = A.model.t[0].patch[QD_QP_FREQ];
     for (i = 0; i < 4; i++) {
         qd_app_knob(&A, QD_K_1, -1);
         run(8);
     }
-    CHECK(A.model.t[0].patch[QD_QP_FREQ] < v0 - 500, "the editor's FREQ spun: accelerated hundredths (%d -> %d)", v0,
+    CHECK(A.model.t[0].patch[QD_QP_FREQ] < v0 - 4 * 8, "the editor's FREQ spun: accelerated (%d -> %d)", v0,
           A.model.t[0].patch[QD_QP_FREQ]);
-    A.ui.snd_page = qd_snd_page_of("LFO 1");           /* hi-res: 0.01 slow, 1.00 with SHIFT, spun far */
+    A.ui.snd_page = qd_snd_page_of("LFO 1");           /* one a detent, slow or with SHIFT; spun far */
     run(300);
     v0 = A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)];
     qd_app_knob(&A, QD_K_1, 1);
-    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] == v0 + 1, "LFO 1 SPEED, a slow detent: 0.01");
+    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] == v0 + 1, "LFO 1 SPEED, a slow detent: 1");
     run(300);
     bdown(SHIFT);
     qd_app_knob(&A, QD_K_1, 1);
     bup(SHIFT);
-    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] == v0 + 101, "SHIFT + a detent: 1.00");
+    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] == v0 + 2, "SHIFT + a detent: 1 (%d, %d)", v0,
+          A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)]);
     run(300);
     v0 = A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)];
     for (i = 0; i < 6; i++) {
         qd_app_knob(&A, QD_K_1, -1);
         run(8);
     }
-    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] < v0 - 1000, "LFO 1 SPEED spun: far further (%d -> %d)", v0,
+    CHECK(A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)] < v0 - 6 * 3, "LFO 1 SPEED spun: far further (%d -> %d)", v0,
           A.model.t[0].patch[QD_QP_LFO(0, QD_QL_SPEED)]);
     v0 = A.model.t[0].patch[QD_QP_FTYPE];
     for (i = 0; i < 3; i++) {
@@ -5140,7 +5067,8 @@ static void g_p15d_frames(void)
     kup(BK(B2));
     run(20);
     shome(), shome();                                   /* EDIT */
-    CHECK(A.ui.view == QD_VIEW_EDIT && edge_px() == 0, "EDIT, nothing held (the default): no frame");
+    CHECK(A.ui.view == QD_VIEW_EDIT && !near_col(edge_px(), UI_STEP_FRAME), "EDIT, nothing held (THE ROOM, edge to edge): "
+          "no frame");
     btap(QD_B_MUTE);                                    /* (2026-11-13: the latch brings step 1) */
     run(20);
     CHECK(A.ui.slatch && A.ui.nheld && near_col(edge_px(), UI_STEP_FRAME), "EDIT, the latch's selection: the frame (%d %d %06x)",
@@ -5158,107 +5086,62 @@ static void g_p15d_frames(void)
 }
 
 
-/* P1.5f: VEL 127 is the stunt show (its buses in the tracks' colours on the road), 126 the wheelie */
-static int bus_seen(void)                               /* over one loop (2.6 s): track 1's colour on the road's row */
-{
-    static uint16_t lcd[QD_W * QD_H];
-    const uint8_t *b = (const uint8_t *)lcd;
-    int f, x, y;
-    for (f = 0; f < 130; f++) {
-        run(20);
-        qd_app_frame(&A, lcd);
-        for (y = 186; y < 204; y++)
-            for (x = 0; x < QD_W; x++) {
-                const uint16_t v = (uint16_t)(b[2 * (y * QD_W + x)] << 8 | b[2 * (y * QD_W + x) + 1]);
-                const uint32_t c = (uint32_t)((v >> 11) & 31u) << 19 | (uint32_t)((v >> 5) & 63u) << 10 |
-                                   (uint32_t)(v & 31u) << 3;
-                if (near_col(c, UI_TRACK_PAL[0]))
-                    return 1;
-            }
-    }
-    return 0;
-}
-/* P1.5f / P1.5g: VEL 127 is the stunt show (the buses scroll under the bike: track 1's at some point of the loop),
- * 126 the wheelie (none) */
-static void g_p15f_jump(void)
-{
-    int s126, s127;
-    start();
-    wtap(4);
-    mode(M_VEL);
-    qd_step_set_vel(PAT(), 0, 4, 126);
-    whold(4);
-    s126 = bus_seen();
-    qd_step_set_vel(PAT(), 0, 4, 127);
-    s127 = bus_seen();
-    wrel(4);
-    CHECK(!s126 && s127, "VEL 126: the wheelie (no bus); VEL 127: the show, track 1's bus scrolls past");
-}
 
-
-/* P1.5i: the RATIO page: KNOB 3 RATIO B, ChoralRoot's pair (B1 x 19 + B2, a detent B2 carrying into B1, SHIFT B1),
- * KNOB 4 MIX (moved from TONE: its KNOB 4 empty); a step held locks both halves */
-static void g_p15i_ratio(void)
+/* A page with a fifth value (P1.5i's, on the SID's OSC 2): KNOB 1..4 WAVE COARSE FINE PW, PRESETS the MOD (SYNC / RING);
+ * the drawing's texts; a step held locks each, the track's stay */
+static void g_p15i_osc(void)
 {
     static ui_snd_t sv;
     int16_t *pt;
+    int k, ok = 1;
+    static const int ID[5] = {QD_QP_W2, QD_QP_C2, QD_QP_F2, QD_QP_PW2, QD_QP_M2};
+    static const int KN[5] = {QD_K_1, QD_K_2, QD_K_3, QD_K_4, QD_K_PRESETS};
     start();
     btap(QD_B_SOUND);
-    A.ui.snd_page = qd_snd_page_of("RATIO");
+    A.ui.snd_page = qd_snd_page_of("OSC 2");
     pt = A.model.t[0].patch;
-    qd_player_live_edit(&A.player, 0, QD_QP_RB1, 3);
-    qd_player_live_edit(&A.player, 0, QD_QP_RB2, 3);
-    turn(QD_K_4, 1);
-    qd_view_snd(&A, &sv);
-    CHECK(pt[QD_QP_RB1] == 3 && pt[QD_QP_RB2] == 4 && sv.pair[3] && !strcmp(sv.txt[3], "2.00") &&
-              !strcmp(sv.den[3], "1.00") && !strcmp(sv.lab[3], "RATIO B"),
-          "RATIO, KNOB 4: RATIO B 1.00/1.00 -> 2.00 over 1.00 (B2 the fast hand)");
-    qd_player_live_edit(&A.player, 0, QD_QP_RB2, 18);
-    turn(QD_K_4, 1);
-    CHECK(pt[QD_QP_RB1] == 4 && pt[QD_QP_RB2] == 0, "B2 at 16.00, +1: carries into B1 (2.00), B2 0.25");
-    bdown(SHIFT);
-    turn(QD_K_4, -2);
-    bup(SHIFT);
-    CHECK(pt[QD_QP_RB1] == 2 && pt[QD_QP_RB2] == 0, "SHIFT + KNOB 4: B1 two steps (the slow hand), B2 kept");
-    turn(QD_K_PRESETS, 20);
-    qd_view_snd(&A, &sv);
-    CHECK(pt[QD_QP_MIX] == -64 + 20 && sv.has_mix && sv.mix == -44 && !strcmp(sv.lab[4], "MIX"),
-          "PRESETS: MIX (-64 -> -44), the drawing's balance");
-    A.ui.snd_page = qd_snd_page_of("TONE");
-    qd_view_snd(&A, &sv);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "TONE") && sv.has[3] && sv.has_mix && sv.mix == -44 &&
-              sv.has[0] && sv.has[1] && sv.has[2],
-          "TONE: HARM, DTUNE, FDBK, and (P1.5n) MIX again: the same value as RATIO's (-44)");
-    A.ui.snd_page = qd_snd_page_of("RATIO");
+    qd_player_live_edit(&A.player, 0, QD_QP_W2, 1), qd_player_live_edit(&A.player, 0, QD_QP_C2, 0);
+    qd_player_live_edit(&A.player, 0, QD_QP_F2, 0), qd_player_live_edit(&A.player, 0, QD_QP_PW2, 40);
+    qd_player_live_edit(&A.player, 0, QD_QP_M2, 0);
+    for (k = 0; k < 5; k++) {
+        const int was = pt[ID[k]];
+        turn(KN[k], 1);
+        qd_view_snd(&A, &sv);
+        ok &= pt[ID[k]] == was + 1 && sv.has[k] && sv.v[k] == was + 1 && !strcmp(sv.lab[k], qd_quad_value_name(ID[k]));
+    }
+    CHECK(ok, "OSC 2: KNOB 1..4 and PRESETS turn WAVE, COARSE, FINE, PW and MOD, one each, the drawing with them");
     wtap(3);
     whold(3);
-    turn(QD_K_4, 1);
-    qd_view_snd(&A, &sv);
-    CHECK(LK(0, 3, QD_QP_RB1) == 2 && LK(0, 3, QD_QP_RB2) == 1 && pt[QD_QP_RB2] == 0 && sv.locked[3],
-          "a step held, KNOB 4: both halves locked (B1 2, B2 1), the track's stay");
+    for (ok = 1, k = 0; k < 5; k++) {
+        const int was = pt[ID[k]];
+        turn(KN[k], 1);
+        qd_view_snd(&A, &sv);
+        ok &= LK(0, 3, ID[k]) == was + 1 && pt[ID[k]] == was && sv.locked[k];
+    }
+    CHECK(ok, "a step held: each of the five locked on it, the track's stay");
     wrel(3);
     btap(QD_B_HOME);
 }
 
 
-/* P1.5j: the editor's foot inside the frame: nothing lit in the 4 px between the frame's inner edge (3) and the content,
- * on every page, a step held with every value locked (filled chips) and nothing held (outlined) */
-static int margin_clear(void)
+/* P1.5j: the editor's page inside the frame: the frame (two pixels of the 120 grid, 4 here) whole, nothing drawn over it
+ * (nothing held: its place dark), on every page, a step held with every value locked (filled chips) and nothing held (outlined) */
+static int margin_clear(int framed)
 {
     static uint16_t lcd[QD_W * QD_H];
     const uint8_t *b = (const uint8_t *)lcd;
     int x, y;
     qd_app_frame(&A, lcd);
-    for (y = 3; y < QD_H - 3; y++)
-        for (x = 3; x < QD_W - 3; x++) {
-            const int in_band = x < 7 || x >= QD_W - 7 || y < 7 || y >= QD_H - 7;
-            uint16_t v;
-            if (!in_band || ((x < 9 || x >= QD_W - 9) && (y < 9 || y >= QD_H - 9)))   /* (the frame's round corners) */
+    for (y = 0; y < QD_H; y++)
+        for (x = 0; x < QD_W; x++) {
+            const int e = x < y ? x : y, f = QD_W - 1 - x < QD_H - 1 - y ? QD_W - 1 - x : QD_H - 1 - y, d = e < f ? e : f;
+            const uint16_t v = (uint16_t)(b[2 * (y * QD_W + x)] << 8 | b[2 * (y * QD_W + x) + 1]);
+            const uint32_t c = (uint32_t)((v >> 11) & 31u) << 19 | (uint32_t)((v >> 5) & 63u) << 10 | (uint32_t)(v & 31u) << 3;
+            if (d >= 4)                                 /* (inside it) */
                 continue;
-            v = (uint16_t)(b[2 * (y * QD_W + x)] << 8 | b[2 * (y * QD_W + x) + 1]);
-            if (((v >> 11) & 31u) > 5u || ((v >> 5) & 63u) > 10u || (v & 31u) > 5u) {
+            if (!near_col(c, framed ? UI_STEP_FRAME : 0)) {
                 if (getenv("MARGIN"))
-                    printf("    (the first pixel in the margin: %d, %d)\n", x, y);
+                    printf("    (the first pixel in the margin: %d, %d: %06x)\n", x, y, (unsigned)c);
                 return 0;
             }
         }
@@ -5278,22 +5161,23 @@ static void g_p15j_margins(void)
             turn(k, 1);
         turn(QD_K_ALGO, 1);
         run(20);
-        if (!margin_clear()) {
+        if (!margin_clear(1)) {
             printf("    (margin: page %d, held)\n", pg);
             if (bad < 0)
                 bad = pg;
             ok = 0;
         }
         wrel(2);
+        qd_step_latch(&A, 0);                           /* (ALGORITHM's cursor left a selection) */
         run(20);
-        if (!margin_clear()) {
+        if (!margin_clear(0)) {
             printf("    (margin: page %d, nothing held)\n", pg);
             if (bad < 0)
                 bad = pg + 100;
             ok = 0;
         }
     }
-    CHECK(ok, "the editor's 18 pages, locked and not: nothing in the frame's 4 px margin (first bad: %d)", bad);
+    CHECK(ok, "the editor's pages, locked and not: the frame whole, nothing drawn over it (first bad: %d)", bad);
     btap(QD_B_HOME);
 }
 
@@ -5329,23 +5213,23 @@ static void g_p15k_lfo(void)
               qd_quad_dest_name(qd_quad_dest_step(d0, 1))), "KNOB 4: DEST the next of ChoralRoot's list (%s)", sv.txt[3]);
         turn(QD_K_4, -1);
     }
-    A.ui.snd_page = qd_snd_page_of("FILTER");                                  /* FILTER: FREQ, RESO, TYPE, DEPTH */
+    A.ui.snd_page = qd_snd_page_of("FILTER");                                  /* FILTER: FREQ RESO ROUTE DEPTH, TYPE on PRESETS */
     fr = qd_quad_dest_of(QD_QP_FREQ, 1), rs = qd_quad_dest_of(QD_QP_RESO, 1);
     did2 = QD_QP_LFO(1, QD_QL_DEST), pid2 = QD_QP_LFO(1, QD_QL_DEPTH);
     kdown(BK(B7));
     run(300);
     turn(QD_K_1, 3);
     qd_view_snd(&A, &sv);
-    CHECK(fr > 0 && pt[did2] == fr && pt[pid2] == 3 && sv.lk == 2 && sv.lk_ok && sv.lk_k == 0,
-          "B7 held + KNOB 1 (FREQ): LFO 2 -> FREQ, depth +0.03 (the takeover)");
+    CHECK(fr > 0 && pt[did2] == fr && pt[pid2] == 64 + 3 && sv.lk == 2 && sv.lk_ok && sv.lk_k == 0,
+          "B7 held + KNOB 1 (FREQ): LFO 2 -> FREQ, depth +3 (the takeover)");
     turn(QD_K_1, -1);
-    CHECK(pt[pid2] == 2, "the same destination turned on: the depth from where it was (+0.02)");
+    CHECK(pt[pid2] == 64 + 2, "the same destination turned on: the depth from where it was (+2)");
     turn(QD_K_2, -2);
-    CHECK(pt[did2] == rs && pt[pid2] == -2, "KNOB 2 (RESO): LFO 2 -> RESO, the depth from 0 (-0.02)");
-    turn(QD_K_3, 1);
+    CHECK(pt[did2] == rs && pt[pid2] == 64 - 2, "KNOB 2 (RESO): LFO 2 -> RESO, the depth from 0 (-2)");
+    turn(QD_K_PRESETS, 1);
     qd_view_snd(&A, &sv);
-    CHECK(pt[did2] == rs && pt[pid2] == -2 && !sv.lk_ok && qd_quad_dest_of(QD_QP_FTYPE, 1) < 0,
-          "KNOB 3 (TYPE, no destination): nothing changes, the takeover refuses");
+    CHECK(pt[did2] == rs && pt[pid2] == 64 - 2 && !sv.lk_ok && qd_quad_dest_of(QD_QP_FTYPE, 1) < 0,
+          "PRESETS (TYPE, no destination): nothing changes, the takeover refuses");
     kup(BK(B7));
     run(20);
     qd_view_snd(&A, &sv);
@@ -5360,7 +5244,7 @@ static void g_p15k_lfo(void)
     kup(BK(B6));
     run(20);
     CHECK(LK(0, 2, QD_QP_LFO(0, QD_QL_DEST)) == qd_quad_dest_of(QD_QP_FREQ, 0) &&
-              LK(0, 2, QD_QP_LFO(0, QD_QL_DEPTH)) == 2 && pt[QD_QP_LFO(0, QD_QL_DEST)] != qd_quad_dest_of(QD_QP_FREQ, 0),
+              LK(0, 2, QD_QP_LFO(0, QD_QL_DEPTH)) == 64 + 2 && pt[QD_QP_LFO(0, QD_QL_DEST)] != qd_quad_dest_of(QD_QP_FREQ, 0),
           "a step held, B6 + KNOB 1: LFO 1 -> FREQ and its depth locked on the step, the track's sound untouched");
     wrel(2);
     btap(QD_B_HOME);
@@ -5402,9 +5286,9 @@ static void g_e4_mods(void)
     CHECK(MS(1, SRC) == QD_MS_MW && MS(1, DST) == rs && MS(1, DEPTH) == -2 && MS(2, SRC) == QD_MS_MW &&
               MS(2, DST) == fr && MS(2, DEPTH) == 1 && MS(0, DEPTH) == 2,
           "MW + KNOB 2: slot 2 MW -> RESO -2; MW + KNOB 1: slot 3 MW -> FREQ (VEL -> FREQ's slot kept)");
-    turn(QD_K_3, 1);
+    turn(QD_K_PRESETS, 1);
     qd_view_snd(&A, &sv);
-    CHECK(!sv.lk_ok && !MS(3, SRC), "KNOB 3 (TYPE, no destination): refused, no slot taken");
+    CHECK(!sv.lk_ok && !MS(3, SRC), "PRESETS (TYPE, no destination): refused, no slot taken");
     kup(BK(B1));
     run(20);
     qd_view_snd(&A, &sv);
@@ -5412,7 +5296,7 @@ static void g_e4_mods(void)
           "released: the page stays (FILTER), FREQ and RESO marked");
     for (k = 3; k < 8; k++)                             /* the other five slots taken */
         qd_player_live_edit(&A.player, 0, QD_QP_MOD(k, QD_QM_SRC), QD_MS_AT),
-            qd_player_live_edit(&A.player, 0, QD_QP_MOD(k, QD_QM_DST), qd_quad_dest_of(QD_QP_HARM, 1));
+            qd_player_live_edit(&A.player, 0, QD_QP_MOD(k, QD_QM_DST), qd_quad_dest_of(QD_QP_FREQ, 1));
     kdown(BK(B1));
     run(20);
     turn(QD_K_4, 1);
@@ -5424,12 +5308,12 @@ static void g_e4_mods(void)
     kup(BK(B1));
     run(20);
     black(B1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "TRIG"), "B1 tapped: its pages (TRIG)");
-    black(B1), black(B1), black(B1), black(B1);         /* (KEYS, PORT, VOICE, MOD) */
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "PORT"), "B1 tapped: its pages (PORT)");
+    black(B1), black(B1);                               /* (VOICE, MOD) */
     qd_view_snd(&A, &sv);
     CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "MOD") && sv.mod_src[0] == QD_MS_VEL && sv.mod_dep[0] == 2 &&
               sv.mod_src[1] == QD_MS_MW && sv.mod_dep[1] == -2 && sv.mod_sel == 2 && sv.mod_dst[0] &&
-              !strcmp(sv.mod_dst[0], "FREQ"), "MOD: the slots' rows, the last mapped slot chosen (3)");
+              !strcmp(sv.mod_dst[0], qd_quad_dest_name(fr)), "MOD: the slots' rows, the last mapped slot chosen (3)");
     turn(QD_K_PRESETS, -1);
     turn(QD_K_3, 5);
     CHECK(A.ui.mod_slot == 1 && MS(1, DEPTH) == 3, "MOD: PRESETS the slot (2), its DEPTH turned (-2 -> +3)");
@@ -5465,32 +5349,27 @@ static void g_e4_mods(void)
 #undef MS
 }
 
-/* E4.1 (the owner): FILTER's ALGORITHM turns the machines in the Digitone II's menu order, MULTI, LOWPASS 4, LEGACY,
- * COMB-, COMB+, EQ (the stored FTYPE as before); LEGACY lands on LP12, its TYPE on KNOB 3 */
+/* E4.1 (the owner): FILTER's fifth value turns the filter's modes in the menu's order (the SID's eight, OFF first), and
+ * stops at both ends */
 static void g_e41_machines(void)
 {
-    static const char *const WANT[6] = {"MULTI", "LOWPASS 4", "LEGACY", "COMB-", "COMB+", "EQ"};
-    static const int FT[6] = {QD_QF_MULTI, QD_QF_LP24, QD_QF_LP12, QD_QF_COMBN, QD_QF_COMBP, QD_QF_EQ};
+    static const char *const WANT[8] = {"OFF", "LOWPASS", "BANDPASS", "HIGHPASS", "NOTCH", "LP+BP", "BP+HP", "ALL"};
+    static const int FT[8] = {QD_QF_OFF, QD_QF_LP, QD_QF_BP, QD_QF_HP, QD_QF_NOTCH, QD_QF_LPBP, QD_QF_BPHP, QD_QF_ALL};
     const int16_t *pt;
-    int k, ok = 1;
+    int k, ok = QD_SND_NMACH == 8;
     start();
     btap(QD_B_SOUND);
     pt = A.model.t[0].patch;
     A.ui.snd_page = qd_snd_page_of("FILTER");
-    turn(QD_K_PRESETS, -1), turn(QD_K_PRESETS, -1), turn(QD_K_PRESETS, -1);
-    for (k = 0; k < 6; k++) {
+    for (k = 0; k < 9; k++)
+        turn(QD_K_PRESETS, -1);
+    for (k = 0; k < 8; k++) {
         ok &= pt[QD_QP_FTYPE] == FT[k] && !strcmp(QD_SND_MACHINE[qd_snd_machine(pt[QD_QP_FTYPE])], WANT[k]);
         turn(QD_K_PRESETS, 1);
     }
-    CHECK(ok && pt[QD_QP_FTYPE] == QD_QF_EQ, "PRESETS: MULTI, LOWPASS 4, LEGACY, COMB-, COMB+, EQ (and stops)");
-    for (k = 0; k < 3; k++)
-        turn(QD_K_PRESETS, -1);
-    turn(QD_K_3, 1);
-    CHECK(pt[QD_QP_FTYPE] == QD_QF_HP12, "LEGACY: KNOB 3 its TYPE (HP12)");
-    turn(QD_K_PRESETS, 1);
-    CHECK(pt[QD_QP_FTYPE] == QD_QF_COMBN, "LEGACY, then COMB-");
+    CHECK(ok && pt[QD_QP_FTYPE] == QD_QF_ALL, "PRESETS: OFF, LOWPASS, BANDPASS, HIGHPASS, NOTCH, LP+BP, BP+HP, ALL (and stops)");
     turn(QD_K_PRESETS, -1);
-    CHECK(pt[QD_QP_FTYPE] == QD_QF_LP12, "back to LEGACY: LP12, its default");
+    CHECK(pt[QD_QP_FTYPE] == QD_QF_BPHP, "one back: BP+HP");
     btap(QD_B_HOME);
 }
 
@@ -5741,9 +5620,9 @@ static void g_p16d_sends(void)
     black(B3);
     turn(QD_K_4, -4);
     qd_view_fx(&A, &fv);
-    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "DELAY") && LK(0, 4, QD_LK_DELAY) == A.model.t[0].mix.delay + 6 &&
+    CHECK(!strcmp(QD_FX_PAGES[A.ui.fx_page].name, "CRYPT") && LK(0, 4, QD_LK_DELAY) == A.model.t[0].mix.delay + 6 &&
               fv.locked[3],
-          "DELAY's SEND -4: the step's lock (%d)", LK(0, 4, QD_LK_DELAY));
+          "CRYPT's SEND -4: the step's lock (%d)", LK(0, 4, QD_LK_DELAY));
     btap(QD_B_HOME);
     tok = A.ui.slatch;
     btap(LFO);
@@ -6773,30 +6652,28 @@ static void g_p16g_misc(void)
     run(QD_FPOP_SHOW_MS + 20);
     qd_view_snd(&A, &sv);
     CHECK(!sv.fpop, "a second after the last detent: gone");
-    /* RATIO B's acceleration */
-    A.ui.snd_page = qd_snd_page_of("RATIO");
+    /* a wide value's acceleration (FREQ, 0..2047) */
     pt = A.model.t[0].patch;
-    qd_player_live_edit(&A.player, 0, QD_QP_RB1, 0);
-    qd_player_live_edit(&A.player, 0, QD_QP_RB2, 0);
+    qd_player_live_edit(&A.player, 0, QD_QP_FREQ, 100);
     run(500);
-    b0 = pt[QD_QP_RB1];
+    b0 = pt[QD_QP_FREQ];
     for (k = 0; k < 24; k++) {                          /* a fast spin: a detent every 8 ms */
-        qd_app_knob(&A, QD_K_4, 1);
+        qd_app_knob(&A, QD_K_1, 1);
         run(8);
     }
-    CHECK(pt[QD_QP_RB1] - b0 >= 8, "RATIO B, a fast spin of 24 detents: B1 swept %d places (accelerated)", pt[QD_QP_RB1] - b0);
+    CHECK(pt[QD_QP_FREQ] - b0 >= 24 * 8, "FREQ, a fast spin of 24 detents: swept %d (accelerated)", pt[QD_QP_FREQ] - b0);
     /* the editor follows the playing step's locks, the latch off */
     A.ui.snd_page = qd_snd_page_of("FILTER");
     btap(QD_B_HOME);
     for (k = 0; k < 16; k += 4)
         qd_step_set_trig(PAT(), 0, k, QD_TRIG_NOTE);
-    qd_lock_set(PAT(), 0, 4, QD_QP_FREQ, 3000);
+    qd_lock_set(PAT(), 0, 4, QD_QP_FREQ, 700);
     btap(QD_B_SOUND);
     btap(QD_B_PLAY);
     ok = 0;
     for (i = 0; i < 2000; i++) {
         qd_view_snd(&A, &sv);
-        ok |= sv.follow && sv.v[0] == 3000 && sv.locked[0];
+        ok |= sv.follow && sv.v[0] == 700 && sv.locked[0];
         run(1);
     }
     CHECK(ok, "playing, the latch off, nothing held: the editor shows step 5's FREQ lock as it plays");
@@ -6816,8 +6693,8 @@ static void g_p16g_misc(void)
         btap(LFO);                                      /* (2026-11-13: HOME keeps the lock; LFO ends it) */
         btap(QD_B_SOUND);
         qd_player_live_edit(&A.player, 0, QD_QP_LFO(0, QD_QL_DEST), (int16_t)qd_quad_dest_of(QD_QP_FREQ, 0));
-        qd_player_live_edit(&A.player, 0, QD_QP_LFO(0, QD_QL_DEPTH), 3200);
-        qd_player_live_edit(&A.player, 0, QD_QP_LFO(0, QD_QL_SPEED), 6000);
+        qd_player_live_edit(&A.player, 0, QD_QP_LFO(0, QD_QL_DEPTH), 120);
+        qd_player_live_edit(&A.player, 0, QD_QP_LFO(0, QD_QL_SPEED), 90);
         for (i = 0; i < 2000; i++) {
             qd_view_snd(&A, &sv);
             if (sv.follow && !sv.locked[0] && sv.v[0] != pt[QD_QP_FREQ])
@@ -6857,44 +6734,44 @@ static void g_p16g_misc(void)
     btap(QD_B_HOME);
 }
 
-/* P1.5l: the editor's black keys regrouped: B1 TRIG / KEYS, B2 OPERATORS, B3 OP ENVELOPES, B4 FILTERS, B5 ENVELOPES,
- * B6..B8 the LFOs; SELECT in that order; a fresh start on RATIO; the LEDs */
+/* P1.5l: the editor's black keys: B1 PLAY / AMP, B2 OSCILLATORS, B3 ENVELOPES, B4 FILTER, B5 VOX, B6..B8 the LFOs;
+ * SELECT in that order; a fresh start on OSC 1; the LEDs */
 static void g_p15l_groups(void)
 {
-    static const char *const FIRST[8] = {"TRIG", "RATIO", "ENV A", "FILTER", "AMP", "LFO 1", "LFO 2", "LFO 3"};
-    static const char *const ORDER[QD_SND_NPAGE] = {"TRIG", "KEYS", "PORT", "VOICE", "MOD", "RATIO", "TONE", "OFFSET", "ENV A", "ENV B",
-        "FILTER", "F ENV", "BASE", "AMP", "LEVEL", "CRUSH", "LFO 1", "LFO 1 WAVE", "LFO 2", "LFO 2 WAVE", "LFO 3", "LFO 3 WAVE"};
+    static const char *const FIRST[8] = {"PORT", "OSC 1", "ENV 1", "FILTER", "WORD", "LFO 1", "LFO 2", "LFO 3"};
+    static const char *const ORDER[QD_SND_NPAGE] = {"PORT", "VOICE", "MOD", "AMP", "CRUSH", "OSC 1", "OSC 2", "OSC 3",
+        "ENV 1", "ENV 2", "ENV 3", "FILTER", "F ENV", "CHIP", "WORD", "SAY", "DIGI", "LFO 1", "LFO 1 WAVE", "LFO 2",
+        "LFO 2 WAVE", "LFO 3", "LFO 3 WAVE"};
     static ui_snd_t sv;
     int b, ok = 1, p;
     start();
     btap(QD_B_SOUND);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "RATIO"), "a fresh start: RATIO");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "OSC 1"), "a fresh start: OSC 1");
     for (b = 0; b < 8; b++) {
         black(b);
         ok &= !strcmp(QD_SND_PAGES[A.ui.snd_page].name, FIRST[b]) && leds().key[BK(b)] == QD_LED_LIT &&
               leds().key[BK(b == 0 ? 1 : 0)] == QD_LED_DIM;
     }
-    CHECK(ok, "B1..B8: TRIG, RATIO, ENV A, FILTER, AMP, LFO 1, LFO 2, LFO 3 (each lit, the others dim)");
+    CHECK(ok, "B1..B8: PORT, OSC 1, ENV 1, FILTER, WORD, LFO 1, LFO 2, LFO 3 (each lit, the others dim)");
     black(B1);
     black(B1);
     qd_view_snd(&A, &sv);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "KEYS") && sv.npg == 5 && sv.ipg == 1,
-          "B1 again: KEYS (five dots: E1's PORT, the VOICE page, E4's MOD)");
-    black(B1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "PORT"), "B1 again: PORT (E1)");
-    black(B1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "VOICE"), "B1 again: VOICE (2026-10-26)");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "VOICE") && sv.npg == 5 && sv.ipg == 1, "B1 again: VOICE (five dots)");
     black(B1);
     CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "MOD"), "B1 again: MOD (E4)");
     black(B1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "TRIG"), "B1 again: round to TRIG");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "AMP"), "B1 again: AMP");
+    black(B1);
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "CRUSH"), "B1 again: CRUSH (E3)");
+    black(B1);
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "PORT"), "B1 again: round to PORT");
     for (ok = 1, p = 0; p < QD_SND_NPAGE; p++)
         ok &= !strcmp(QD_SND_PAGES[p].name, ORDER[p]);
-    CHECK(ok, "SELECT's order: TRIG KEYS PORT MOD RATIO TONE OFFSET ENV A ENV B FILTER F ENV BASE AMP LEVEL CRUSH LFO 1 .. LFO 3 "
+    CHECK(ok, "SELECT's order: PORT VOICE MOD AMP CRUSH, OSC 1..3, ENV 1..3, FILTER F ENV CHIP, WORD SAY DIGI, LFO 1 .. LFO 3 "
           "WAVE");
-    A.ui.snd_page = qd_snd_page_of("CRUSH");
+    A.ui.snd_page = qd_snd_page_of("DIGI");
     turn(QD_K_SELECT, 1);
-    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "LFO 1"), "SELECT from CRUSH (E3): LFO 1");
+    CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "LFO 1"), "SELECT from DIGI: LFO 1");
     btap(QD_B_SOUND);
     btap(QD_B_SOUND);
     CHECK(!strcmp(QD_SND_PAGES[A.ui.snd_page].name, "LFO 1"), "closed and opened: the last page used");
@@ -7094,25 +6971,17 @@ static void g_p15n(void)
     }
     CHECK(mn >= 153 && mn <= 156 && mx == 255, "MODES: LFO breathing between 60 %% and full (%d .. %d)", mn, mx);
     btap(QD_B_HOME);
-    start();                                            /* (4) MIX on TONE and RATIO */
+    start();                                            /* (4) the fifth value's chip: a step held, locked */
     btap(QD_B_SOUND);
-    A.ui.snd_page = qd_snd_page_of("TONE");
-    turn(QD_K_4, 30);
-    A.ui.snd_page = qd_snd_page_of("RATIO");
+    A.ui.snd_page = qd_snd_page_of("ENV 2");
     qd_view_snd(&A, &sv);
-    ok = sv.mix == -34 && !strcmp(sv.lab[4], "MIX");
-    turn(QD_K_PRESETS, 10);
-    A.ui.snd_page = qd_snd_page_of("TONE");
-    qd_view_snd(&A, &sv);
-    CHECK(ok && sv.has_mix && sv.mix == -24, "MIX on TONE moves RATIO's, and back (-34, -24)");
+    ok = sv.has[4] && !sv.locked[4];
     wtap(3);
     whold(3);
-    turn(QD_K_4, 5);
+    turn(QD_K_PRESETS, A.model.t[0].patch[QD_QP_E2LINK] ? -1 : 1);
     qd_view_snd(&A, &sv);
-    ok = sv.locked[3];
-    A.ui.snd_page = qd_snd_page_of("RATIO");
-    qd_view_snd(&A, &sv);
-    CHECK(ok && sv.locked[4] && LK(0, 3, QD_QP_MIX) == -19, "a step held, MIX locked on TONE: the same chip on RATIO");
+    CHECK(ok && sv.locked[4] && LK(0, 3, QD_QP_E2LINK) == !A.model.t[0].patch[QD_QP_E2LINK],
+          "ENV 2, a step held, PRESETS: LINK locked on it, its chip marked, the track's kept");
     wrel(3);
     btap(QD_B_HOME);
 }
@@ -7163,7 +7032,7 @@ static void g_p15o_locks(void)
     turn(QD_K_1, 1);
     bup(F2);
     run(20);
-    CHECK(LK(0, 2, QD_QP_FREQ) == -99999 && A.ui.cf_on && !strcmp(A.ui.cf_big, "FREQ") && !strcmp(A.ui.cf_small, "unlocked")
+    CHECK(LK(0, 2, QD_QP_FREQ) == -99999 && A.ui.cf_on && !strcmp(A.ui.cf_big, qd_quad_value_name(QD_QP_FREQ)) && !strcmp(A.ui.cf_small, "unlocked")
               && A.ui.cf_col == UI_K1, "F2 + KNOB 1: the step's FREQ unlocked (\"FREQ unlocked\" in KNOB 1's blue)");
     turn(QD_K_1, 2);
     wrel(2);
@@ -7253,7 +7122,7 @@ static void g_p21c_one_log(void)
             qd_step_on(&dense, t, s2);
             qd_step_set_vel(&dense, t, s2, 1 + (t * 37 + s2 * 11) % 126);
             if (s2 % 4 == t % 4)
-                qd_lock_set(&dense, t, s2, QD_QP_HARM, s2 * 3 + t);
+                qd_lock_set(&dense, t, s2, QD_QP_FREQ, s2 * 3 + t);
         }
     {
         qd_pattern_t keep = *PAT();
@@ -7310,7 +7179,7 @@ static void g_p21_undo_log(void)
         for (s = 0; s < QD_NSTEP; s++) {
             qd_step_on(PAT(), t, s);
             qd_step_set_vel(PAT(), t, s, 1 + (t * 37 + s * 11) % 126);
-            qd_lock_set(PAT(), t, s, QD_QP_HARM, s * 3 + t);
+            qd_lock_set(PAT(), t, s, QD_QP_FREQ, s * 3 + t);
             if (t < (QD_NLOCK - QD_PAT_NTRACK * QD_NSTEP) / QD_NSTEP)   /* (six tracks: a second lock on the first
                                                          * tracks' steps, the pool's 1024 locks full again) */
                 qd_lock_set(PAT(), t, s, QD_QP_FREQ, 1000 + s * 5 + t);
@@ -7594,15 +7463,15 @@ static void g_p15c_random(void)
     for (i = 0; i < 40; i++) {                          /* the rules, forty times */
         int16_t lo, hi;
         const int16_t *v = A.model.t[0].patch;
-        ok = v[QD_QP_ALGO] >= 1 && v[QD_QP_ALGO] <= 8 && v[QD_QP_LEVEL] == t0[QD_QP_LEVEL] && v[QD_QP_FTYPE] == t0[QD_QP_FTYPE];
-        ok &= v[QD_QP_RC] == 1 || v[QD_QP_RC] == 3 || v[QD_QP_RC] == 4 || v[QD_QP_RC] == 5 || v[QD_QP_RC] == 6;
-        ok &= v[QD_QP_RA] == 1 || v[QD_QP_RA] == 3 || v[QD_QP_RA] == 7 || v[QD_QP_RA] == 11 || v[QD_QP_RA] == 15;
+        ok = v[QD_QP_W1] == QD_SW_TRI || v[QD_QP_W1] == QD_SW_SAW || v[QD_QP_W1] == QD_SW_PUL;
+        ok &= v[QD_QP_LEVEL] == t0[QD_QP_LEVEL] && v[QD_QP_FTYPE] == t0[QD_QP_FTYPE] && v[QD_QP_CHIP] == t0[QD_QP_CHIP];
+        ok &= !v[QD_QP_W2] == !t0[QD_QP_W2] && !v[QD_QP_W3] == !t0[QD_QP_W3];
         qd_quad_value_range(QD_QP_FREQ, &lo, &hi, 0);
-        ok &= v[QD_QP_FREQ] >= lo + (hi - lo) * 45 / 100;
+        ok &= v[QD_QP_FREQ] >= lo + (hi - lo) * 20 / 100;
         qd_quad_value_range(QD_QP_RESO, &lo, &hi, 0);
-        ok &= v[QD_QP_RESO] <= lo + (hi - lo) * 60 / 100;
-        qd_quad_value_range(QD_QP_ALEV, &lo, &hi, 0);
-        ok &= v[QD_QP_ALEV] >= lo + (hi - lo) * 40 / 100;
+        ok &= v[QD_QP_RESO] <= lo + (hi - lo) * 80 / 100;
+        qd_quad_value_range(QD_QP_ESUS, &lo, &hi, 0);
+        ok &= v[QD_QP_ESUS] >= lo + (hi - lo) * 30 / 100;
         for (k = 0; k < QD_QUAD_NP; k++)
             if (qd_quad_value_range(k, &lo, &hi, 0) && hi > lo)
                 ok &= v[k] >= lo && v[k] <= hi;
@@ -7611,8 +7480,8 @@ static void g_p15c_random(void)
         qd_snd_randomise(&A, -1);
         run(600);
     }
-    CHECK(ok, "forty randomised sounds: every value in range, ALGO 1..8, the ratios from their sets, FREQ >= 45 %%, RESO "
-          "<= 60 %%, A's level >= 40 %%, LEVEL and FTYPE kept (%d)", i);
+    CHECK(ok, "forty randomised sounds: every value in range, OSC 1 a triangle, saw or pulse, the oscillators off kept "
+          "off, FREQ >= 20 %%, RESO <= 80 %%, SUS >= 30 %%, LEVEL, CHIP and FTYPE kept (%d)", i);
     memcpy(t0, A.model.t[0].patch, sizeof t0);
     whold(0);                                           /* a step held: locks */
     kdown(BK(B9));
@@ -7669,20 +7538,20 @@ static void g_p15p_band(void)
             turn(QD_K_1, 1);
             run(30);
             qd_app_frame(&A, band_lcd);
-            band = row_ink(band_lcd, 40, 0, QD_W) > 200;
+            band = row_ink(band_lcd, 38, 0, QD_W) > 200;   /* (the band's rule: ui_band_draw) */
             for (clear = 1, y = 41; y < 47; y++)
                 clear &= row_ink(band_lcd, y, 6, 234) == 0;
             CHECK(band && clear, "view %d, mode %d, a step held, a knob: the band (%d), nothing of the screen cut under "
                   "its edge (rows 41..46 clear)", v, m, band);
             if (m == M_NOTE) {
-                for (sc = 0, y = 36; y < 45; y++)
-                    sc += row_ink(nb, y, 6, 120);
-                CHECK(sc > 100, "NOTE, no band: the scale's name under the head (%d)", sc);
+                for (sc = 0, y = 4; y < 20; y++)
+                    sc += row_ink(nb, y, 6, 234);
+                CHECK(sc > 100, "NOTE, no band: the screen's own head (%d)", sc);
                 run(QD_TK_MS + QD_TK_FADE_MS + 50);
                 qd_app_frame(&A, band_lcd);
-                for (under = 0, y = 36; y < 45; y++)
-                    under += row_ink(band_lcd, y, 6, 120);
-                CHECK(under > 100, "NOTE: the band gone, the scale's name back (%d)", under);
+                for (under = 0, y = 4; y < 20; y++)
+                    under += row_ink(band_lcd, y, 6, 234);
+                CHECK(under > 100 && row_ink(band_lcd, 38, 0, QD_W) <= 200, "NOTE: the band gone, the head back (%d)", under);
             }
             wrel(1);
             btap(QD_B_HOME);
@@ -7951,16 +7820,16 @@ static void g_p15t_browse(void)
 {
     static qd_tsound_t own, pat0;
     qd_sound_t s;
-    int list[QD_BR_LIST], n, i, ok;
+    int list[QD_BR_LIST], n, i, ok, nb = 0, nd = 0;
     start();
     run(20);
-    A.model.t[0].patch[QD_QP_HARM] += 300;              /* the track's sound edited */
+    A.model.t[0].patch[QD_QP_FREQ] = 777;              /* the track's sound edited */
     A.model.t[0].edited = 1;
     run(QD_TK_MS + QD_TK_FADE_MS + 600);
     qd_track_to_tsound(&A.model.t[0], &own);
     pat0 = PAT()->snd[0];
     CHECK(own.edited && !memcmp(&own, &pat0, sizeof own), "(the track's sound edited: its pattern's copy the same)");
-    turn(QD_K_PRESETS, 1);                              /* opens on the track's preset (MARIMBA, 14) */
+    turn(QD_K_PRESETS, 1);                              /* opens on the track's preset */
     CHECK(A.ui.latch == QD_LATCH_BROWSE && qd_view_screen(&A) == QD_SCR_BROWSE && !A.ui.br.moved &&
               br_code() == own.preset - 1 && !memcmp(A.model.t[0].patch, own.patch, sizeof own.patch),
           "PRESETS: the browser, on the track's preset (%d), the track's own sound still", br_code() + 1);
@@ -7974,7 +7843,7 @@ static void g_p15t_browse(void)
     run(400);
     CHECK(A.ui.pv_note < 0, ".. short (it ends)");
     turn(QD_K_SELECT, -1);
-    CHECK(A.ui.br.pos == 13 + 1 - 10, "SELECT: ten back (%d)", A.ui.br.pos);
+    CHECK(A.ui.br.pos == (own.preset - 1 + 1 > 10 ? own.preset - 10 : 0), "SELECT: ten back (%d)", A.ui.br.pos);
     btap(F1);
     CHECK(!A.ui.latch && A.ui.tk == QD_TK_BACK && !memcmp(A.model.t[0].patch, own.patch, sizeof own.patch) &&
               A.model.t[0].edited && A.model.t[0].preset == own.preset && !strcmp(A.model.t[0].sound_name, own.name) &&
@@ -7995,11 +7864,11 @@ static void g_p15t_browse(void)
     run(600);
     n = qd_undo_count(&A, -1);
     turn(QD_K_PRESETS, 1);
-    turn(QD_K_PRESETS, -3);                             /* MARIMBA - 3: WOBBLE (10), id 11 */
+    turn(QD_K_PRESETS, 11 - A.ui.br.pos);               /* on to WOBBLE (factory preset 11, id 12) */
     btap(F2);
-    CHECK(!A.ui.latch && A.ui.tk == QD_TK_LOADED && A.model.t[0].preset == 11 && !A.model.t[0].edited &&
-              !strcmp(A.model.t[0].sound_name, "WOBBLE") && PAT()->snd[0].preset == 11 && !A.seq.pv_patch[0],
-          "F2: LOAD: WOBBLE onto the track (its preset 11, not edited), its pattern's copy too; LOADED");
+    CHECK(!A.ui.latch && A.ui.tk == QD_TK_LOADED && A.model.t[0].preset == 12 && !A.model.t[0].edited &&
+              !strcmp(A.model.t[0].sound_name, "WOBBLE") && PAT()->snd[0].preset == 12 && !A.seq.pv_patch[0],
+          "F2: LOAD: WOBBLE onto the track (its preset 12, not edited), its pattern's copy too; LOADED");
     run(700);
     CHECK(qd_undo_count(&A, -1) == n + 1, "one undo level");
     undo_redo(-1);
@@ -8013,11 +7882,15 @@ static void g_p15t_browse(void)
         qd_br_entry(&A, list[i], &s);
         ok &= (s.tags & QD_PKB(QD_PK_BASS)) != 0;
     }
-    CHECK(A.ui.br.kind == 1 + QD_PK_BASS && ok && n == 2, "B2: BASS only (%d: BASS, WOBBLE)", n);
+    for (i = 0; i < QD_NFACTORY; i++) {                 /* (how many there are, by their tags) */
+        qd_factory_preset(i, &s);
+        nb += (s.tags & QD_PKB(QD_PK_BASS)) != 0, nd += (s.tags & QD_PKB(QD_PK_DRUMS)) != 0;
+    }
+    CHECK(A.ui.br.kind == 1 + QD_PK_BASS && ok && n == nb && nb >= 4, "B2: BASS only, all of them (%d of %d)", n, nb);
     black(B7);
-    CHECK(br_n() == 6, "B7: DRUMS (the six)");
+    CHECK(br_n() == nd && nd >= 6, "B7: DRUMS (%d of %d)", br_n(), nd);
     black(B1);
-    CHECK(br_n() == QD_NFACTORY, "B1: ALL (the factory's 23; no MY presets yet)");
+    CHECK(br_n() == QD_NFACTORY, "B1: ALL (the factory's; no MY presets yet)");
     black(B9);
     CHECK(A.ui.br.src == QD_BR_MINE && br_n() == 0 && qd_view_screen(&A) == QD_SCR_BROWSE, "B9: MY PRESETS (none)");
     black(B9);
@@ -8193,7 +8066,7 @@ static void g_p15t_save(void)
     CHECK(!LIB(&A, 0)->name[0], "undo: not saved");
     undo_redo(1);
     run(QD_TK_MS + QD_TK_FADE_MS + 10);
-    A.model.t[0].patch[QD_QP_HARM] = 1200;              /* edited: SAVE offers REPLACE, NEW as "NAME 2" */
+    A.model.t[0].patch[QD_QP_FREQ] = 1200;              /* edited: SAVE offers REPLACE, NEW as "NAME 2" */
     A.model.t[0].edited = 1;
     run(20);
     btap(QD_B_SAVE);
@@ -8201,7 +8074,7 @@ static void g_p15t_save(void)
               leds().button[QD_B_OCTUP] != QD_LED_OFF + 1, "from one of MY presets, edited: REPLACE offered; NEW as %s (%s)",
           A.ui.sv.newname, nm);
     btap(QD_B_HOME);
-    CHECK(!A.ui.latch && LIB(&A, 0)->patch[QD_QP_HARM] != 1200 && !LIB(&A, 1)->name[0],
+    CHECK(!A.ui.latch && LIB(&A, 0)->patch[QD_QP_FREQ] != 1200 && !LIB(&A, 1)->name[0],
           "HOME: cancelled, nothing saved");
     btap(QD_B_SAVE);
     CHECK(A.ui.sv.choice == 0 && leds().button[F2] == QD_LED_LIT, "REPLACE offered: NEW chosen first, F2 lit");
@@ -8212,7 +8085,7 @@ static void g_p15t_save(void)
     turn(QD_K_PRESETS, 1);
     btap(F2);
     run(600);
-    CHECK(LIB(&A, 0)->patch[QD_QP_HARM] == 1200 && !LIB(&A, 1)->name[0] && !A.model.t[0].edited &&
+    CHECK(LIB(&A, 0)->patch[QD_QP_FREQ] == 1200 && !LIB(&A, 1)->name[0] && !A.model.t[0].edited &&
               A.model.t[0].preset == LIB(&A, 0)->preset, "PRESETS right, F2: REPLACED (the same preset), nothing new");
     A.model.t[0].edited = 1;
     btap(QD_B_SAVE);
@@ -8417,7 +8290,7 @@ static void g_p15u_ideas(void)
         char ideas[QD_TY_NIDEA][QD_SOUND_NAME];
         int16_t p[QD_QUAD_NP];
         int n, words = 0;
-        qd_quad_preset_patch(4, p);                     /* (PLUCK) */
+        qd_quad_preset_patch(38, p);                    /* (TRI MARIMBA) */
         n = qd_sound_ideas(p, ideas, QD_TY_NIDEA);
         for (k = 0; k < n; k++)
             words += strstr(ideas[k], "PLUCK") || strstr(ideas[k], "PING") || strstr(ideas[k], "TINE") ||
@@ -8441,7 +8314,7 @@ static void g_p15u_save(void)
           "D U S T, F2: NEW as DUST, the track plays it; one undo level");
     id = LIB(&A, 0)->preset;
     run(QD_TK_MS + QD_TK_FADE_MS + 10);
-    A.model.t[0].patch[QD_QP_HARM] = 700;
+    A.model.t[0].patch[QD_QP_FREQ] = 700;
     A.model.t[0].edited = 1;
     run(20);
     btap(QD_B_SAVE);
@@ -8452,7 +8325,7 @@ static void g_p15u_save(void)
     btap(F2);
     run(600);
     CHECK(!A.ui.latch && !strcmp(LIB(&A, 0)->name, "DUSK") && LIB(&A, 0)->preset == id &&
-              LIB(&A, 0)->patch[QD_QP_HARM] == 700 && !LIB(&A, 1)->name[0] && !strcmp(A.model.t[0].sound_name, "DUSK"),
+              LIB(&A, 0)->patch[QD_QP_FREQ] == 700 && !LIB(&A, 1)->name[0] && !strcmp(A.model.t[0].sound_name, "DUSK"),
           "D U S K, PRESETS, F2: REPLACED under the typed name, the same preset, nothing new");
     run(QD_TK_MS + QD_TK_FADE_MS + 10);
     A.model.t[0].edited = 1;
@@ -8646,7 +8519,7 @@ static void g_p15v_tags(void)
         ok &= br_code() != 0;
     }
     CHECK(ok, "B6 (LEAD): INIT not listed");
-    mine_add("TAGGED", 3);
+    mine_add("TAGGED", 11);                             /* (WOBBLE: BASS to the classifier) */
     black(B1);
     black(B9);
     shift_black(B8);
@@ -8815,21 +8688,21 @@ static void g_p15w_refs(void)
     black(B9);
     btap(F2);
     run(QD_TK_MS + QD_TK_FADE_MS + 10);
-    harm = A.model.t[0].patch[QD_QP_HARM];
+    harm = A.model.t[0].patch[QD_QP_FREQ];
     CHECK(A.model.t[0].preset == id && !A.model.t[0].edited, "(track 1 loaded REF ME)");
     qd_ctl_select_track(&A, 1);                         /* track 2: from it, edited, SAVE: REPLACE */
     A.model.t[1].preset = (uint16_t)id;
     memcpy(A.model.t[1].patch, LIB(&A, 0)->patch, sizeof A.model.t[1].patch);
-    A.model.t[1].patch[QD_QP_HARM] = 1500;
+    A.model.t[1].patch[QD_QP_FREQ] = 1500;
     A.model.t[1].edited = 1;
     run(20);
     btap(QD_B_SAVE);
     turn(QD_K_PRESETS, 1);
     btap(F2);
     run(600);
-    CHECK(LIB(&A, 0)->patch[QD_QP_HARM] == 1500 && POOL(&A.proj, k)->patch[QD_QP_HARM] == 1500 &&
+    CHECK(LIB(&A, 0)->patch[QD_QP_FREQ] == 1500 && POOL(&A.proj, k)->patch[QD_QP_FREQ] == 1500 &&
               R(1, 2).sound == k, "REPLACE: the pool's reference (and the step locking it) play the new REF ME");
-    CHECK(A.model.t[0].patch[QD_QP_HARM] == harm && !A.model.t[0].edited, "track 1's own sound: its copy as it was");
+    CHECK(A.model.t[0].patch[QD_QP_FREQ] == harm && !A.model.t[0].edited, "track 1's own sound: its copy as it was");
     run(QD_TK_MS + QD_TK_FADE_MS + 10);
     turn(QD_K_PRESETS, 1);
     black(B9);
@@ -8903,8 +8776,8 @@ static void g_p15x_mix(void)
     start();
     run(600);
     qd_factory_preset(1, &ep);
-    CHECK(!strcmp(ep.name, "EP") && ep.chorus == 30 && ep.delay == 20 && ep.reverb == 40 && !ep.pan,
-          "factory EP: ChoralRoot's sends (chorus 30, delay 20, reverb 40), pan centre");
+    CHECK(!strcmp(ep.name, "SAW LEAD") && ep.chorus == 30 && ep.delay == 20 && ep.reverb == 40 && !ep.pan,
+          "factory SAW LEAD: its sends (chorus 30, delay 20, reverb 40), pan centre");
     A.model.t[0].mix.pan = -10, A.model.t[0].mix.chorus = 5, A.model.t[0].mix.delay = 6, A.model.t[0].mix.reverb = 7;
     lvl = A.model.t[0].mix.level;
     turn(QD_K_PRESETS, 1);
@@ -9160,18 +9033,9 @@ static void g_p15z_tap(void)
         black(B6);
     }
     qd_view_turn(&A, &tv);
-    CHECK(tv.tap_bpm[0] >= 195 && ui_ape_pose(tv.ntotal, tv.tap_bpm[0]) == 9, "taps at 200 BPM: the headstand's "
-          "flurry (%d BPM)", tv.tap_bpm[0]);
+    CHECK(tv.tap_bpm[0] >= 195 && tv.ntotal == 5, "taps at 200 BPM: counted, the BPM (%d, %d)", tv.ntotal, tv.tap_bpm[0]);
     bup(SHIFT);
     run(3000);
-    {   /* the order: 1 the point, 2..11 the ten, round from 12 (the step again); 180 BPM: the headstand */
-        static const int WANT[14] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3};
-        int ok = 1, n;
-        for (n = 1; n <= 14; n++)
-            ok &= ui_ape_pose(n, 120) == WANT[n - 1];
-        CHECK(ok && ui_ape_pose(1, 200) == 0 && ui_ape_pose(5, 179) == 4 && ui_ape_pose(5, 180) == 9,
-              "the poses' order: point, step .. back freeze, round; the first tap always the point; 180 up the headstand");
-    }
 }
 
 /* - SHIFT + B8: PAGE FOLLOW, its takeover; SHIFT's map: B8's glyph, SELECT's track row */
@@ -9475,6 +9339,8 @@ static void g_p211_geek(void)
     qd_view_geek(&A, &gv);
     CHECK(A.stats.reset == r0 + 1 && gv.steals == 0 && R(0, 0).on == on0 && !A.ui.clr_armed,
           "SHIFT + B11 there: the counters from zero (the platform told), the track not cleared");
+    qd_player_live_edit(&A.player, 0, QD_QP_W1, QD_SW_TRI);   /* (a wave that crosses zero, not one that jumps over it) */
+    qd_player_live_edit(&A.player, 0, QD_QP_W2, QD_SW_OFF), qd_player_live_edit(&A.player, 0, QD_QP_W3, QD_SW_OFF);
     A.ui.view = QD_VIEW_SCOPE;
     qd_app_midi(&A, 0x90, 57, 110);                     /* (A3, track 1, held) */
     run(400);
@@ -11212,14 +11078,14 @@ static void g_save_step(void)
     int f0, p0, ok, slot;
     start();
     btap(QD_B_SOUND);
-    A.ui.snd_page = qd_snd_page_of("TONE");
+    A.ui.snd_page = qd_snd_page_of("OSC 1");
     turn(QD_K_ALGO, 3);
     CHECK(A.ui.slatch && A.ui.nheld == 1 && A.ui.held[0] == 2 && qd_snd_open(&A), "the editor, ALGORITHM: step 3 (%d)",
           A.ui.nheld ? A.ui.held[0] + 1 : 0);
-    f0 = A.model.t[0].patch[QD_QP_FDBK];
+    f0 = A.model.t[0].patch[QD_QP_PW1];
     p0 = A.model.t[0].preset;
-    turn(QD_K_3, 10);
-    CHECK(LK(0, 2, QD_QP_FDBK) == f0 + 10 && A.model.t[0].patch[QD_QP_FDBK] == f0, "KNOB 3: FDBK locked on step 3");
+    turn(QD_K_4, 10);
+    CHECK(LK(0, 2, QD_QP_PW1) == f0 + 10 && A.model.t[0].patch[QD_QP_PW1] == f0, "KNOB 4: PW locked on step 3");
     btap(QD_B_SAVE);
     ok = A.ui.latch == QD_LATCH_SAVE && A.ui.sv.step == 2 && A.ui.sv.src == 1;
     turn(QD_K_4, -1);
@@ -11231,8 +11097,8 @@ static void g_save_step(void)
     ok = slot >= 0 && A.ui.latch != QD_LATCH_SAVE;
     if (ok)
         qd_lib_read(&A, slot, &sd);
-    CHECK(ok && sd.patch[QD_QP_FDBK] == f0 + 10 && A.model.t[0].preset == p0 && A.model.t[0].patch[QD_QP_FDBK] == f0,
-          "F2: a new preset with the step's FDBK (%d); the track's sound kept", ok ? sd.patch[QD_QP_FDBK] : -1);
+    CHECK(ok && sd.patch[QD_QP_PW1] == f0 + 10 && A.model.t[0].preset == p0 && A.model.t[0].patch[QD_QP_PW1] == f0,
+          "F2: a new preset with the step's PW (%d); the track's sound kept", ok ? sd.patch[QD_QP_PW1] : -1);
 }
 
 static void g_kb_round3(void)
@@ -11368,7 +11234,6 @@ int main(void)
         {"SHIFT + FX = FILL, SHIFT + ARP = MIDI FX bypass", g_fill_page},
         {"F3 latched: the page keys go straight to their pages", g_f3_pages},
         {"page follow", g_follow},
-        {"the FUNC grid: the box a JUMP / LEAP lands in", g_jump_to},
         {"P1.4b: the track settings, the mix, the effects", g_tracks_screen},
         {"the track settings' W keys, the global key", g_track_keys},
         {"MIDI notes into a held step", g_midi_held},
@@ -11412,8 +11277,7 @@ int main(void)
         {"P1.5b: knob acceleration", g_p15b_accel},
         {"P1.5b: the latch modes VALUES / MODES", g_p15b_latch},
         {"P1.5d: the frames the other way round", g_p15d_frames},
-        {"P1.5f: VEL 127, the stunt show", g_p15f_jump},
-        {"P1.5i: RATIO B the pair, MIX on RATIO", g_p15i_ratio},
+        {"P1.5i: RATIO B the pair, MIX on RATIO", g_p15i_osc},
         {"P1.5j: the editor's foot clear of the frame", g_p15j_margins},
         {"P1.5k: the LFOs: keys, DEST, hold-to-map", g_p15k_lfo},
         {"E4: the modulation slots: B1's hold-to-map, MOD, MIDI", g_e4_mods},

@@ -7,13 +7,14 @@
 // frame's bytes, LIST, DUMP and a dump stored back.
 //
 //   node tools/test_fizz_sysex.mjs TEST_SYSEX
-import { writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { storeSound, parseReply, tagMask, TAGS, labelsRequest, parseLabels, LABELS_N, listRequest, parseList, dumpRequest,
   parseDump, restoreFrame, CMD } from "../site/manager/mmsysex.js";
 import { ID, NP, blobOf, valuesOf, defaults, info, storeFrameOf, setValue, driveOf, soundFromPreset, soundFromDump } from "../site/manager/mmsound.js";
+import * as X from "./fizz_sysex.mjs";                    // (the same library, as a tool imports it)
 
 const [exe] = process.argv.slice(2);
 if (!exe) { console.error("usage: node test_fizz_sysex.mjs TEST_SYSEX"); process.exit(2); }
@@ -142,6 +143,34 @@ const feed = (frame) => {
   check(back.filter((x) => parseReply(x) && parseReply(x).kind === "store" && parseReply(x).status === 0).length === 2 &&
         again.length === 2 && same(again[0], dumps[0]) && same(again[1], dumps[1]),
         "restoreFrame: stored back into a fresh unit, its dumps the same as the first ones");
+}
+{   // docs/SYSEX.md: its examples and its table of values are the library's own, and what it says of STORE (10) holds
+  const doc = readFileSync(new URL("../docs/SYSEX.md", import.meta.url), "utf8");
+  const hex = (f) => Array.from(f, (x) => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+  check(doc.includes(`Request: \`${hex(X.identity())}\``), `the identity request: ${hex(X.identity())}`);
+  const pk = X.usbPackets(X.identity()).map((p) => "0x" + p.toString(16).toUpperCase().padStart(8, "0")).join("   ");
+  check(doc.includes(pk), `its USB-MIDI packets: ${pk}`);
+  const at = [];                                         // each value's first byte in the 128
+  for (let i = 0, o = 2; i < NP; i++) { at.push(o); o += info(i).max - info(i).min > 255 ? 2 : 1; }
+  const rows = [...doc.matchAll(/^\| (\d+) \| (\d+)(?:, (\d+))? \| ([^|]+) \| (-?\d+)\.\.(-?\d+) \((-?\d+)\) \|/gm)];
+  const wrong = rows.filter(([, id, o, o2, name, min, max, def]) => {
+    const v = info(+id), two = v.max - v.min > 255;
+    return +o !== at[id] || (o2 !== undefined) !== two || +min !== v.min || +max !== v.max || +def !== v.def ||
+      !(name.endsWith(v.name.replace(/^F /, "")) || (v.name === "HR" && name.includes("(HR)")));
+  });
+  const listed = new Set(rows.map((r) => +r[1]));
+  for (let i = 61; i < 69; i++) if (listed.has(i)) listed.add(i + 8), listed.add(i + 16);               // (LFO 2, 3 as LFO 1)
+  for (let i = 85; i < 88; i++) if (listed.has(i)) for (let k = 1; k < 8; k++) listed.add(i + 3 * k);   // (the slots)
+  check(!wrong.length && listed.size === NP, `the table: ${listed.size} of ${NP} values, wrong: ${wrong.map((r) => r[1] + " " + r[4]).join(", ") || "none"}`);
+  const s96 = Uint8Array.from(blob).slice(0, 96), body = [0, 0, 0, ...Array(12).fill(65), 0, 0, 64, 0, 0, 0, 0, ...X.pack7(s96)];
+  const sum = [CMD.STORE, ...body].reduce((a, b) => a + b, 0);
+  const old = feed(Uint8Array.from([0xf0, 0x7d, 0x4d, 0x4d, 1, CMD.STORE, ...body, (0x80 - (sum & 0x7f)) & 0x7f, 0xf7]));
+  check(old.reply && old.reply.kind === "store" && old.reply.statusName === "BAD PATCH", `STORE (10), 96 bytes: ${JSON.stringify(old.reply)}`);
+  const values = X.defaults();                           // the program at the end
+  values[X.ID.CHIP] = 3, values[X.ID.DRIVE] = 30;
+  const r = feed(X.storeSound({ name: "MY HURDY", blob: X.blobOf(values), drive: values[X.ID.DRIVE], pan: -10, reverb: 40, tags: ["PAD"] }));
+  check(r.reply && r.reply.status === 0 && r.values.slice(0, NP).join() === values.join() && r.mix.join() === "-10,0,0,40" && r.tags === 8,
+        "its program: the sound stored as written");
 }
 console.log(`test_fizz_sysex: ${checks} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);

@@ -190,7 +190,6 @@ $(B)/test_store: $(T)/test_store.c $(ROOT)/core/store/store.c $(ROOT)/core/store
 $(B)/test_arena: $(T)/test_arena.c $(ROOT)/core/gfx/qd_arena.c $(ROOT)/core/gfx/qd_arena.h | $(B)
 	$(CC) $(SAN) $(WARN) -o $@ $(T)/test_arena.c
 
-DNSND_DIR ?= $(abspath $(ROOT)/../DigitonePresets)
 TESTS := $(B)/test_quad $(B)/test_fz_dsp $(B)/test_pool $(B)/test_seq $(B)/test_app $(B)/test_ctl \
          $(B)/test_store $(B)/test_persist $(B)/test_sysex $(B)/test_mfx $(B)/test_tools $(B)/test_midi
 TESTS += $(B)/test_bulk $(B)/test_mm
@@ -291,7 +290,6 @@ test-host: $(TESTS)
 	$(B)/test_bulk
 	$(B)/test_persist
 	$(B)/test_sysex
-	@if [ -d "$(DNSND_DIR)" ]; then node test_sysex_dnsnd.mjs "$(DNSND_DIR)" $(B)/test_sysex; else echo "test_sysex_dnsnd: no $(DNSND_DIR) (skipped)"; fi
 	node test_fizz_sysex.mjs $(B)/test_sysex
 	@echo "make test-host: all passed"
 

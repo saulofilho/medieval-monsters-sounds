@@ -8,7 +8,7 @@
  *
  *     test_sysex                 the tests (exit 1 on a failed check)
  *     test_sysex --feed F.syx    each frame of F into a fresh FIZZ: its reply (hex) and the sound stored ("name",
- *                                its 74 values), for tools/test_sysex_dnsnd.mjs
+ *                                its values), for tools/test_fizz_sysex.mjs
  *     test_sysex --session F.syx P1.6l: every frame of F into one FIZZ (awake), every reply after each (hex) */
 #include <stdio.h>
 #include <stdlib.h>

@@ -526,7 +526,7 @@ To change a sound already on the unit: `dumpRequest`, `parseDump(bytes).blob`, `
 one unchanged: `restoreFrame(bytes, { slot })`.
 
 **Digitone sounds do not go in.** FIZZ takes Digitone `.dnsnd` and `.dn2pst` presets because it is an FM synthesizer.
-This one is not, and answers BAD PATCH to them. `tools/dn2pst.mjs` and `tools/test_sysex_dnsnd.mjs` are left from it.
+This one is not, and answers BAD PATCH to them.
 
 ## Limits
 

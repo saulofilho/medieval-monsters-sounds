@@ -25,9 +25,9 @@ scale; everything else is drawing, colour and the LEDs. The gestures are in this
 | the rightmost black key (F#5) | **B11**, the hold key on every page (below) |
 | the white keys | **W1 .. W16**, the 16 steps of the page you are editing |
 
-The on-screen panel in FM1VST and the web preview labels the buttons by these roles (P1.5r): FX, TRACKS (SEL), MIX
+The on-screen panel in the browser labels the buttons by these roles (P1.5r): FX, TRACKS (SEL), MIX
 (ENV), LATCH (LFO), EDIT, SHIFT (GLO), HOME, SOUNDS (SAVE), FILL (ARP), PATTERNS (SEQ), PLAY, REC, F1, F2. P1.6l:
-FIZZ also tells a page **what every knob, button and key does right now** (the SysEx LABELS, `docs/SYSEX.md`): hold
+The firmware also tells a page **what every knob, button and key does right now** (the SysEx LABELS, `docs/SYSEX.md`): hold
 SHIFT and the labels become its shortcuts, hold a step and the black keys become that mode's values, open the sound
 editor and the knobs carry the page's value names. P1.6m: a page can also **export your presets** (LIST and DUMP: MY PRESETS, the factory's, the
 pool's) as a library to load back later.
@@ -88,7 +88,7 @@ kept for when they come back.
 
 ## The instruments (a sound's CHIP)
 
-A sound's **CHIP** (the sound editor's VOICE page) picks what plays it: **6581** and **8580** are the SID, as in the
+A sound's **CHIP** (the sound editor's CHIP page: B4, twice more) picks what plays it: **6581** and **8580** are the SID, as in the
 base; the others are the medieval instruments, played in the SID's place with the rest of the sound unchanged (the
 envelope, velocity, the LFOs and the modulation, CRUSH, LEVEL, the sends):
 
@@ -642,11 +642,11 @@ Undo and redo of everything (P1.5c):
   icon; choosing one **renames the track to the kind** unless you typed a name of your own. **KNOB 2 NAME**: a turn
   opens the name keyboard (TRACK NAME; PRESETS or KNOB 2 rolls names from the kind and namesizer: DUSTY BASS, PAD 3 ..); F2
   keeps it (a typed name stays when the kind changes; typing the kind's own name lets it follow again), HOME cancels;
-  both come back to page 3. **KNOB 3 ENGINE**: **FM TONE**, **FM+MIDI** or **MIDI** (MIDI: the track plays no voice,
-  its notes and its sound's CCs go out on MIDI OUT; FM+MIDI: the FM TONE sound plays and its editor's values go out
+  both come back to page 3. **KNOB 3 ENGINE**: **SID TONE**, **SID+MIDI** or **MIDI** (MIDI: the track plays no voice,
+  its notes and its sound's CCs go out on MIDI OUT; SID+MIDI: the sound plays and its editor's values go out
   as CCs on MIDI OUT too, below). Either MIDI engine with MIDI OUT OFF sets MIDI OUT to the track's number. **The other
-  engine's sound is kept** until you switch the FM-1 off or load a project: FM TONE → MIDI → FM TONE gives the track
-  its own sound back, exactly, and MIDI → FM TONE → MIDI its MIDI sound (one kept a track, for the pattern it was
+  engine's sound is kept** until you switch the FM-1 off or load a project: SID TONE → MIDI → SID TONE gives the track
+  its own sound back, exactly, and MIDI → SID TONE → MIDI its MIDI sound (one kept a track, for the pattern it was
   switched in; switched in another pattern, a new MIDI sound or INIT). Loading a preset of the other engine keeps the
   sound it replaces the same way. **KNOB 4 MIDI OUT**: OFF, 1..16, the channel the track's notes go out on.
 - **The kind's icon** shows wherever the track's name does: the track picker (SEL held), the mixer (over the faders),
@@ -915,9 +915,9 @@ Where OCT− / OCT+ change an octave (NOTE with a step held or tapped with nothi
   notes and controllers (MOD WHEEL, BREATH, AFTERTOUCH, PITCH BEND into its modulation slots). On the selected track
   the notes also record, or set the notes of a held step (up to five). (Before 0.9.5 a channel always played the
   track with its number, whatever MIDI CH said; nothing in a project changes.)
-- **FM+MIDI** (track settings page 3, KNOB 3): the track plays its FM TONE sound and drives a synth on its **MIDI
+- **SID+MIDI** (track settings page 3, KNOB 3): the track plays its own sound and drives a synth on its **MIDI
   OUT** channel with the same moves: a turn in the sound editor sends that value's CC at once (the CC map's numbers:
-  FREQ 74, RESO 71 ..; on MIDI OUT's channel, not again on MIDI CH's with SETTINGS' CC OUT on); a step's p-locks go out
+  CUTOFF 74, RESO 71 ..; on MIDI OUT's channel, not again on MIDI CH's with SETTINGS' CC OUT on); a step's p-locks go out
   as the step plays, before its note, and the values the step before locked go back to the track's at the next step,
   a stop or a mute; REC + AUTOMATION turns go out as you turn and play back with the steps. Only a value whose CC
   changed is sent. A step sends at most eight locks. CCs coming in never go back out.
@@ -936,7 +936,7 @@ Three things, one job each:
     (LASER GUN .. LIFT DOWN), the VOX sounds and the medieval instruments (SHAWM .. SNARE TABOR: The instruments,
     above). The kinds' filters (B2..B8) find them. Thirteen use the ARP waves (the LFOs, below): MAJOR 50HZ, MINOR 50HZ, FIFTH DRIVE, OCTAVE RUN,
     DUET ARP, OCT LADDER, MIN7 CASCADE, DOM7 STAB, SUS SHIMMER, MAJ7 DREAM, DIM PANIC, LIFT UP and LIFT DOWN;
-  - **MY PRESETS**, the ones you saved or imported, up to 256.
+  - **MY PRESETS**, the ones you saved or imported, up to 128.
   - Every preset carries **tags**, one or several of BASS, KEYS, PLUCK, PAD, LEAD, DRUMS, FX (P1.5v). A saved or
     imported preset starts with the one read from the sound; you can change any preset's tags, the factory ones' too
     (their sounds stay read only).
@@ -1012,25 +1012,29 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
 - **EDIT** opens the sound editor for the selected track (EDIT lit). **EDIT again or HOME** closes it (0.9.6: F1 no
   longer does; with the keyboard off its W keys are the steps, and F1 / F2 + W copy and move them). It opens over the
   step view from any screen.
-- The black keys are its eight groups (P1.5l); **press a group's key again for its next page** (round), or turn
-  **SELECT** through every page (in the table's order). B1..B8 are lit (the group you are in bright). It opens on the
-  page you used last (the first time: RATIO).
+- The black keys are its eight groups; **press a group's key again for its next page** (round), or turn **SELECT**
+  through every page (in the table's order). B1..B8 are lit (the group you are in bright). It opens on the page you
+  used last (the first time: OSC 1), and a group on the page you left it on.
+- **KNOB 1..4** are the page's values, and **PRESETS its fifth** where it has one (else PRESETS turns KNOB 1's).
+  **ALGORITHM is the step cursor**, as on the Home views.
 
-  | key | group | pages |
+  | key | group | pages: KNOB 1, 2, 3, 4; PRESETS |
   | --- | --- | --- |
-  | **B1** | PLAY / MOD | TRIG (A / B TRIG and RESET; ALGORITHM PHRT), KEYS (A, B1, B2 key scaling, VEL), **PORT** (PORT, TIME, SLOPE), **MOD** (the slot's SOURCE, DEST, DEPTH; **ALGORITHM the slot**) |
-  | **B2** | OPERATORS | RATIO (KNOB 1 RATIO C, KNOB 2 RATIO A, KNOB 3 **RATIO B**, KNOB 4 **MIX**; **ALGORITHM the algorithm**), TONE (HARM, DTUNE, FDBK, **MIX**: the same MIX as RATIO's, P1.5n), OFFSET (the four offsets) |
-  | **B3** | OP ENVELOPES | ENV A, ENV B (attack, decay, end, level; ALGORITHM the delay) |
-  | **B4** | FILTERS | FILTER (FREQ, KNOB 2 and 3 by the machine, DEPTH; **ALGORITHM the MACHINE**), F ENV (attack, decay, sustain, release; ALGORITHM the delay), BASE (BASE, WIDTH, KTRK, **ROUTE**: the base-width before or after the filter) |
-  | **B5** | AMP / FX | AMP (attack, decay, sustain, release; **ALGORITHM the MODE**, ADSR / AHD: in AHD attack, **HOLD**, decay), LEVEL (LEVEL, **DRIVE**, **ROUTE**), **CRUSH** (BITS, SRR, ROUTE) |
+  | **B1** | PLAY / AMP | **PORT** (PORT, TIME, SLOPE, HR), **VOICE** (POLY / MONO, UNISON, DETUNE, SPREAD; PRIO), **MOD** (SOURCE, DEST, DEPTH; the slot), **AMP** (LEVEL, VEL, DRIVE), **CRUSH** (BITS, SRR) |
+  | **B2** | OSCILLATORS | **OSC 1, OSC 2, OSC 3** (WAVE, COARSE, FINE, PW; MOD: OFF, SYNC, RING, S+R) |
+  | **B3** | ENVELOPES | **ENV 1, ENV 2, ENV 3**, one an oscillator (ATK, DEC, SUS, REL; ENV 2 and 3: LINK) |
+  | **B4** | FILTER | **FILTER** (CUTOFF, RESO, ROUTE, DEPTH; the MODE), **F ENV** (attack, decay, sustain, release), **CHIP** (CHIP, KEYTRK, DETUNE) |
+  | **B5** | VOX | **WORD** (WORD, ROOT, START, END; LOOP), **SAY** (SAY, SPEED, PITCH, THROAT; MOUTH), **DIGI** (BITS, RATE, LEVEL, BOOST) |
   | **B6 / B7 / B8** | LFO 1 / 2 / 3 | the LFO's page (SPEED, MULT, DEPTH, **DEST**), its WAVE page (WAVE, PHASE, TRIG, FADE) |
 
-  Every value of the sound is on exactly one page.
+- **The oscillators** (B2) are the SID's three. WAVE is OFF, triangle, saw, pulse, noise, or two or three of them at
+  once; COARSE is in semitones, FINE a little either way of its middle, PW the pulse's width. MOD syncs an oscillator to
+  another of the three, rings with it, or both. On a medieval CHIP, PW 1, 2, 3 are its TONE, AIR and BODY.
+- **The envelopes** (B3) go 0..15, the SID's own times. ENV 2 and ENV 3 follow ENV 1 while **LINK** is on.
 - **The LFOs** (P1.5k). **B6, B7, B8** (F#4, G#4, A#4) are LFO 1, 2, 3: a tap shows that LFO's page, again its WAVE
   page, again back (lit: the LFO on screen bright, the others dim; in the editor's SCALE keyboard too, in FULL they
-  play notes). On the LFO page **KNOB 4 is DEST**, the destination, through ChoralRoot's list (NONE, the LFO 1
-  values, ALGO, the ratios, HARM .. FREQ, RESO .. DRIVE, PAN, the sends ...); its name is big in the picture with an
-  arrow from the wave to it. ALGORITHM does nothing on the LFO pages.
+  play notes). On the LFO page **KNOB 4 is DEST**, the destination (the list is under "Hold an LFO key",
+  below); its name is big in the picture with an arrow from the wave to it.
 - **The ARP waves** (0.2): after RAMP, WAVE goes on to ARP OCT, ARP 5TH, ARP MAJ, ARP MIN, ARP SUS, ARP 7, ARP MI7,
   ARP MA7 and ARP DIM. The LFO is then a C64 player's arpeggio: the one voice plays the chord's notes one after
   another, so a single note sounds as a chord and takes one voice of the eight.
@@ -1059,22 +1063,14 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
   refused: its name dim, a shake, nothing changed. Let go: you stay on the page (a tap without a turn goes to the LFO's
   page). **With a step held** (or the latch's selection) the destination and the depth are locks of that step.
 - A value an LFO moves has the LFO's number in its colour by its name (1 cyan, 2 yellow, 3 violet), on every page.
-  **RATIO B** (P1.5i) is one value, as in ChoralRoot and the Digitone: the pair B2 over B1, shown as a fraction. A
-  click steps B2 (the fast hand) and carries into B1 after 16.00; **SHIFT + KNOB 3** steps B1. A fast spin
-  accelerates as the other values do (0.9.5), so it sweeps B1 too in a few turns. A step's lock of it
-  locks both. **MIX** is drawn in the RATIO picture as the balance of the algorithm's two outputs: X's wires and Y's
-  as bright and thick as their share (the other faint, never gone), and (P1.5j) a slider of its own under the
-  drawing, centred and wide, X's end and Y's marked in their carriers' colours, the handle in KNOB 4's orange, a tick
-  at the centre. The operators fade with the mix too: one only in X's chain (or only in Y's) dims and greys as its
-  side goes down (never under about 30 %); one that feeds both stays full.
 - The foot (P1.5j) is four fixed columns on every page: the name, a line under it for the knob turned last, and the
   value centred in one chip size, drawn only when locked (filled on this step, outlined on some step), all of it clear
   of the frame.
-- Each page is one big drawing of that part of FM TONE (the operators wired by the algorithm, the envelopes, the
-  filter's curve, the LFO's wave ..). Along the bottom, KNOB 1..4's values in their colours (the one you turned last
-  underlined); ALGORITHM's value is in the pink badge top right.
+- Each page is one big drawing of that part of the sound (the oscillator's wave, the envelopes, the filter's curve, the
+  LFO's wave ..). Along the bottom, KNOB 1..4's values in their colours (the one you turned last
+  underlined); PRESETS' value is in the badge top right.
 - **Nothing held**: a turn changes the track's sound, live (what is sounding follows). The screen has a **dark orange
-  frame** (the track's sound); a step held or selected, a **bright orange frame** (its locks). **SHIFT + a knob** moves it by the finest step (a hundredth of FREQ, HARM, the LFO speeds ..).
+  frame** (the track's sound); a step held or selected, a **bright orange frame** (its locks). **SHIFT + a knob** moves it by the finest step.
 - **A finger on a step** (held, or the step latch's selection: LFO works in the editor): **every turn is a p-lock** on
   that step. The top says STEP n; **a value locked on that step is a filled chip** in its knob's colour (black text),
   and the envelopes show the track's curve dashed behind the step's. **Nothing held, a value that some step of the
@@ -1083,7 +1079,7 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
 - **A step with a sound lock** (P1.5o): its values are the locked pool sound's, its p-locks on top (the track's sound
   < the step's sound lock < its p-locks); a turn p-locks the step, never the pool's sound; a new sound lock keeps the
   p-locks. **F2 held + a knob unlocks that value**: on the held or selected steps, with nothing held on every step of
-  the track ("FREQ unlocked" a moment, in the knob's colour).
+  the track ("CUTOFF unlocked" a moment, in the knob's colour).
 - The top line: the group's page dots first (always in the same place), then the page's name.
 - **Live play in the editor** (P1.5b): **click B11** (2026-11-10; it was REC) with the editor open and its keyboard is
   on (EDIT opened from the keyboard keeps it on too). A strip under the top shows the keys, the roots brighter, the
@@ -1095,8 +1091,6 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
   - **F1 / F2** the octave (both: every voice off). **SHIFT + ALGORITHM** the scale, **SHIFT + PRESETS** the root;
     SHIFT + KNOB 1..4 stay the fine step. The keys light the scale as the keyboard's do.
   - **EDIT** closes the editor back to the keyboard; HOME to the steps. Playing here is heard, not recorded.
-- **PRESETS**: the library browser (nothing held) or the step's sound lock (a step held), as everywhere. F1 or F2
-  in the browser brings you back to the editor.
 - **Randomise** (P1.5c), drawn in neon lines over the page's picture:
   - **Hold B9** 1 s (0.9.1): the dice shake, harder and harder, then roll at 1 s and **this page's values** are new.
     Let go before: nothing changes.
@@ -1104,16 +1098,12 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
     new. Let go before the pop: nothing.
   - B9 and B10 are dim, bright while rolling or filling. **SHIFT + F1 undoes** it. **With a step held** (or the
     latch's selection) the new values are that step's p-locks.
-  - The values stay playable: ratios only from simple sets (C 1, 3..6; A 1, 3, 7, 11, 15; B1 and B2 1, 3..5), the
-    algorithm 1..8, each operator's level at least 40 %, the filter open (FREQ 45..100 %, RESO up to 60 %, its
-    envelope depth 40..75 %), the amp's sustain at least 40 %, short attacks, DRIVE up to 25 %, HARM and DTUNE near
-    the middle, the offsets near centre; the LFOs gentle (depth up to a sixth of its range either way, no fade, their
-    destinations and triggers kept). LEVEL, the filter TYPE and the TRIG / RESET / PHRT switches are never changed.
-- **DRIVE** (B5, LEVEL page, KNOB 2) is part of the sound now: ChoralRoot's DIST (low cut, the drive, a soft clip, a
-  tone low-pass, make-up gain), in each voice, so a step with its own sound or a DRIVE lock has its own. A preset
-  loads its drive (WOBBLE: 10; the others 0). FM TONE's LFOs can move it (destination DRIVE).
-  - **ROUTE** (KNOB 3, 0.8.0): **POST** (as before) drives the voice after its filter; **PRE** drives it before the
-    filter, so the filter tames the grit (the Digitone II's OD ROUTING). The picture's chain shows the order.
+  - The values stay playable: the oscillators that are on stay on (a triangle, a saw or a pulse) and near in tune, short
+    attacks, the sustain at least 30 %, CUTOFF 20..100 %, RESO up to 80 %, DRIVE up to 25 %; the LFOs gentle (depth up to a
+    sixth of the range either way, no fade, their destinations and triggers kept). LEVEL, the filter's MODE, the CHIP and
+    the words are never changed.
+- **DRIVE** (B1, AMP page, KNOB 3) is part of the sound: a low cut, the drive, a soft clip and a tone low-pass, in each
+  voice, so a step with its own sound or a DRIVE lock has its own. The LFOs can move it (destination DRIVE).
 - **Portamento** (B1, PORT page, 0.8.0), in the sound, so a step can lock it:
   - **PORT**: OFF (as before), **ON** (every note glides from the track's last), **LEGATO** (only when the last note
     is still held: tied or overlapping steps, or a key still down).
@@ -1121,34 +1111,31 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
     wider leap takes longer.
   - **Chords** glide note by note: the lowest from the last chord's lowest, and so on up; a note more than the last
     chord had glides from the nearest. A single note after a chord glides from its top note.
-  - **The 303 slide**: on a MONO track (limit 1), hold the step to slide into and turn PORT to ON (a lock); its note
+  - **The 303 slide**: on a MONO sound (the VOICE page), hold the step to slide into and turn PORT to ON (a lock); its note
     glides in from the one before. A TIE glides too when PORT is on.
-- **The filter machines** (B4, FILTER page, ALGORITHM = MACHINE, 0.8.1), the Digitone II's six, in its menu's order
-  (0.8.3-e4.1):
-  - **MULTI**: KNOB 3 TYPE morphs low-pass (0) to band-pass (64) to high-pass (127);
-  - **LOWPASS 4** (24 dB, the old LP24), **LEGACY** (the filter as before: KNOB 3 TYPE OFF / LP12 / HP12; turned to, LP12);
-  - **COMB-** / **COMB+**: FREQ is the comb's pitch (43 Hz and up), KNOB 2 **FDBK** how much it rings, KNOB 3 **LPF**
-    how bright the ring stays (COMB+ every harmonic, string-like; COMB- the odd ones, hollow);
-  - **EQ**: a bell at FREQ, KNOB 2 **GAIN** (-18 .. +18 dB), KNOB 3 **Q** (wide .. narrow).
-  - **Hold B4** (the FILTERS key, 400 ms; 0.9.1): a popup of the six machines, each with its curve, the current one
-    lit. While held, **ALGORITHM or any knob** turns the choice (a detent a machine), or **B1..B6** picks one. Let go:
-    closed, the choice kept (through the dip). A tap of B4 still turns the group's pages; ALGORITHM on the FILTER page
-    still turns the machine, and shows the same popup for a second after its last detent (0.9.5).
-  - The picture draws each machine's response; the filter envelope, DEPTH, key tracking and the base-width work with
-    every machine. Changing the machine on a playing note takes a short dip (no click). BASE's KNOB 4 **ROUTE** puts
-    the base-width filter before (as before) or after the machine.
-- **CRUSH** (B5, CRUSH page, 0.8.2), the Digitone II's bit and sample-rate reduction, in each voice (a step can lock
-  it): **BITS** (OFF, then 16 bits down to 1: the steps get taller), **SRR** (OFF, then the sample rate divided by up
-  to 64: each value held longer, aliasing on purpose), **ROUTE** after the filter (as the Digitone's default) or
-  before it. The picture is a sine as stairs, as wide as SRR's hold and as tall as BITS' step, and the FILTER / CRUSH
-  chain in ROUTE's order. Both OFF: the sound as before.
-- **The modulation slots** (B1, MOD page, 0.8.3), the Digitone II's modulation and two more: eight slots, each a
+  - **HR** (KNOB 4) is the hard restart: how long a voice still sounding is held shut before its next note, so that the
+    note starts clean. 0: none.
+- **VOICE** (B1): POLY or MONO, how many voices a note takes (**UNISON** 1..8), how far apart they are in pitch (DETUNE)
+  and in the stereo (SPREAD), and how the sound holds on to its voices when the tracks ask for more than there are (PRIO:
+  LOW gives them up first, HIGH last). These five are the track's sound only: a step cannot lock them.
+- **The filter** (B4) is the SID's. **MODE** is OFF, LOWPASS, BANDPASS, HIGHPASS, NOTCH, LP+BP, BP+HP or ALL; **ROUTE**
+  chooses what goes through it: the oscillators 1, 2, 3 and V, the voice of VOX.
+  - **DEPTH** is how far the filter envelope (F ENV) moves CUTOFF: its middle, 64, not at all; to the right up, to the left
+    down; all the way, over the whole range. **KEYTRK** (CHIP page) opens the filter with the note.
+  - **Hold B4** (400 ms): a popup of the modes, each with its curve, the current one lit. While held, **any knob** turns
+    the choice (a detent a mode), or **a black key** picks one: B1 OFF, B2 LOWPASS, B3 BANDPASS, B5 NOTCH, B6 LP+BP, B7
+    BP+HP, B8 ALL (HIGHPASS, B4's own place, by a knob). Let go: closed, the choice kept. A tap of B4 still turns the
+    group's pages.
+- **CRUSH** (B1, CRUSH page) is a bit and sample-rate reduction in each voice (a step can lock it): **BITS** (OFF, then
+  fewer and fewer: the steps get taller) and **SRR** (OFF, then each value held longer and longer, aliasing on purpose). The
+  picture is a sine as stairs, as wide as SRR's hold and as tall as BITS' step. Both OFF: the sound as before.
+- **The modulation slots** (B1, MOD page): eight slots, each a
   **SOURCE**, a **DEST** (the LFOs' list) and a **DEPTH** (-127 .. +127). The sources: **VEL** (the note's velocity),
   **KEY** (the note: above middle C up, below it down), **MW** (the mod wheel, CC 1), **AT** (aftertouch, channel pressure),
   **PB** (pitch bend), **BR** (breath, CC 2), **RAND** (a new value each note) and **F ENV** (the filter envelope's
-  level). MW, AT, PB and BR come from MIDI on the track's channel (channel 1 is track 1), in FM1VST from the host or
-  a keyboard. The page draws the eight as rows: the source's glyph, its destination, the depth as a bar from the
-  centre; ALGORITHM picks the slot, KNOB 1 .. 3 set it.
+  level). MW, AT, PB and BR come from MIDI on the track's channel (channel 1 is track 1).
+  The page draws the eight as rows: the source's glyph, its destination, the depth as a bar from the
+  centre; PRESETS picks the slot, KNOB 1 .. 3 set it.
   - **Hold B1 and turn a knob** on any page to map, as with an LFO key: the first click puts the source on that value
     (the slot with the same source and value, else the first empty one) and turning sets the depth. While B1 is held
     **W1 .. W8 choose the source** (VEL KEY MW AT PB BR RAND F ENV, the chosen one lit; VEL at first) and a picture
@@ -1156,12 +1143,6 @@ F1 / F2 show the ten before / after; B11 removes the sound lock.
     slots taken: refused (a shake). **With a step held** the slot is locks of that step. A tap of B1 still steps
     through its pages.
   - A value a slot moves has the source's glyph by its name, on every page.
-  - The LFOs and the slots can also move **HOLD**, **PORT TIME**, the filter's **SHAPE** and **GAIN**, **BITS** and
-    **SRR** (0.8.3).
-- **AHD** (B5, AMP page, ALGORITHM = MODE, 0.8.0): **attack, hold, decay** to silence, the Digitone II's other amp
-  envelope. HOLD is a time (the gate does nothing: one-shot, for drums and plucks), or **NOTE** (127): held while the
-  key is down, then DEC is the release. DEC INF holds for ever. Switching the MODE while a note plays carries on from
-  where the envelope is. In AHD, SUS and REL are not used (KNOB 4 is empty).
 
 ## TOOLS: change a whole page, track or pattern (SEQ's first page, 0.12.0)
 
@@ -1343,9 +1324,9 @@ The FM-1's USB-C port can be the host of a USB-MIDI keyboard, controller or synt
   written **now**, and a big green tick says **PROJECT SAVED**. Playing, **SAVING** shows until it is written (about
   half a second), then PROJECT SAVED (2026-11-13). Every pattern keeps its six tracks' sounds as you edited them:
   switching patterns switches the sounds.
-- Switching the unit off and on (in FM1VST: quitting and starting the Standalone) brings back the project you worked
+- Switching the unit off and on brings back the project you worked
   on, its pattern and the selected track, the effects and the latch mode.
-- Eight projects, each with its 64 patterns and its own pool of 128 sounds; **MY PRESETS** (256) are yours, shared
+- Four projects, each with its 64 patterns and its own pool of 128 sounds; **MY PRESETS** (128) are yours, shared
   by every project.
 
 ## Keys held while switching on (the FM-1, P2.14)
@@ -1409,31 +1390,23 @@ bright).
   **SAVE** on SAVE PRESET goes on to the PROJECT (the name typed is dropped); in a project's or a track's name it does
   nothing.
 
-### Sounds from a computer (P1.5r)
+### Sounds from a computer
 
-- A page or tool can send FIZZ sounds over MIDI SysEx (the FIZZ web preview loads your Digitone `.dnsnd` presets
-  this way): each goes into **MY PRESETS** (marked imported, its kind read or the tags the page sends; or the
-  project's **POOL**), into the first free place or one it names, with its name, its **pan and sends** (P1.5x). The screen shows it a moment: its cassette dropping in, its slot, **imported**. It is saved by
-  itself like any change, and **SHIFT + F1 undoes it** (a batch sent together: one undo). The format is in
-  `docs/SYSEX.md`.
-- **In FM1VST** (the Standalone or the plugin, P1.5s): drop `.dnsnd` (Digitone) or **`.dn2pst` (Digitone II, P1.5x)**
-  files on the window (one or many), or right-click the screen > **Import Digitone sounds…**. They go into MY PRESETS
-  as above, with their pan and sends (and a Digitone II preset's tags: BASS, CHORD as KEYS, PAD, LEAD, the drums as
-  DRUMS, SOUND FX as FX); a note over the screen says how many went in. A Digitone II sound of another machine
-  (WAVETONE, FM DRUM, SWARMER, MIDI) is refused, the note says why. **PRESETS** then finds them (B9: MY PRESETS).
-- **0.8.0:** a Digitone II sound keeps its **AHD** amp envelope (HOLD too), its **portamento** (ON and its time) and
-  its overdrive **before the filter** (its OD ROUTING; how the Digitone II stores that is still a guess), as FIZZ's
-  own (the SysEx's STORE6).
-- **0.8.3:** a Digitone II sound's **modulation** (velocity, key, mod wheel, aftertouch, pitch bend, breath, four
-  destinations each) comes into the eight slots, the first eight that FIZZ has a destination for; how the Digitone
-  II stores the depth is still a guess, the note over the screen says so.
+- The **[web manager](https://saulofilho.github.io/medieval-monsters-sounds/manager/)** sends sounds to the FM-1 over USB,
+  from its library, its editor or a file saved from it. Each goes into **MY PRESETS** (marked imported) or the project's
+  **POOL**, into the first free place or one you choose, with its name, its **pan and sends**. The screen shows it a moment:
+  its cassette dropping in, its slot, **imported**. It is saved by itself like any change, and **SHIFT + F1 undoes it** (a
+  batch sent together: one undo).
+- **Only this firmware's own sounds go in.** Digitone presets (`.dnsnd`, `.dn2pst`) and FIZZ's sounds are for an FM
+  synthesizer: the FM-1 refuses them and changes nothing.
+- To send sounds from a program of your own, the format is in `docs/SYSEX.md`.
 
 ## How do I manage projects? (SAVE: PROJECT)
 
 - **SAVE** clicked (from SAVE PRESET, or when the PROJECT was the SAVE page used last; SHIFT + SAVE always) shows the
   **project**: its number and name, its 64 patterns (a bubble for each one written, the playing one bright), the
   flash in use and the pool's count. **F2** (lit) **saves the project** now: PROJECT SAVED (as SAVE held).
-- **SELECT** or **SHIFT + SAVE again**: the **projects**, W1..W8 (the current one champagne). A W chooses one; **F2** loads it
+- **SELECT** or **SHIFT + SAVE again**: the **projects**, W1..W4 (the current one champagne). A W chooses one; **F2** loads it
   (an empty one starts a new project). **F1 + W** picks a project, **another W** copies it there (onto a project: that
   W turns orange, the same W again replaces it). **B11 + W** deletes one (the one you work on: a blank project in
   its place). **B10** names the current project (on the keybed, as above: F2 keeps it, HOME the old one).

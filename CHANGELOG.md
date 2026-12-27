@@ -7,12 +7,29 @@ the Unreleased section under the new version.
 
 <!-- The next release's notes, for testers, in plain language. firmware/release.py moves them. -->
 
+- **A repeated note always sounds on SHAWM and HURDY.** When a key was struck again while its last note still sounded,
+  the new note was silent. In the demo song the hurdy-gurdy's drone lost every second strike, and the shawm its first
+  note each time A03 came round. Now every strike sounds, so the demo's drone is fuller than it was.
 - **The chant ends a word cleanly.** A word no longer thumps at its end (in the demo's A04 FULL: after ALLELUIA and
   AMEN), nor at its start. Two causes, both fixed: each word was written a little short, so it stopped mid-sound and
   ran into silence that was never written, and when a word ended the SID's volume register jumped back to full, which
   on the 6581 is a step in the output. Now the word is written to its end and faded out, and the register rests at the
   word's silence. A sound that also plays the SID's oscillators glides back to full volume over about 15 ms.
 - The vowels of every word are as long as they were meant to be (the word's length is unchanged).
+- **The filter's envelope reaches the whole filter.** F ENV's DEPTH barely moved the cutoff (at full, a sixteenth of its
+  range); now full DEPTH goes from one end to the other. BP SWEEP, PWM BASS and BUZZ BASS open much wider than they did,
+  and so does any sound of yours that uses DEPTH: turn DEPTH down if one is now too bright.
+- **A long glide is long.** With SLOPE on TIME, an octave never took more than 0.14 seconds however high TIME was. Now
+  TIME sets the length for any interval, up to about a second and a half: a sound of yours with a high TIME glides
+  slower than before.
+- **MIDI CC 49 reaches all eight filter modes.** OFF and BANDPASS could not be chosen. The modes now share the CC's
+  range evenly, so a CC 49 value recorded in a song may pick another mode than it did.
+- **The step screens are whole again.** Turning a knob with a step held cut the top of the CHANCE, CONDITION and TRIG
+  screens; and CONDITION's 100% no longer sits on its lights.
+- **A medieval sound is saved under its own kind.** A harp is a PLUCK, bells are KEYS, a tabor is DRUMS; they were all
+  LEAD. Sounds you saved before keep the kind they have.
+- **The manager sends the DRIVE it shows.** A DRIVE changed on the SOUND page did not reach the FM-1, and a sound sent
+  from a file arrived with DRIVE at 0. If you sent sounds from files before, send them again.
 
 ## 1.0.0 (2026-11-30)
 

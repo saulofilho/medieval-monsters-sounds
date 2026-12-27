@@ -6,6 +6,7 @@
  *   - the pitched ones are in tune (the fundamental measured by autocorrelation)
  *   - natural: two notes alike differ a little (tuning, level, timbre), the same seed is the same note
  *   - the force is in the timbre: a hard note is brighter, not only louder
+ *   - struck again: a key struck while its last note is held, or still ringing, sounds again (a drone in the sequencer)
  *   - the cost of a voice against the SID's (the same build: the ratio is what counts)
  *   - the chant: every word sung within its cap; a word starts and ends with no step (the 6581's volume register)
  * Writes each instrument to OUT/mm-<name>.wav (a phrase) when OUT is given.
@@ -206,6 +207,29 @@ int main(int argc, char **argv)
         b_soft = bright(A, 1000, SRATE / 4), b_hard = bright(B, 1000, SRATE / 4);
         CHECK(b_hard > b_soft * 1.03f, "%s: a hard note is brighter (%.3f against %.3f), and louder (%.3f against %.3f)",
               I[k].name, b_hard, b_soft, r_hard, r_soft);
+        /* struck again while it sounds: six strikes on one voice, the key held, then let go and still ringing, with
+         * the hard restart (the gate off for a few blocks) and without; each as loud as the first, near enough */
+        {
+            int hr, held, j, over;
+            for (hr = 0; hr <= 2; hr += 2)
+                for (held = 0; held < 2; held++) {
+                    float first = 0.f, least = 1e9f;
+                    over = 0;
+                    setup(I[k].chip, I[k].tone, I[k].air, I[k].body);
+                    patch[QD_QP_HR] = (int16_t)hr, patch[QD_QP_EREL] = 9;
+                    for (j = 0; j < 6; j++) {
+                        const int was = vc.active;
+                        render_note(note, 100, held ? SRATE : SRATE / 4, SRATE / 4 + SRATE / 50, A);
+                        r = rms(A, SRATE / 50, SRATE / 4);
+                        if (!j) first = r;
+                        else least = r < least ? r : least, over += was != 0;
+                    }
+                    if (I[k].chip == MM_ENG_SHAWM || I[k].chip == MM_ENG_HURDY)   /* (the struck ones may have rung out) */
+                        CHECK(over == 5, "%s: every strike came while the voice still sounded (%d of 5)", I[k].name, over);
+                    CHECK(least > first * 0.5f, "%s struck again while %s sounds again (HR %d: the quietest %.4f, the first "
+                          "%.4f)", I[k].name, held ? "held" : "ringing", hr, least, first);
+                }
+        }
         if (out) {                                      /* a phrase: up and down a mode, the force varying */
             static const int PH[8] = {0, 2, 3, 5, 7, 5, 3, 0};
             static float W[SRATE * 6];

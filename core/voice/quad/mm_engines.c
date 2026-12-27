@@ -162,6 +162,9 @@ static float env_step(mm_eng_t *e, const int16_t *p, int gate, float ka, float k
 {
     if (!gate)
         e->stage = 3;
+    else if (e->stage == 3)                             /* the gate back after a hard restart: the attack again (a key
+                                                         * struck while its last note sounded was silent, 1.0.0) */
+        e->stage = 0;
     switch (e->stage) {
     case 0: e->env += ka; if (e->env >= 1.f) e->env = 1.f, e->stage = 1; break;
     case 1: e->env = sus + (e->env - sus) * kd; if (e->env - sus < 0.001f) e->stage = 2; break;

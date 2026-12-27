@@ -7,6 +7,8 @@ the Unreleased section under the new version.
 
 <!-- The next release's notes, for testers, in plain language. firmware/release.py moves them. -->
 
+## 1.0.1 (2026-12-27)
+
 - **A repeated note always sounds on SHAWM and HURDY.** When a key was struck again while its last note still sounded,
   the new note was silent. In the demo song the hurdy-gurdy's drone lost every second strike, and the shawm its first
   note each time A03 came round. Now every strike sounds, so the demo's drone is fuller than it was.

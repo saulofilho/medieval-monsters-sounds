@@ -5894,6 +5894,23 @@ static void g_p16d_filter(void)
     CHECK(qd_snd_machine_pos(&A) == 3, "KNOB 2, two detents: COMB-");
     kdown(BK(B6)), run(20), kup(BK(B6)), run(10);
     CHECK(qd_snd_machine_pos(&A) == 5 && A.ui.snd_fpop, "B6: EQ, the popup still up");
+    {                                                   /* MM SOUNDS: eight modes, so eight keys lit, not FIZZ's six */
+        static const int KEY[QD_SND_NMACH] = {B1, B2, B3, B4, B5, B6, B7, B8};
+        uint8_t led[11];
+        int m, i, ok = 1;
+        for (m = 0; m < QD_SND_NMACH; m++) {
+            if (KEY[m] == B4)                           /* (held: it opened the popup) */
+                continue;
+            kdown(BK(KEY[m])), run(20), kup(BK(KEY[m])), run(10);
+            qd_snd_leds(&A, led);
+            ok &= qd_snd_machine_pos(&A) == m && A.ui.snd_fpop;
+            for (i = 0; i < 11; i++)
+                ok &= led[i] == (i == m ? QD_LED_LIT : i == QD_SG_FILTER ? QD_LED_MID : i < QD_SND_NMACH ? QD_LED_DIM
+                                                                                                         : QD_LED_OFF);
+        }
+        CHECK(ok, "B1..B8 pick the eight modes: the picked one lit, the others dim, B9..B11 off");
+        kdown(BK(B6)), run(20), kup(BK(B6)), run(10);
+    }
     pg = A.ui.snd_page;
     kup(BK(B4));
     run(10);

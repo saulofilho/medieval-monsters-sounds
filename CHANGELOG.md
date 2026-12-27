@@ -7,6 +7,9 @@ the Unreleased section under the new version.
 
 <!-- The next release's notes, for testers, in plain language. firmware/release.py moves them. -->
 
+- **All eight filter modes light their keys.** In the sound editor, holding B4 shows the filter's modes on B1 to B8, but
+  B7 (BP+HP) and B8 (ALL) stayed dark, though they worked. Now they light like the others.
+
 ## 1.0.1 (2026-12-27)
 
 - **A repeated note always sounds on SHAWM and HURDY.** When a key was struck again while its last note still sounded,

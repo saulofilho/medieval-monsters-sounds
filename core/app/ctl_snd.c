@@ -776,7 +776,7 @@ static void snd_machine_at(qd_app_t *a, int pos)        /* (LEGACY: LP12, its de
         snd_put(a, QD_QP_FTYPE, SND_MACH_FT[(int)QD_SND_MENU[pos]]);
 }
 /* P1.6d: the FILTER group's key (B4): a tap its pages (at the release), held QD_FPOP_MS the machines' popup (while
- * held: ALGORITHM or any knob turns the choice, B1..B6 pick one; let go: closed, the choice kept) */
+ * held: ALGORITHM or any knob turns the choice, B1..B8 pick one; let go: closed, the choice kept) */
 void qd_snd_fkey(qd_app_t *a, int down)
 {
     qd_ui_t *u = &a->ui;
@@ -805,7 +805,7 @@ void qd_snd_fkey_ms(qd_app_t *a)
     if (u->snd_fkey && !qd_snd_open(a))
         u->snd_fkey = u->snd_fpop = 0;
 }
-int qd_snd_fpop_key(qd_app_t *a, int b)                 /* B1..B6 with the popup up: that machine; 1 taken */
+int qd_snd_fpop_key(qd_app_t *a, int b)                 /* B1..B8 with the popup up: that mode; 1 taken */
 {
     if (!a->ui.snd_fpop)
         return 0;
@@ -947,10 +947,10 @@ void qd_snd_leds(const qd_app_t *a, uint8_t *black)
                     n += qd_lock_get(qd_ctl_cpat(a), a->sel, u->held[i], QD_QP_RB2, &v);
             }
     black[10] = n ? QD_LED_LIT : QD_LED_OFF;
-    if (u->snd_fpop) {                                  /* P1.6d: the machines' popup: B1..B6 the six, the current lit */
+    if (u->snd_fpop) {                                  /* P1.6d: the modes' popup: B1..B8 the eight, the current lit */
         const int pos = qd_snd_machine_pos(a);
         for (i = 0; i < 11; i++)
-            black[i] = i < 6 ? (i == pos ? QD_LED_LIT : QD_LED_DIM) : QD_LED_OFF;
+            black[i] = i < QD_SND_NMACH ? (i == pos ? QD_LED_LIT : QD_LED_DIM) : QD_LED_OFF;
         black[QD_SG_FILTER] = pos == QD_SG_FILTER ? QD_LED_LIT : QD_LED_MID;   /* (held) */
     }
 }

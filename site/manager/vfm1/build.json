@@ -1,12 +1,12 @@
 {
-  "commit": "4c9d8fd4b393a9c75f3491c49f84510bb2bcb4fe",
+  "commit": "5700acd96e1678660f6cd08b8fdf9ac7dc51b8b4",
   "dirty": false,
   "package": "ble",
   "built": "firmware/build.py --web --ble",
   "files": {
     "app.wasm": {
-      "bytes": 734932,
-      "sha256": "d83476820afc5057c3548b5769a5b366cc7ff5d3eb976abab73e3e26d35a7d1b"
+      "bytes": 734954,
+      "sha256": "71742a0a172a38d989c1f8275f54d5afe7a30b57dbe47cdc640c1a48db795f6e"
     },
     "worklet.js": {
       "bytes": 9865,
